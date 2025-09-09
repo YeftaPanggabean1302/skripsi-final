@@ -17,6 +17,7 @@ interface FilterBoxProps {
     showError?: string;
     disabled?: boolean;
     selectAll?: boolean;
+    HasSelectedAll?: boolean; // renamed from showSemuaOption
 }
 
 const FilterBox: React.FC<FilterBoxProps> = ({
@@ -30,6 +31,7 @@ const FilterBox: React.FC<FilterBoxProps> = ({
     showError = "",
     disabled = false,
     selectAll = false,
+    HasSelectedAll = true, // renamed from showSemuaOption
 }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [selectedOption, setSelectedOption] = useState<any>(
@@ -42,7 +44,9 @@ const FilterBox: React.FC<FilterBoxProps> = ({
     useEffect(() => {
         if (defaultValue) {
             setSelectedOption(defaultValue);
-            const selectedItem = items.find(item => item.value === defaultValue);
+            const selectedItem = items.find(
+                (item) => item.value === defaultValue,
+            );
             if (selectedItem) {
                 setSelectLabel(selectedItem.label);
             }
@@ -103,34 +107,37 @@ const FilterBox: React.FC<FilterBoxProps> = ({
                     {selectedOption === placeholderOptions
                         ? `Filter ${placeholderOptions}`
                         : selectedOption == ""
-                            ? `Semua ${placeholderOptions}`
-                            : selectLabel}
+                        ? `Semua ${placeholderOptions}`
+                        : selectLabel}
                 </div>
                 {isOpen && (
                     <div className="filter-box-dropdown">
-                        {showPlaceHolder && (
-                            <div
-                                className={`filter-box-option fs-9 ${selectedOption === placeholderOptions
-                                    ? "selected"
-                                    : ""
+                        {showPlaceHolder &&
+                            HasSelectedAll && ( // renamed from showSemuaOption
+                                <div
+                                    className={`filter-box-option fs-9 ${
+                                        selectedOption === placeholderOptions
+                                            ? "selected"
+                                            : ""
                                     }`}
-                                onClick={() =>
-                                    handleOptionClick({
-                                        value: "",
-                                        label: `Semua ${placeholderOptions}`,
-                                    })
-                                }
-                            >
-                                Semua {placeholderOptions}
-                            </div>
-                        )}
+                                    onClick={() =>
+                                        handleOptionClick({
+                                            value: "",
+                                            label: `Semua ${placeholderOptions}`,
+                                        })
+                                    }
+                                >
+                                    Semua {placeholderOptions}
+                                </div>
+                            )}
                         {items.map((option, index) => (
                             <div
                                 key={index}
-                                className={`filter-box-option fs-9 ${selectedOption === option.value
-                                    ? "selected"
-                                    : ""
-                                    }`}
+                                className={`filter-box-option fs-9 ${
+                                    selectedOption === option.value
+                                        ? "selected"
+                                        : ""
+                                }`}
                                 onClick={() => handleOptionClick(option)}
                             >
                                 {option.label}

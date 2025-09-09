@@ -29,6 +29,10 @@ const Edit = () => {
     // Error state (for demonstration, can be extended)
     const [errors, setErrors] = useState({});
 
+    // Email existence state for sync
+    const [mailNotExist, setMailNotExist] = useState(false);
+    const [syncAttempted, setSyncAttempted] = useState(false);
+
     // Generic change handler
     const handleChange = (key: string) => (value: any) => {
         setForm((prev) => ({ ...prev, [key]: value }));
@@ -64,21 +68,30 @@ const Edit = () => {
                             label="Email"
                             placeholder="Masukkan email"
                             type="text"
-                            onChange={handleChange("email")}
+                            onChange={(val) => {
+                                handleChange("email")(val);
+                                setSyncAttempted(false);
+                                setMailNotExist(false);
+                            }}
                             required={true}
                             value={form.email}
                             errorMessage={errors["email"] || ""}
                             syncApiUrl={EndPointRouteTJSL.UserMasterSyncMaxFlow}
                             onSyncSuccess={(data) => {
+                                setSyncAttempted(true);
                                 // Only update if data exists
                                 if (data) {
                                     setForm((prev) => ({
                                         ...prev,
-                                        name: data.name ?? "",
+                                        nama: data.name ?? "",
                                         nomor_telepon: data.nomor_telepon ?? "",
                                         divisi: data.divisi ?? "",
                                         username: data.username ?? "",
+                                        posisi: data.position ?? "",
                                     }));
+                                    setMailNotExist(false);
+                                } else {
+                                    setMailNotExist(true);
                                 }
                             }}
                         />
@@ -210,6 +223,7 @@ const Edit = () => {
                                 ]}
                                 url={`${EndPointRouteTJSL.UserMasterUpdate}/${detail?.id}`}
                                 setFieldError={setFieldError}
+                                disabled={syncAttempted ? mailNotExist : false}
                             />
                         </div>
                     </div>

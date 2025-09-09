@@ -441,81 +441,80 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('rekap-penyaluran')->group(function () {
         Route::prefix('lembaga-penerima-bantuan')->group(function () {
-             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW)
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW)
                 ->get("/", [RekapPenyaluranLembagaPenerimaBantuanController::class, 'index'])->name("rekap-penyaluran.lembaga-penerima-bantuan.index");
         });
         Route::prefix('lembaga-penerima-bantuan')->group(function () {
-             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW)
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW)
                 ->get("/list-view", [RekapPenyaluranLembagaPenerimaBantuanController::class, 'listView'])->name("rekap-penyaluran.lembaga-penerima-bantuan.list-view");
         });
         Route::prefix('lembaga-penerima-bantuan')->group(function () {
-             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW)
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW)
                 ->get("/detail/{id}", [RekapPenyaluranLembagaPenerimaBantuanController::class, 'detailView'])->name("rekap-penyaluran.lembaga-penerima-bantuan.detail");
         });
         Route::prefix('lembaga-penerima-bantuan')->group(function () {
-             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW)
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW)
                 ->post("/get-progress-detail", [RekapPenyaluranLembagaPenerimaBantuanController::class, 'detailProgressView'])->name("rekap-penyaluran.lembaga-penerima-bantuan.get-progress-detail");
         });
         Route::prefix('lembaga-penerima-bantuan')->group(function () {
-             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW)
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW)
                 ->get("/get-detail-view-proposal/{id}", [RekapPenyaluranLembagaPenerimaBantuanController::class, 'detailListView'])->name("rekap-penyaluran.lembaga-penerima-bantuan.get-detail-view-proposal");
         });
         Route::prefix('lembaga-penerima-bantuan')->group(function () {
-             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW)
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW)
                 ->get("/get-progress-dokumentasi-penyaluran/{id}", [RekapPenyaluranLembagaPenerimaBantuanController::class, 'getProgressDokumentasiPenyaluran'])->name("rekap-penyaluran.lembaga-penerima-bantuan.get-progress-dokumentasi-penyaluran");
         });
 
         // Stakeholder
         Route::prefix('stakeholder')->group(function () {
-             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)
                 ->get("/", [StakeholderViewOnly::class, 'index'])->name("rekap-penyaluran.stakeholder.index");
         });
 
         Route::prefix('stakeholder')->group(function () {
-             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)
                 ->get('/detail/{id}', [StakeholderViewOnly::class, 'detail'])->name("rekap-penyaluran.stakeholder.detail");
         });
 
         Route::prefix('stakeholder')->group(function () {
-             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)
                 ->get("/detail-view/{id}", [StakeholderViewOnly::class, 'detailView'])->name("rekap-penyaluran.stakeholder.detail-view");
         });
 
         Route::prefix('stakeholder')->group(function () {
-             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)
                 ->get("/view", [StakeholderViewOnly::class, 'indexView'])->name("rekap-penyaluran.stakeholder.index-view");
         });
 
         Route::prefix('stakeholder')->group(function () {
-             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)
                 ->get("/list", [StakeholderViewOnly::class, 'list'])->name("rekap-penyaluran.stakeholder.list");
         });
-
     });
 
     Route::prefix('sektor-penyaluran')->group(function () {
         Route::prefix('stakeholder-umum')->group(function () {
-             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW)
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW)
                 ->get("/", [StakeholderUmumController::class, 'index'])->name("rekap-penyaluran.stakeholder-umum.index");
         });
 
         Route::prefix('stakeholder-umum')->group(function () {
-             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW)
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW)
                 ->get("/show/{id}", [StakeholderUmumController::class, 'show'])->name("rekap-penyaluran.stakeholder-umum.show");
         });
 
         Route::prefix('stakeholder-umum')->group(function () {
-             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW)
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW)
                 ->get("/get-data-total-bantuan", [StakeholderUmumController::class, 'getDataTotalBantuan'])->name("rekap-penyaluran.stakeholder-umum.get-data-total-bantuan");
         });
 
         Route::prefix('stakeholder-umum')->group(function () {
-             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW)
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW)
                 ->get("/get-anggaran-per-sektor", [StakeholderUmumController::class, 'anggaranPerSektor'])->name("rekap-penyaluran.stakeholder-umum.get-anggaran-per-sektor");
         });
 
         Route::prefix('stakeholder-umum')->group(function () {
-             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW)
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW)
                 ->get("/get-anggaran-per-wilayah", [StakeholderUmumController::class, 'anggaranPenyebaranWilayah'])->name("rekap-penyaluran.stakeholder-umum.get-anggaran-per-wilayah");
         });
 
@@ -525,9 +524,17 @@ Route::middleware('auth')->group(function () {
         });
 
         Route::prefix('stakeholder-regulator')->group(function () {
-             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_REGULATOR_VIEW)
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_REGULATOR_VIEW)
                 ->get("/", [StakeholderRegulatorController::class, 'index'])->name("rekap-penyaluran.stakeholder-regulator.index");
-        });
 
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_REGULATOR_VIEW)
+                ->get("/progress-bar", [StakeholderRegulatorController::class, 'getProgressBar']);
+
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_REGULATOR_VIEW)->get('/donut-chart', [StakeholderRegulatorController::class, 'getDonutChartData']);
+
+            // Add BarChart endpoint
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_REGULATOR_VIEW)
+                ->get('/bar-chart', [StakeholderRegulatorController::class, 'getBarChartData']);
+        });
     });
 });

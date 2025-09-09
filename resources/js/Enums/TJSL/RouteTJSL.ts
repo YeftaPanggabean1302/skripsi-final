@@ -332,8 +332,13 @@ export const EndPointRouteTJSL = {
     BastDownload: "/tjsl/bast/download",
     BastChangePic: "/tjsl/bast/edit-pic",
 
+    SektorPenyaluranRegulatorProgressBar: "/tjsl/sektor-penyaluran/stakeholder-regulator/progress-bar",
+    SektorPenyaluranRegulatorDonutChart: "/tjsl/sektor-penyaluran/stakeholder-regulator/donut-chart",
+    SektorPenyaluranRegulatorBarChart: "/tjsl/sektor-penyaluran/stakeholder-regulator/bar-chart",
+
     SektorPenyaluranStakeholderUmumGetDataTotalBantuan: "/tjsl/sektor-penyaluran/stakeholder-umum/get-data-total-bantuan",
     SektorPenyaluranStakeholderUmumAnggaranPerSektor: "/tjsl/sektor-penyaluran/stakeholder-umum/get-anggaran-per-sektor",
     SektorPenyaluranStakeholderUmumAnggaranPerWilayah: "/tjsl/sektor-penyaluran/stakeholder-umum/get-anggaran-per-wilayah",
     SektorPenyaluranStakeholderUmumGetDataDetailWilayah: "/tjsl/sektor-penyaluran/stakeholder-umum/get-data-detail-wilayah",
+
 };

@@ -60,6 +60,7 @@ class Kernel extends ConsoleKernel
 
         // Process TJSL
         $schedule->command('backup:anggaran-tjsl')->lastDayOfMonth()->at('22:00');
+        $schedule->command('sektor-penyaluran:regulator-progress-bar-calculation')->hourly();
     }
 
     /**

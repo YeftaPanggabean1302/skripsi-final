@@ -152,13 +152,14 @@ const Detail = () => {
 
                                 {PermissionCheck([
                                     PermissionTJSL.tjslFsaDelete.toString(),
-                                ]) && (
-                                    <DeleteButton
-                                        addClass="ml-2"
-                                        apiUrl={`${RouteTJSL.DeleteFSA}/${details.id}`}
-                                        redirectUrl={`${RouteTJSL.FSA}`}
-                                    />
-                                )}
+                                ]) &&
+                                    details.status?.status !== "Selesai" && (
+                                        <DeleteButton
+                                            addClass="ml-2"
+                                            apiUrl={`${RouteTJSL.DeleteFSA}/${details.id}`}
+                                            redirectUrl={`${RouteTJSL.FSA}`}
+                                        />
+                                    )}
                             </>
                         )}
                     </div>
