@@ -1,14 +1,24 @@
-import React, { useRef } from "react";
-import Highcharts from "highcharts";
-import HighchartsReact from "highcharts-react-official";
+import React, { useRef } from 'react';
+import Highcharts from 'highcharts';
+import HighchartsReact from 'highcharts-react-official';
 
 export interface PieDonutChartProps {
     chartData: any; // Adjust type as needed
     height?: number;
+    isClick?: boolean;
+    onChartPointClick?: (point: any) => void;
 }
 
-const PieDonutChart: React.FC<PieDonutChartProps> = ({ chartData, height }) => {
+const PieDonutChart: React.FC<PieDonutChartProps> = ({ chartData, height, isClick, onChartPointClick }) => {
+
+    // const [isOpenModal, setIsOpenModal] = React.useState(false);
     const chartComponentRef = useRef<HighchartsReact.RefObject>(null);
+    // Fungsi yang dipanggil saat klik chart
+    const handleChartClick = (point: any) => {
+        if (onChartPointClick) {
+            onChartPointClick(point);
+        }
+    };
 
     // Gradient colors array
     const gradientColors = [
@@ -80,10 +90,10 @@ const PieDonutChart: React.FC<PieDonutChartProps> = ({ chartData, height }) => {
     // Map chartData to apply gradient colors
     const coloredChartData = Array.isArray(chartData)
         ? chartData.map((item: any, idx: number) => ({
-              ...item,
-              custom: { total: item.total ?? 0 },
-              color: gradientColors[idx % gradientColors.length],
-          }))
+            ...item,
+            custom: { total: item.total ?? 0 },
+            color: gradientColors[idx % gradientColors.length],
+        }))
         : [];
 
     const chartOptions: Highcharts.Options = {
@@ -117,6 +127,16 @@ const PieDonutChart: React.FC<PieDonutChartProps> = ({ chartData, height }) => {
                 animation: {
                     duration: 1500,
                 },
+                point: {
+                    events: {
+                        click: function () {
+                            if (isClick) {
+                                // @ts-ignore
+                                handleChartClick(this);
+                            }
+                        }
+                    }
+                }
             },
         },
         series: [
@@ -155,3 +175,4 @@ const PieDonutChart: React.FC<PieDonutChartProps> = ({ chartData, height }) => {
 };
 
 export default PieDonutChart;
+

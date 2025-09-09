@@ -10,6 +10,9 @@ import axios from "axios";
 import { usePage } from "@inertiajs/inertia-react";
 import ChartBudgetBySector from "@/Components/TJSL/Components/Chart/ChartBudgetBySector";
 import { set } from "lodash";
+import Modal from "@/Components/TJSL/Components/Modal/Modal";
+import TableTJSL from "@/Components/TJSL/Components/Table/TableTJSL";
+import { TabledataDetailWilayah } from "@/Modules/TJSL/Data/Table";
 
 interface ChartData {
     bantuanPerSektor: any;
@@ -44,6 +47,8 @@ const Index = () => {
             ? props.jenisStakeholder[0].value
             : null
     );
+    const [isOpenModal, setIsOpenModal] = useState(false);
+    const [selectedPoint, setSelectedPoint] = useState<any>(null);
     const stakeholderType = props.jenisStakeholder;
 
     useEffect(() => {
@@ -111,8 +116,8 @@ const Index = () => {
 
     return (
         <MainTJSL
-            header="Lembaga Penerima Bantuan"
-            title="Daftar Lembaga Penerima Bantuan"
+            header="Stakeholder Umum"
+            title="Data Stakeholder Umum"
             secondTitle=""
             hasSecondTitle={false}
         >
@@ -274,12 +279,41 @@ const Index = () => {
                                 </div>
                             </div>
                             <div>
-                                <PieDonutChart chartData={anggaranPerWilayah} height={200} />
+                                <PieDonutChart
+                                    chartData={anggaranPerWilayah}
+                                    height={200}
+                                    isClick={true}
+                                    onChartPointClick={(point) => {
+                                        setSelectedPoint(point);
+                                        setIsOpenModal(true);
+                                    }}
+                                />
                             </div>
                         </CardNoHeader>
                     </div>
                 </div>
-
+                {isOpenModal && (
+                    <Modal
+                        isOpen={isOpenModal}
+                        onClose={() => setIsOpenModal(false)}
+                        title={`List Detil Anggaran Regulator Wilayah ${selectedPoint ? selectedPoint.options.name : ''}`}
+                        addStyle={{ minWidth: "60vw", minHeight: "70vh" }}
+                    >
+                        <TableTJSL
+                            linkAdd={`${RouteTJSL.CreateStakeholder}`}
+                            linkDetail={`${RouteTJSL.DetailStakeholder}`}
+                            columns={TabledataDetailWilayah}
+                            apiEndpoint={`${EndPointRouteTJSL.SektorPenyaluranStakeholderUmumGetDataDetailWilayah}?wilayah=${selectedPoint ? selectedPoint.options.name : ''}`}
+                            showStatusFilter={false}
+                            showYearFilter={false}
+                            showSearch={false}
+                            yearFormatColumn={[""]}
+                            dateFormatColumn={[""]}
+                            toCurrencyColumn={["jumlah_anggaran"]}
+                            showButtonAdd={false}
+                        />
+                    </Modal>
+                )}
             </CardNoHeader>
         </MainTJSL>
     );
