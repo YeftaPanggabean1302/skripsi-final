@@ -494,13 +494,16 @@ class IndexController extends Controller
 
         $memoPenyaluran = MemoPenyaluran::where("memo_payung_id", $memoPayung?->id)->where("penyaluran_ke", $details->memo_penyaluran_ke)->exists();
 
+        $penyaluranList = MemoPenyaluran::where("memo_payung_id", $memoPayung?->id)->pluck('penyaluran_ke')->toArray();
+
         return Inertia::render("TJSL/MasterData/Assessment/Edit", [
             "details" => $details,
             "proposals" => $proposals,
             "sektor_tjsl" => $sektors,
             "sdgs_tjsl" => $sdgs,
             "tahun_penyaluran" => $tahunPenyaluranList,
-            "memo_penyaluran" => $memoPenyaluran
+            "memo_penyaluran" => $memoPenyaluran,
+            "penyaluran_done" => $penyaluranList
         ]);
     }
 

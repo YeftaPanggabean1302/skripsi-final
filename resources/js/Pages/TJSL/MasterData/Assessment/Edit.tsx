@@ -12,6 +12,7 @@ import InputDecimalNumber from "@/Components/TJSL/Components/Forms/InputDecimalN
 import SDGsSelect from "@/Components/TJSL/Components/Forms/SDGsSelect";
 import InputValidationJumlah from "@/Components/TJSL/Components/Forms/InputValidationJumlah";
 import Swal from "sweetalert2";
+import { number } from "prop-types";
 
 interface FormState {
     id: number | string;
@@ -48,6 +49,7 @@ interface EditForm {
     sektor_tjsl?: any[];
     tahun_penyaluran?: Array<{ value: string; label: string }>;
     memo_penyaluran?: boolean;
+    penyaluran_done?: number[];
 }
 
 const Edit = ({
@@ -57,6 +59,7 @@ const Edit = ({
     sektor_tjsl = [],
     tahun_penyaluran = [],
     memo_penyaluran = false,
+    penyaluran_done = [], // <-- add this prop
 }: EditForm) => {
     const dokumentParsed = Array.isArray(details.dokument)
         ? details.dokument
@@ -265,10 +268,22 @@ const Edit = ({
         value: String(i + 1),
     }));
 
-    const memoOptions = Array.from({ length: 10 }, (_, i) => ({
+    // Memo Penyaluran Options (filtered if memo_penyaluran is false)
+    const allMemoPenyaluranOptions = Array.from({ length: 10 }, (_, i) => ({
         label: `${i + 1}`,
         value: String(i + 1),
     }));
+
+    // Filtered options if memo_penyaluran is false
+    const filteredMemoPenyaluranOptions =
+        !memo_penyaluran &&
+        Array.isArray(penyaluran_done) &&
+        penyaluran_done.length > 0
+            ? allMemoPenyaluranOptions.filter(
+                  (opt) =>
+                      !penyaluran_done.map(Number).includes(Number(opt.value)),
+              )
+            : allMemoPenyaluranOptions;
 
     const handleBlurJumlahDisetujui = () => {
         if (formState.tema && formState.jumlah_bantuan_disetujui) {
@@ -800,8 +815,8 @@ const Edit = ({
                                 <Select
                                     multi={false}
                                     placeholder="Pilih Memo"
-                                    options={memoOptions}
-                                    values={memoOptions.filter(
+                                    options={filteredMemoPenyaluranOptions}
+                                    values={filteredMemoPenyaluranOptions.filter(
                                         (opt) =>
                                             String(opt.value) ===
                                             String(

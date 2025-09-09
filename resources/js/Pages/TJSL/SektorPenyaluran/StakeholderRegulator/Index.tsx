@@ -17,7 +17,7 @@ const Index = () => {
     const [monthFilter, setMonthFilter] = useState<any>(curMonth);
     const [progressBarData, setProgressBarData] = useState<any>({});
     const [firstYear, setFirstYear] = useState<number>(curYear);
-    const [secondYear, setSecondYear] = useState<number>(curYear + 4);
+    const [secondYear, setSecondYear] = useState<number>(curYear + 3);
     const [donutData, setDonutData] = useState<any>({
         partai: [],
         wilayah: [],
@@ -30,21 +30,21 @@ const Index = () => {
     });
     const [barChartLoading, setBarChartLoading] = useState<boolean>(false);
 
-    // Generate first year options: current year to current year + 4
-    const firstYearOptions = Array.from({ length: 5 }, (_, i) => {
+    // Generate first year options: current year to current year + 3
+    const firstYearOptions = Array.from({ length: 4 }, (_, i) => {
         const year = curYear + i;
         return { label: year.toString(), value: year };
     });
 
-    // Generate second year options: from firstYear up to firstYear + 4
-    const secondYearOptions = Array.from({ length: 5 }, (_, i) => {
+    // Generate second year options: from firstYear up to firstYear + 3
+    const secondYearOptions = Array.from({ length: 4 }, (_, i) => {
         const year = firstYear + i;
         return { label: year.toString(), value: year };
     });
 
-    // When first year changes, set secondYear to firstYear + 4 (default select)
+    // When first year changes, set secondYear to firstYear + 3 (default select)
     useEffect(() => {
-        setSecondYear(firstYear + 4);
+        setSecondYear(firstYear + 3);
     }, [firstYear]);
 
     useEffect(() => {
@@ -288,7 +288,7 @@ const Index = () => {
                                         -
                                     </span>
 
-                                    {/* Second Year (user can select, but only up to firstYear+4) */}
+                                    {/* Second Year (user can select, but only up to firstYear+3) */}
                                     <FilterBox
                                         items={secondYearOptions}
                                         onChange={(item) =>
