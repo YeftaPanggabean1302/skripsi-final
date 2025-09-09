@@ -158,6 +158,7 @@ const PieDonutChart: React.FC<PieDonutChartProps> = ({ chartData, height, isClic
                 return `Jumlah Bantuan: <b>${rupiah(this.custom?.total)}</b>`;
             },
         },
+        credits: { enabled: false },
     };
 
     return (

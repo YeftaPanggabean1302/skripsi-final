@@ -88,6 +88,7 @@ const ChartBudgetBySector: React.FC<ChartBudgetBySectorProps> = ({ anggaran, hei
                 color: '#3ff579',
             },
         ],
+        credits: { enabled: false },
     };
 
     return (

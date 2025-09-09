@@ -34,11 +34,17 @@ class Stakeholder extends Model
     {
         $data = [];
         $stakeholders = self::with(['proposal.fpkk.termins', 'jenis_stakeholder'])
-            ->whereHas('proposal.assessment', function ($query) use ($year) {
-                if ($year) {
-                    $query->where('tahun_penyaluran', $year);
-                }
-            })->get();
+            ->whereHas('proposal', function ($query) use ($year) {
+                $query->whereHas('assessment', function ($q) use ($year) {
+                    if ($year) {
+                        $q->where('tahun_penyaluran', $year);
+                    }
+                });
+                $query->whereHas('status', function ($q) {
+                    $q->whereIn('status', ['Selesai', 'Diproses', 'Disetujui']);
+                });
+            })
+            ->get();
 
         foreach ($stakeholders as $item) {
             $jenisId = $item->jenis_stakeholder_id;
@@ -47,9 +53,14 @@ class Stakeholder extends Model
                 if (!$proposal->fpkk) {
                     continue;
                 }
+                if (!$proposal->fpkk->termins) {
+                    continue;
+                }
+
                 $jumlahBantuan = $proposal->jumlah_bantuan ?? 0;
-                $termins = $proposal->fpkk->termins ?? collect();
-                $terminsCount = $termins->count();
+
+                $termins = $proposal->fpkk->termins->whereNotNull('kwitansi') ?? collect();
+                $terminsCount = $termins->whereNotNull('kwitansi')->count();
                 $terminsJumlahSum = $termins->whereNotNull('kwitansi')->sum('nominal');
 
                 if (!isset($data[$jenisId])) {
