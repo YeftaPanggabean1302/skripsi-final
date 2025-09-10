@@ -14,9 +14,12 @@ import Modal from "@/Components/TJSL/Components/Modal/Modal";
 import TableTJSL from "@/Components/TJSL/Components/Table/TableTJSL";
 import { TabledataDetailWilayah } from "@/Modules/TJSL/Data/Table";
 
-interface ChartData {
-    bantuanPerSektor: any;
+interface ChartDataItem {
+    name: string;
+    y: number;
+    total: number;
 }
+type ChartData = ChartDataItem[];
 
 interface AnggaranPerSektor {
     anggaran: any; // Adjust type as needed
@@ -34,56 +37,75 @@ const Index = () => {
     const [chartData, setChartData] = useState<ChartData | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [anggaran, setAnggaran] = useState<AnggaranPerSektor | null>(null);
-    const [anggaranPerWilayah, setAnggaranPerWilayah] = useState<AnggaranPerWilayah | null>(null);
+    const [anggaranPerWilayah, setAnggaranPerWilayah] =
+        useState<AnggaranPerWilayah | null>(null);
     const [selectedStakeholder, setSelectedStakeholder] = useState<any>(
-        (Array.isArray(props.jenisStakeholder) && props.jenisStakeholder.length > 0)
+        Array.isArray(props.jenisStakeholder) &&
+            props.jenisStakeholder.length > 0
             ? props.jenisStakeholder[0].value
-            : null
+            : null,
     );
     const [startYearFilter, setStartYearFilter] = useState<any>(props.year);
     const [endYearFilter, setEndYearFilter] = useState<any>(props.year);
-    const [selectedStakeholderWilayah, setSelectedStakeholderWilayah] = useState<any>(
-        (Array.isArray(props.jenisStakeholder) && props.jenisStakeholder.length > 0)
-            ? props.jenisStakeholder[0].value
-            : null
-    );
+    const [selectedStakeholderWilayah, setSelectedStakeholderWilayah] =
+        useState<any>(
+            Array.isArray(props.jenisStakeholder) &&
+                props.jenisStakeholder.length > 0
+                ? props.jenisStakeholder[0].value
+                : null,
+        );
     const [isOpenModal, setIsOpenModal] = useState(false);
     const [selectedPoint, setSelectedPoint] = useState<any>(null);
     const stakeholderType = props.jenisStakeholder;
 
     useEffect(() => {
         setShowAnimated(false);
-        fetchAnggaranPerSektor(yearFilter, selectedStakeholder);
-        fetchDetails(yearFilter);
-        fetchAnggaranPerWilayah(startYearFilter, endYearFilter, selectedStakeholderWilayah);
+        setIsLoading(true); // Set loading true before fetching
+        Promise.all([
+            fetchDetails(yearFilter),
+            fetchAnggaranPerWilayah(
+                startYearFilter,
+                endYearFilter,
+                selectedStakeholderWilayah,
+            ),
+        ]).finally(() => {
+            setIsLoading(false); // Set loading false after all fetches
+        });
         const timer = setTimeout(() => setShowAnimated(true), 50);
 
         return () => clearTimeout(timer);
-    }, [yearFilter, selectedStakeholder, startYearFilter, endYearFilter, selectedStakeholderWilayah]);
+    }, [
+        yearFilter,
+        startYearFilter,
+        endYearFilter,
+        selectedStakeholderWilayah,
+    ]);
+
+    useEffect(() => {
+        // Only fetch anggaran for ChartBudgetBySector when selectedStakeholder or yearFilter changes
+        fetchAnggaranPerSektor(yearFilter, selectedStakeholder);
+        // No loading state here to avoid affecting other charts
+    }, [yearFilter, selectedStakeholder]);
 
     const fetchDetails = async (tahun) => {
-        // setIsLoading(true);
         try {
             const res = await axios.get(
                 `${EndPointRouteTJSL.SektorPenyaluranStakeholderUmumGetDataTotalBantuan}`,
-                { params: { tahun: tahun } }
+                { params: { tahun: tahun } },
             );
             if (res.data) {
                 setChartData(res.data);
             }
         } catch (e) {
             // Optionally handle error
-        } finally {
-            // setIsLoading(false);
         }
     };
 
     const fetchAnggaranPerSektor = async (tahun, stakeholderType) => {
-        // setIsLoading(true);
         try {
             const res = await axios.get(
                 `${EndPointRouteTJSL.SektorPenyaluranStakeholderUmumAnggaranPerSektor}`,
-                { params: { tahun: tahun, stakeholderType: stakeholderType } }
+                { params: { tahun: tahun, stakeholderType: stakeholderType } },
             );
 
             if (res.data) {
@@ -91,17 +113,24 @@ const Index = () => {
             }
         } catch (e) {
             // Optionally handle error
-        } finally {
-            // setIsLoading(false);
         }
     };
 
-    const fetchAnggaranPerWilayah = async (startYear, endYear, stakeholderType) => {
-        // setIsLoading(true);
+    const fetchAnggaranPerWilayah = async (
+        startYear,
+        endYear,
+        stakeholderType,
+    ) => {
         try {
             const res = await axios.get(
                 `${EndPointRouteTJSL.SektorPenyaluranStakeholderUmumAnggaranPerWilayah}`,
-                { params: { startYear: startYear, endYear: endYear, stakeholderType: stakeholderType } }
+                {
+                    params: {
+                        startYear: startYear,
+                        endYear: endYear,
+                        stakeholderType: stakeholderType,
+                    },
+                },
             );
 
             if (res.data) {
@@ -109,8 +138,6 @@ const Index = () => {
             }
         } catch (e) {
             // Optionally handle error
-        } finally {
-            // setIsLoading(false);
         }
     };
 
@@ -122,8 +149,7 @@ const Index = () => {
             hasSecondTitle={false}
         >
             <div className="search-container">
-                <div className="col-4">
-                </div>
+                <div className="col-4"></div>
                 <div className="col-8 filter-options d-flex flex-row-reverse align-items-center">
                     <FilterBox
                         items={YearList}
@@ -139,10 +165,7 @@ const Index = () => {
                 </div>
             </div>
 
-            <CardNoHeader
-                addClassCard="mt-3"
-            >
-
+            <CardNoHeader addClassCard="mt-3">
                 <div className="d-flex">
                     <div className="col-5">
                         <CardNoHeader
@@ -151,17 +174,23 @@ const Index = () => {
                                 boxShadow:
                                     "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 0px 7px",
                                 opacity: showAnimated ? 1 : 0,
-                                transform: showAnimated ? "translateY(0)" : "translateY(30px)",
-                                transition: "opacity 0.6s ease, transform 0.6s cubic-bezier(.68,-0.55,.27,1.55)",
+                                transform: showAnimated
+                                    ? "translateY(0)"
+                                    : "translateY(30px)",
+                                transition:
+                                    "opacity 0.6s ease, transform 0.6s cubic-bezier(.68,-0.55,.27,1.55)",
                             }}
                         >
                             <div className="fs-7 fw-bold">
                                 Grafik Data Bantuan TJSL Per-Stakeholder
                             </div>
                             <div>
-                                <PieDonutChart chartData={chartData} height={500} />
+                                <PieDonutChart
+                                    chartData={chartData}
+                                    height={500}
+                                    loading={isLoading}
+                                />
                             </div>
-
                         </CardNoHeader>
                     </div>
                     <div className="col-7">
@@ -171,48 +200,78 @@ const Index = () => {
                                 boxShadow:
                                     "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 0px 7px",
                                 opacity: showAnimated ? 1 : 0,
-                                transform: showAnimated ? "translateY(0)" : "translateY(30px)",
-                                transition: "opacity 0.6s ease, transform 0.6s cubic-bezier(.68,-0.55,.27,1.55)",
+                                transform: showAnimated
+                                    ? "translateY(0)"
+                                    : "translateY(30px)",
+                                transition:
+                                    "opacity 0.6s ease, transform 0.6s cubic-bezier(.68,-0.55,.27,1.55)",
                             }}
                         >
                             <div>
                                 <div className="d-flex justify-content-between">
-                                    <div className="fs-7 fw-bold">Grafik Anggaran Per-Sektor</div>
-                                    <div className="d-flex align-items-center mb-3 p-2" style={{ backgroundColor: '#1e293b', borderRadius: '40px' }}>
+                                    <div className="fs-7 fw-bold">
+                                        Grafik Anggaran Per-Sektor
+                                    </div>
+                                    <div
+                                        className="d-flex align-items-center mb-3 p-2"
+                                        style={{
+                                            backgroundColor: "#1e293b",
+                                            borderRadius: "40px",
+                                        }}
+                                    >
                                         <div className="d-flex align-items-center mx-2">
-                                            <div style={{
-                                                width: 14,
-                                                height: 12,
-                                                backgroundColor: '#7b83f7',
-                                                borderRadius: '50%',
-                                                marginRight: 6,
-                                            }}></div>
-                                            <span className="fs-9 text-white">Alokasi</span>
+                                            <div
+                                                style={{
+                                                    width: 14,
+                                                    height: 12,
+                                                    backgroundColor: "#7b83f7",
+                                                    borderRadius: "50%",
+                                                    marginRight: 6,
+                                                }}
+                                            ></div>
+                                            <span className="fs-9 text-white">
+                                                Alokasi
+                                            </span>
                                         </div>
                                         <div className="d-flex align-items-center mx-2">
-                                            <div style={{
-                                                width: 14,
-                                                height: 12,
-                                                backgroundColor: '#f57b3f',
-                                                borderRadius: '50%',
-                                                marginRight: 6,
-                                            }}></div>
-                                            <span className="fs-9 text-white">Komitmen</span>
+                                            <div
+                                                style={{
+                                                    width: 14,
+                                                    height: 12,
+                                                    backgroundColor: "#f57b3f",
+                                                    borderRadius: "50%",
+                                                    marginRight: 6,
+                                                }}
+                                            ></div>
+                                            <span className="fs-9 text-white">
+                                                Komitmen
+                                            </span>
                                         </div>
                                         <div className="d-flex align-items-center mx-2">
-                                            <div style={{
-                                                width: 14,
-                                                height: 12,
-                                                backgroundColor: '#3ff579',
-                                                borderRadius: '50%',
-                                                marginRight: 6,
-                                            }}></div>
-                                            <span className="fs-9 text-white">Realisasi</span>
+                                            <div
+                                                style={{
+                                                    width: 14,
+                                                    height: 12,
+                                                    backgroundColor: "#3ff579",
+                                                    borderRadius: "50%",
+                                                    marginRight: 6,
+                                                }}
+                                            ></div>
+                                            <span className="fs-9 text-white">
+                                                Realisasi
+                                            </span>
                                         </div>
                                     </div>
-                                    <div className="d-flex align-items-center" style={{ marginTop: '-16px' }}>
+                                    <div
+                                        className="d-flex align-items-center"
+                                        style={{ marginTop: "-16px" }}
+                                    >
                                         <FilterBox
-                                            items={Array.isArray(stakeholderType) ? stakeholderType : []}
+                                            items={
+                                                Array.isArray(stakeholderType)
+                                                    ? stakeholderType
+                                                    : []
+                                            }
                                             onChange={setSelectedStakeholder}
                                             defaultValue={selectedStakeholder}
                                             placeholderOptions={"Stakeholder"}
@@ -225,9 +284,11 @@ const Index = () => {
                                         />
                                     </div>
                                 </div>
-                                <ChartBudgetBySector anggaran={anggaran} height={200} />
+                                <ChartBudgetBySector
+                                    anggaran={anggaran}
+                                    height={200}
+                                />
                             </div>
-
                         </CardNoHeader>
                         <CardNoHeader
                             addStyle={{
@@ -235,13 +296,21 @@ const Index = () => {
                                 boxShadow:
                                     "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 0px 7px",
                                 opacity: showAnimated ? 1 : 0,
-                                transform: showAnimated ? "translateY(0)" : "translateY(30px)",
-                                transition: "opacity 0.6s ease, transform 0.6s cubic-bezier(.68,-0.55,.27,1.55)",
+                                transform: showAnimated
+                                    ? "translateY(0)"
+                                    : "translateY(30px)",
+                                transition:
+                                    "opacity 0.6s ease, transform 0.6s cubic-bezier(.68,-0.55,.27,1.55)",
                             }}
                         >
                             <div className="d-flex justify-content-between">
-                                <div className="fs-7 fw-bold">Grafik Anggaran Penyebaran Wilayah</div>
-                                <div className="d-flex align-items-center" style={{ marginTop: '-16px' }}>
+                                <div className="fs-7 fw-bold">
+                                    Grafik Anggaran Penyebaran Wilayah
+                                </div>
+                                <div
+                                    className="d-flex align-items-center"
+                                    style={{ marginTop: "-16px" }}
+                                >
                                     <FilterBox
                                         items={YearList}
                                         onChange={setStartYearFilter}
@@ -267,9 +336,15 @@ const Index = () => {
                                     />
                                     &nbsp;&nbsp;
                                     <FilterBox
-                                        items={Array.isArray(stakeholderType) ? stakeholderType : []}
+                                        items={
+                                            Array.isArray(stakeholderType)
+                                                ? stakeholderType
+                                                : []
+                                        }
                                         onChange={setSelectedStakeholderWilayah}
-                                        defaultValue={selectedStakeholderWilayah}
+                                        defaultValue={
+                                            selectedStakeholderWilayah
+                                        }
                                         placeholderOptions={"Stakeholder"}
                                         selectAll={true}
                                         addStyle={{
@@ -289,6 +364,7 @@ const Index = () => {
                                         setSelectedPoint(point);
                                         setIsOpenModal(true);
                                     }}
+                                    loading={isLoading}
                                 />
                             </div>
                         </CardNoHeader>
@@ -298,14 +374,20 @@ const Index = () => {
                     <Modal
                         isOpen={isOpenModal}
                         onClose={() => setIsOpenModal(false)}
-                        title={`List Detil Anggaran Regulator Wilayah ${selectedPoint ? selectedPoint.options.name : ''}`}
+                        title={`List Detil Anggaran Regulator Wilayah ${
+                            selectedPoint ? selectedPoint.options.name : ""
+                        }`}
                         addStyle={{ minWidth: "60vw", minHeight: "70vh" }}
                     >
                         <TableTJSL
                             linkAdd={``}
                             linkDetail={``}
                             columns={TabledataDetailWilayah}
-                            apiEndpoint={`${EndPointRouteTJSL.SektorPenyaluranStakeholderUmumGetDataDetailWilayah}?wilayah=${selectedPoint ? selectedPoint.options.name : ''}&startYear=${startYearFilter}&endYear=${endYearFilter}&stakeholderType=${selectedStakeholderWilayah}`}
+                            apiEndpoint={`${
+                                EndPointRouteTJSL.SektorPenyaluranStakeholderUmumGetDataDetailWilayah
+                            }?wilayah=${
+                                selectedPoint ? selectedPoint.options.name : ""
+                            }&startYear=${startYearFilter}&endYear=${endYearFilter}&stakeholderType=${selectedStakeholderWilayah}`}
                             showStatusFilter={false}
                             showYearFilter={false}
                             showSearch={false}

@@ -496,31 +496,21 @@ Route::middleware('auth')->group(function () {
         Route::prefix('stakeholder-umum')->group(function () {
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW)
                 ->get("/", [StakeholderUmumController::class, 'index'])->name("rekap-penyaluran.stakeholder-umum.index");
-        });
 
-        Route::prefix('stakeholder-umum')->group(function () {
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW)
+                ->get("/get-data-detail-wilayah", [StakeholderUmumController::class, 'dataDetailWilayah'])->name("rekap-penyaluran.stakeholder-umum.get-data-detail-wilayah");
+
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW)
                 ->get("/show/{id}", [StakeholderUmumController::class, 'show'])->name("rekap-penyaluran.stakeholder-umum.show");
-        });
 
-        Route::prefix('stakeholder-umum')->group(function () {
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW)
                 ->get("/get-data-total-bantuan", [StakeholderUmumController::class, 'getDataTotalBantuan'])->name("rekap-penyaluran.stakeholder-umum.get-data-total-bantuan");
-        });
 
-        Route::prefix('stakeholder-umum')->group(function () {
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW)
                 ->get("/get-anggaran-per-sektor", [StakeholderUmumController::class, 'anggaranPerSektor'])->name("rekap-penyaluran.stakeholder-umum.get-anggaran-per-sektor");
-        });
 
-        Route::prefix('stakeholder-umum')->group(function () {
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW)
                 ->get("/get-anggaran-per-wilayah", [StakeholderUmumController::class, 'anggaranPenyebaranWilayah'])->name("rekap-penyaluran.stakeholder-umum.get-anggaran-per-wilayah");
-        });
-
-        Route::prefix('stakeholder-umum')->group(function () {
-             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW)
-                ->get("/get-data-detail-wilayah", [StakeholderUmumController::class, 'dataDetailWilayah'])->name("rekap-penyaluran.stakeholder-umum.get-data-detail-wilayah");
         });
 
         Route::prefix('stakeholder-regulator')->group(function () {
