@@ -1,17 +1,22 @@
-import React, { useRef } from 'react';
-import Highcharts from 'highcharts';
-import HighchartsReact from 'highcharts-react-official';
+import React, { useRef } from "react";
+import Highcharts from "highcharts";
+import HighchartsReact from "highcharts-react-official";
 
 export interface PieDonutChartProps {
-    chartData: any; // Adjust type as needed
+    chartData: any; // Accepts array of { name, y, total }
     height?: number;
     isClick?: boolean;
     onChartPointClick?: (point: any) => void;
+    loading?: boolean; // Add loading prop
 }
 
-const PieDonutChart: React.FC<PieDonutChartProps> = ({ chartData, height, isClick, onChartPointClick }) => {
-
-    // const [isOpenModal, setIsOpenModal] = React.useState(false);
+const PieDonutChart: React.FC<PieDonutChartProps> = ({
+    chartData,
+    height,
+    isClick,
+    onChartPointClick,
+    loading, // Add loading prop
+}) => {
     const chartComponentRef = useRef<HighchartsReact.RefObject>(null);
     // Fungsi yang dipanggil saat klik chart
     const handleChartClick = (point: any) => {
@@ -90,10 +95,10 @@ const PieDonutChart: React.FC<PieDonutChartProps> = ({ chartData, height, isClic
     // Map chartData to apply gradient colors
     const coloredChartData = Array.isArray(chartData)
         ? chartData.map((item: any, idx: number) => ({
-            ...item,
-            custom: { total: item.total ?? 0 },
-            color: gradientColors[idx % gradientColors.length],
-        }))
+              ...item,
+              custom: { total: item.total ?? 0 },
+              color: gradientColors[idx % gradientColors.length],
+          }))
         : [];
 
     const chartOptions: Highcharts.Options = {
@@ -134,9 +139,9 @@ const PieDonutChart: React.FC<PieDonutChartProps> = ({ chartData, height, isClic
                                 // @ts-ignore
                                 handleChartClick(this);
                             }
-                        }
-                    }
-                }
+                        },
+                    },
+                },
             },
         },
         series: [
@@ -161,6 +166,57 @@ const PieDonutChart: React.FC<PieDonutChartProps> = ({ chartData, height, isClic
         credits: { enabled: false },
     };
 
+    // Show loading animation if loading
+    if (loading) {
+        return (
+            <div
+                style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    height: height || 300,
+                }}
+            >
+                {/* Inline spinner style */}
+                <style>
+                    {`
+                        .donut-loading-spinner {
+                            border: 4px solid #f3f3f3;
+                            border-top: 4px solid #2193b0;
+                            border-radius: 50%;
+                            width: 36px;
+                            height: 36px;
+                            animation: donut-spin 1s linear infinite;
+                        }
+                        @keyframes donut-spin {
+                            0% { transform: rotate(0deg); }
+                            100% { transform: rotate(360deg); }
+                        }
+                    `}
+                </style>
+                <div className="donut-loading-spinner" />
+            </div>
+        );
+    }
+
+    // Show message if no data
+    if (!Array.isArray(chartData) || chartData.length === 0) {
+        return (
+            <div
+                style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    height: height || 300,
+                }}
+            >
+                <span style={{ color: "#888", fontSize: 16 }}>
+                    Data Tidak Tersedia
+                </span>
+            </div>
+        );
+    }
+
     return (
         <div style={{ textAlign: "center", position: "relative" }}>
             <div style={{ opacity: 1, pointerEvents: "auto" }}>
@@ -176,4 +232,3 @@ const PieDonutChart: React.FC<PieDonutChartProps> = ({ chartData, height, isClic
 };
 
 export default PieDonutChart;
-

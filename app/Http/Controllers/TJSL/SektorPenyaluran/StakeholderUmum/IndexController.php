@@ -30,11 +30,11 @@ class IndexController extends Controller
 
     public function getDataTotalBantuan(Request $request)
     {
-        $dataBantuanTJSLperStakeholder = Stakeholder::all();
         $jenisStakeholder = JenisStakeholder::all();
         $year = $request->tahun ?? null;
         $bantuan = [];
 
+        // Calculate total bantuan for each stakeholder
         foreach ($jenisStakeholder as $key => $value) {
             $data = AssessmentTJSL::with('proposal.stakeholder', 'proposal.spmPum')
                 ->whereHas('proposal.stakeholder', function ($query) use ($value) {
@@ -45,69 +45,40 @@ class IndexController extends Controller
                         $query->whereIn('status', ['Selesai', 'Diproses']);
                     });
                 })
-                ->where('tahun_penyaluran', $request->tahun)->get()
-                ->map(function ($group, $year) {
-                    if (!$group->proposal->fpkk) {
+                ->where('tahun_penyaluran', $year)
+                ->get()
+                ->map(function ($group) {
+                    if (!$group->proposal->fpkk || !$group->proposal->fpkk->termins) {
                         return null;
                     }
-                    if (!$group->proposal->fpkk->termins) {
-                        return null;
-                    }
-
                     $totalNominal = $group->proposal->fpkk->termins->whereNotNull('kwitansi')->sum('nominal');
-                    $termins = $group->proposal->fpkk->termins->whereNotNull('kwitansi')->count();
-
                     return [
-                        'jenis_stakeholder_id' => $group->proposal->stakeholder->jenis_stakeholder->id ?? null,
-                        'nama' => $group->proposal->stakeholder->jenis_stakeholder->nama ?? null,
                         'jumlah_bantuan' => $totalNominal,
-                        'termins_count' => $termins,
-                        'termins_jumlah_sum' => $totalNominal,
                     ];
-                })->values();
+                })
+                ->filter()
+                ->values();
 
-                $callculate = [
-                    'jumlah_bantuan' => $data->sum('jumlah_bantuan'),
-                    'termins_count' => $data->sum('termins_count'),
-                    'termins_jumlah_sum' => $data->sum('termins_jumlah_sum'),
+            $totalBantuan = $data->sum('jumlah_bantuan');
+            if ($totalBantuan > 0) {
+                $bantuan[] = [
+                    'name' => $value->nama,
+                    'total' => $totalBantuan,
                 ];
-
-                if ($data && count($data) > 0) {
-                    $bantuan[$value->nama] = $callculate;
-                }
+            }
         }
 
-        dd($bantuan);
+        // Calculate total for percentage
+        $grandTotal = collect($bantuan)->sum('total');
+        $result = collect($bantuan)->map(function ($item) use ($grandTotal) {
+            return [
+                'name' => $item['name'],
+                'y' => $grandTotal > 0 ? round(($item['total'] / $grandTotal) * 100, 2) : 0,
+                'total' => $item['total'],
+            ];
+        })->values();
 
-
-        // $data = [];
-        // foreach ($dataBantuanTJSLperStakeholder as $stakeholder) {
-        //     $data = array_merge($data, $stakeholder->dataBantuanStakeholer($year));
-        // }
-
-        // $groupedData = [];
-        // $totalKeseluruhan = array_sum(array_column($data, 'termins_jumlah_sum'));
-
-        // foreach ($data as $item) {
-        //     $nama = $item['nama'];
-        //     $jumlah = $item['termins_jumlah_sum'] ?? 0;
-        //     if (!isset($groupedData[$nama])) {
-        //         $groupedData[$nama] = [
-        //             'name' => $nama,
-        //             'total' => 0,
-        //             'y' => 0,
-        //         ];
-        //     }
-        //     $groupedData[$nama]['total'] += $jumlah;
-        // }
-
-        // // Hitung persentasi
-        // foreach ($groupedData as $nama => &$value) {
-        //     $value['y'] = $totalKeseluruhan > 0 ? round(($value['total'] / $totalKeseluruhan) * 100, 2) : 0;
-        // }
-        // unset($value);
-
-        // return $groupedData ? array_values($groupedData) : [];
+        return response()->json($result);
     }
 
     public function anggaranPerSektor(Request $request)
@@ -116,43 +87,52 @@ class IndexController extends Controller
             return [];
         }
 
-        $data = AssessmentTJSL::with('proposal.stakeholder', 'proposal.spmPum')
-            ->whereHas('proposal.stakeholder', function ($query) {
-                $query->where('jenis_stakeholder_id', request()->stakeholderType);
+        // Get all sectors (tema) with their alokasi for the given year and stakeholder type
+        $anggaranDetails = AnggaranDetailTjsl::with('tema')
+            ->whereHas('anggaranTjsl', function ($query) use ($request) {
+                $query->where('tahun', $request->tahun);
             })
-            ->where('tahun_penyaluran', $request->tahun)->get()
-            ->groupBy('tema_id')
-            ->map(function ($group, $temaId) {
-                $anggaran = AnggaranDetailTjsl::where('tema_id', $temaId)
-                    ->whereHas('anggaranTjsl', function ($query) use ($group) {
-                        $query->where('tahun', $group->first()->tahun_penyaluran);
-                    })->first()->alokasi ?? 0;
-                $komitment = 0;
-                $realisasi = 0;
-                foreach ($group as $item) {
-                    if ($item->memo_penyaluran_ke) {
-                        $checkIfexists = MemoPenyaluran::where('penyaluran_ke', $item->memo_penyaluran_ke)->first();
-                        if ($checkIfexists) {
-                            $komitment += $item->jumlah_bantuan_disetujui;
-                        }
-                    }
+            ->get();
 
-                    if ($item->proposal->spmPum) {
-                        $realisasi += $item->jumlah_bantuan_disetujui;
+        // Get all assessment data grouped by tema_id
+        $assessmentData = AssessmentTJSL::with('proposal.stakeholder', 'proposal.spmPum')
+            ->whereHas('proposal.stakeholder', function ($query) use ($request) {
+                $query->where('jenis_stakeholder_id', $request->stakeholderType);
+            })
+            ->where('tahun_penyaluran', $request->tahun)
+            ->get()
+            ->groupBy('tema_id');
+
+        $data = $anggaranDetails->map(function ($anggaran) use ($assessmentData) {
+            $temaId = $anggaran->tema_id;
+            $group = $assessmentData->get($temaId, collect());
+
+            $komitment = 0;
+            $realisasi = 0;
+            foreach ($group as $item) {
+
+                if ($item->memo_penyaluran_ke) {
+                    $checkIfexists = MemoPenyaluran::where('penyaluran_ke', $item->memo_penyaluran_ke)->first();
+                    if ($checkIfexists) {
+                        $komitment += $item->jumlah_bantuan_disetujui;
                     }
                 }
+                if ($item->proposal->spmPum) {
 
-                // check spmPum
-                return [
-                    'tema_id' => $temaId,
-                    'jenis_stakeholder' => $group->first()->proposal->stakeholder->jenis_stakeholder->id,
-                    'tema_nama' => Tema::find($temaId)?->tema,
-                    'count' => $group->count(),
-                    'alokasi' => (int)$anggaran,
-                    'komitment' => (int)$komitment,
-                    'realisasi' => (int)$realisasi
-                ];
-            })->values();
+                    $realisasi += $item->proposal->fpkk->termins->whereNotNull('kwitansi')->sum('nominal') ?? 0;
+                }
+            }
+
+            return [
+                'tema_id' => $temaId,
+                'jenis_stakeholder' => $group->first()?->proposal->stakeholder->jenis_stakeholder->id ?? null,
+                'tema_nama' => $anggaran->tema?->tema,
+                'count' => $group->count(),
+                'alokasi' => (int) $anggaran->alokasi,
+                'komitment' => (int) $komitment,
+                'realisasi' => (int) $realisasi
+            ];
+        })->values();
 
         if ($data) {
             $anggaran = [
