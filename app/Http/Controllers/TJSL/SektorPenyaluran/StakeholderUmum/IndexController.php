@@ -31,36 +31,83 @@ class IndexController extends Controller
     public function getDataTotalBantuan(Request $request)
     {
         $dataBantuanTJSLperStakeholder = Stakeholder::all();
+        $jenisStakeholder = JenisStakeholder::all();
         $year = $request->tahun ?? null;
+        $bantuan = [];
 
-        $data = [];
-        foreach ($dataBantuanTJSLperStakeholder as $stakeholder) {
-            $data = array_merge($data, $stakeholder->dataBantuanStakeholer($year));
-        }
+        foreach ($jenisStakeholder as $key => $value) {
+            $data = AssessmentTJSL::with('proposal.stakeholder', 'proposal.spmPum')
+                ->whereHas('proposal.stakeholder', function ($query) use ($value) {
+                    $query->where('jenis_stakeholder_id', $value->id);
+                })
+                ->whereHas('proposal.spmPum', function ($query) {
+                    $query->whereHas('status', function ($query) {
+                        $query->whereIn('status', ['Selesai', 'Diproses']);
+                    });
+                })
+                ->where('tahun_penyaluran', $request->tahun)->get()
+                ->map(function ($group, $year) {
+                    if (!$group->proposal->fpkk) {
+                        return null;
+                    }
+                    if (!$group->proposal->fpkk->termins) {
+                        return null;
+                    }
 
-        $groupedData = [];
-        $totalKeseluruhan = array_sum(array_column($data, 'termins_jumlah_sum'));
+                    $totalNominal = $group->proposal->fpkk->termins->whereNotNull('kwitansi')->sum('nominal');
+                    $termins = $group->proposal->fpkk->termins->whereNotNull('kwitansi')->count();
 
-        foreach ($data as $item) {
-            $nama = $item['nama'];
-            $jumlah = $item['termins_jumlah_sum'] ?? 0;
-            if (!isset($groupedData[$nama])) {
-                $groupedData[$nama] = [
-                    'name' => $nama,
-                    'total' => 0,
-                    'y' => 0,
+                    return [
+                        'jenis_stakeholder_id' => $group->proposal->stakeholder->jenis_stakeholder->id ?? null,
+                        'nama' => $group->proposal->stakeholder->jenis_stakeholder->nama ?? null,
+                        'jumlah_bantuan' => $totalNominal,
+                        'termins_count' => $termins,
+                        'termins_jumlah_sum' => $totalNominal,
+                    ];
+                })->values();
+
+                $callculate = [
+                    'jumlah_bantuan' => $data->sum('jumlah_bantuan'),
+                    'termins_count' => $data->sum('termins_count'),
+                    'termins_jumlah_sum' => $data->sum('termins_jumlah_sum'),
                 ];
-            }
-            $groupedData[$nama]['total'] += $jumlah;
+
+                if ($data && count($data) > 0) {
+                    $bantuan[$value->nama] = $callculate;
+                }
         }
 
-        // Hitung persentasi
-        foreach ($groupedData as $nama => &$value) {
-            $value['y'] = $totalKeseluruhan > 0 ? round(($value['total'] / $totalKeseluruhan) * 100, 2) : 0;
-        }
-        unset($value);
+        dd($bantuan);
 
-        return $groupedData ? array_values($groupedData) : [];
+
+        // $data = [];
+        // foreach ($dataBantuanTJSLperStakeholder as $stakeholder) {
+        //     $data = array_merge($data, $stakeholder->dataBantuanStakeholer($year));
+        // }
+
+        // $groupedData = [];
+        // $totalKeseluruhan = array_sum(array_column($data, 'termins_jumlah_sum'));
+
+        // foreach ($data as $item) {
+        //     $nama = $item['nama'];
+        //     $jumlah = $item['termins_jumlah_sum'] ?? 0;
+        //     if (!isset($groupedData[$nama])) {
+        //         $groupedData[$nama] = [
+        //             'name' => $nama,
+        //             'total' => 0,
+        //             'y' => 0,
+        //         ];
+        //     }
+        //     $groupedData[$nama]['total'] += $jumlah;
+        // }
+
+        // // Hitung persentasi
+        // foreach ($groupedData as $nama => &$value) {
+        //     $value['y'] = $totalKeseluruhan > 0 ? round(($value['total'] / $totalKeseluruhan) * 100, 2) : 0;
+        // }
+        // unset($value);
+
+        // return $groupedData ? array_values($groupedData) : [];
     }
 
     public function anggaranPerSektor(Request $request)
