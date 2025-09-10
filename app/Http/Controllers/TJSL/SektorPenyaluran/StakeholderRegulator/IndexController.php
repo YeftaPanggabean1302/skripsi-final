@@ -28,6 +28,9 @@ class IndexController extends Controller
             $month = '0' . $month;
         }
 
+        // Get Latest Progress Data
+        $latestRow = Progress::latest()->first();
+
         $row = Progress::where('month_year', $year . "_" . $month)
             ->first();
 
@@ -36,7 +39,7 @@ class IndexController extends Controller
                 'realisasi' => 0,
                 'komitmen' => 0,
                 'percentage' => 0,
-                'latestUpdate' => null,
+                'latestUpdate' => $latestRow && $latestRow->updated_at ? $latestRow->updated_at->format('d F Y H:i') . ' WIB' : null,
                 'year' => $year,
             ]);
         }
@@ -47,7 +50,7 @@ class IndexController extends Controller
             'realisasi' => $row->realisasi ?? 0,
             'komitmen' => $row->komitmen ?? 0,
             'percentage' => round($percentage, 2),
-            'latestUpdate' => $row->updated_at ? $row->updated_at->format('d F Y H:i') . ' WIB' : null,
+            'latestUpdate' => $latestRow && $latestRow->updated_at ? $latestRow->updated_at->format('d F Y H:i') . ' WIB' : null,
             'year' => $year,
         ]);
     }
