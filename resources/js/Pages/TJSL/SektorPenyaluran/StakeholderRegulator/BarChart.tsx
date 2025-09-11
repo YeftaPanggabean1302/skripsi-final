@@ -111,9 +111,6 @@ const BarChart: React.FC<BarChartProps> = ({
     // Make bars thicker by increasing pointWidth and reducing pointPadding
     const dynamicPointWidth =
         seriesCount > 3 ? Math.max(14, 32 - seriesCount * 2) : 20;
-    const dynamicPointPadding =
-        seriesCount > 3 ? Math.min(0.25, 0.08 + seriesCount * 0.03) : 0.06;
-    const dynamicGroupPadding = 0.15;
 
     // Map series to use gradient colors
     const coloredSeries = series.map((s, idx) => ({
@@ -122,9 +119,7 @@ const BarChart: React.FC<BarChartProps> = ({
         type: "column" as const,
         color: gradientColors[idx % gradientColors.length],
         borderRadius: 8,
-        pointPadding: dynamicPointPadding,
-        groupPadding: dynamicGroupPadding,
-        pointWidth: dynamicPointWidth,
+        // pointWidth: dynamicPointWidth,
         data: Array.isArray(s.data) ? s.data : [],
     }));
 
@@ -150,10 +145,8 @@ const BarChart: React.FC<BarChartProps> = ({
         yAxis: {
             min: 0,
             title: { text: "" },
-            gridLineColor: "#f3f3f3",
             labels: {
                 enabled: false, // Hide only yAxis labels
-                style: { fontSize: "12px", color: "#888" },
             },
         },
         legend: {
@@ -162,9 +155,8 @@ const BarChart: React.FC<BarChartProps> = ({
         plotOptions: {
             column: {
                 borderRadius: 8,
-                pointPadding: dynamicPointPadding,
-                groupPadding: dynamicGroupPadding,
                 borderWidth: 0,
+                pointPadding: 0,
                 pointWidth: dynamicPointWidth,
                 dataLabels: {
                     enabled: false,

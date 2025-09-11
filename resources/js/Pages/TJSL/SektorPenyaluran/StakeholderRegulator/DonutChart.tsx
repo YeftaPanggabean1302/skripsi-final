@@ -169,7 +169,7 @@ const DonutChart: React.FC<DonutChartProps> = ({
                     crop: false, // Prevent cropping of labels
                     formatter: function () {
                         // @ts-ignore
-                        return `${this.point.name}<br/>${this.point.y}%`;
+                        return `<b>${this.point.y}%</b>`;
                     },
                     style: {
                         fontWeight: "normal",
@@ -232,6 +232,44 @@ const DonutChart: React.FC<DonutChartProps> = ({
                     key={JSON.stringify(coloredChartData)} // Add key to force re-render and animation
                 />
             </div>
+            {/* Custom Legend */}
+            {coloredChartData.length > 0 && (
+                <div
+                    style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        justifyContent: "center",
+                        gap: "16px",
+                        marginTop: "18px",
+                    }}
+                >
+                    {coloredChartData.map((item: any, idx: number) => (
+                        <div
+                            key={idx}
+                            style={{
+                                display: "flex",
+                                alignItems: "center",
+                                marginBottom: 6,
+                            }}
+                        >
+                            <span
+                                style={{
+                                    display: "inline-block",
+                                    width: 18,
+                                    height: 18,
+                                    borderRadius: "50%",
+                                    marginRight: 8,
+                                    background: `linear-gradient(135deg, ${item.color.stops[0][1]}, ${item.color.stops[1][1]})`,
+                                    border: "1px solid #eee",
+                                }}
+                            />
+                            <span style={{ fontSize: 14, color: "#333" }}>
+                                {item.name}
+                            </span>
+                        </div>
+                    ))}
+                </div>
+            )}
         </div>
     );
 };
