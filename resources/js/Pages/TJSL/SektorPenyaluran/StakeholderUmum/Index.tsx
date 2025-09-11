@@ -32,60 +32,66 @@ interface AnggaranPerWilayah {
 const Index = () => {
     const { props } = usePage();
 
+    // Filter General (for Per-Stakeholder & Per-Sektor)
     const [yearFilter, setYearFilter] = useState<any>(props.year);
-    const [showAnimated, setShowAnimated] = useState(false);
-    const [chartData, setChartData] = useState<ChartData | null>(null);
-    const [isLoading, setIsLoading] = useState(false);
-    const [anggaran, setAnggaran] = useState<AnggaranPerSektor | null>(null);
-    const [anggaranPerWilayah, setAnggaranPerWilayah] =
-        useState<AnggaranPerWilayah | null>(null);
-    const [selectedStakeholder, setSelectedStakeholder] = useState<any>(
+
+    // Per-Sektor chart filters
+    const [sectorStakeholder, setSectorStakeholder] = useState<any>(
         Array.isArray(props.jenisStakeholder) &&
             props.jenisStakeholder.length > 0
             ? props.jenisStakeholder[0].value
             : null,
     );
-    const [startYearFilter, setStartYearFilter] = useState<any>(props.year);
-    const [endYearFilter, setEndYearFilter] = useState<any>(props.year);
-    const [selectedStakeholderWilayah, setSelectedStakeholderWilayah] =
-        useState<any>(
-            Array.isArray(props.jenisStakeholder) &&
-                props.jenisStakeholder.length > 0
-                ? props.jenisStakeholder[0].value
-                : null,
-        );
+
+    // Wilayah chart filters (unchanged)
+    const [wilayahStartYear, setWilayahStartYear] = useState<any>(props.year);
+    const [wilayahEndYear, setWilayahEndYear] = useState<any>(props.year);
+    const [wilayahStakeholder, setWilayahStakeholder] = useState<any>(
+        Array.isArray(props.jenisStakeholder) &&
+            props.jenisStakeholder.length > 0
+            ? props.jenisStakeholder[0].value
+            : null,
+    );
+
+    const [chartData, setChartData] = useState<ChartData | null>(null);
+    const [isLoadingChartData, setIsLoadingChartData] = useState(false);
+    const [anggaran, setAnggaran] = useState<AnggaranPerSektor | null>(null);
+    const [isLoadingAnggaran, setIsLoadingAnggaran] = useState(false);
+    const [anggaranPerWilayah, setAnggaranPerWilayah] =
+        useState<AnggaranPerWilayah | null>(null);
+    const [isLoadingWilayah, setIsLoadingWilayah] = useState(false);
+
     const [isOpenModal, setIsOpenModal] = useState(false);
     const [selectedPoint, setSelectedPoint] = useState<any>(null);
+    const [modalStartYear, setModalStartYear] = useState<any>(null);
+    const [modalEndYear, setModalEndYear] = useState<any>(null);
+    const [modalStakeholderWilayah, setModalStakeholderWilayah] =
+        useState<any>(null);
     const stakeholderType = props.jenisStakeholder;
 
+    // Effect for Grafik Data Bantuan TJSL Per-Stakeholder (only yearFilter)
     useEffect(() => {
-        setShowAnimated(false);
-        setIsLoading(true); // Set loading true before fetching
-        Promise.all([
-            fetchDetails(yearFilter),
-            fetchAnggaranPerWilayah(
-                startYearFilter,
-                endYearFilter,
-                selectedStakeholderWilayah,
-            ),
-        ]).finally(() => {
-            setIsLoading(false); // Set loading false after all fetches
-        });
-        const timer = setTimeout(() => setShowAnimated(true), 50);
+        setIsLoadingChartData(true);
+        fetchDetails(yearFilter).finally(() => setIsLoadingChartData(false));
+    }, [yearFilter]);
 
-        return () => clearTimeout(timer);
-    }, [
-        yearFilter,
-        startYearFilter,
-        endYearFilter,
-        selectedStakeholderWilayah,
-    ]);
-
+    // Effect for Grafik Anggaran Per-Sektor (yearFilter + sectorStakeholder)
     useEffect(() => {
-        // Only fetch anggaran for ChartBudgetBySector when selectedStakeholder or yearFilter changes
-        fetchAnggaranPerSektor(yearFilter, selectedStakeholder);
-        // No loading state here to avoid affecting other charts
-    }, [yearFilter, selectedStakeholder]);
+        setIsLoadingAnggaran(true);
+        fetchAnggaranPerSektor(yearFilter, sectorStakeholder).finally(() =>
+            setIsLoadingAnggaran(false),
+        );
+    }, [yearFilter, sectorStakeholder]);
+
+    // Effect for Wilayah chart (unchanged)
+    useEffect(() => {
+        setIsLoadingWilayah(true);
+        fetchAnggaranPerWilayah(
+            wilayahStartYear,
+            wilayahEndYear,
+            wilayahStakeholder,
+        ).finally(() => setIsLoadingWilayah(false));
+    }, [wilayahStartYear, wilayahEndYear, wilayahStakeholder]);
 
     const fetchDetails = async (tahun) => {
         try {
@@ -141,6 +147,15 @@ const Index = () => {
         }
     };
 
+    // When opening modal, set modal filter states from current wilayah chart filter values
+    const handleChartPointClick = (point) => {
+        setSelectedPoint(point);
+        setModalStartYear(wilayahStartYear);
+        setModalEndYear(wilayahEndYear);
+        setModalStakeholderWilayah(wilayahStakeholder);
+        setIsOpenModal(true);
+    };
+
     return (
         <MainTJSL
             header="Stakeholder Umum"
@@ -151,6 +166,7 @@ const Index = () => {
             <div className="search-container">
                 <div className="col-4"></div>
                 <div className="col-8 filter-options d-flex flex-row-reverse align-items-center">
+                    {/* Filter General */}
                     <FilterBox
                         items={YearList}
                         onChange={setYearFilter}
@@ -168,15 +184,14 @@ const Index = () => {
             <CardNoHeader addClassCard="mt-3">
                 <div className="d-flex">
                     <div className="col-5">
+                        {/* Grafik Data Bantuan TJSL Per-Stakeholder */}
                         <CardNoHeader
                             addStyle={{
                                 margin: "5px",
                                 boxShadow:
                                     "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 0px 7px",
-                                opacity: showAnimated ? 1 : 0,
-                                transform: showAnimated
-                                    ? "translateY(0)"
-                                    : "translateY(30px)",
+                                opacity: 1,
+                                transform: "translateY(0)",
                                 transition:
                                     "opacity 0.6s ease, transform 0.6s cubic-bezier(.68,-0.55,.27,1.55)",
                             }}
@@ -187,22 +202,24 @@ const Index = () => {
                             <div>
                                 <PieDonutChart
                                     chartData={chartData}
-                                    height={500}
-                                    loading={isLoading}
+                                    height={600}
+                                    loading={isLoadingChartData}
                                 />
                             </div>
                         </CardNoHeader>
+
+                        {/* End Grafik Data Bantuan TJSL Per-Stakeholder */}
                     </div>
+
                     <div className="col-7">
+                        {/* Grafik Anggaran Per-Sektor */}
                         <CardNoHeader
                             addStyle={{
                                 margin: "5px",
                                 boxShadow:
                                     "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 0px 7px",
-                                opacity: showAnimated ? 1 : 0,
-                                transform: showAnimated
-                                    ? "translateY(0)"
-                                    : "translateY(30px)",
+                                opacity: 1,
+                                transform: "translateY(0)",
                                 transition:
                                     "opacity 0.6s ease, transform 0.6s cubic-bezier(.68,-0.55,.27,1.55)",
                             }}
@@ -266,14 +283,15 @@ const Index = () => {
                                         className="d-flex align-items-center"
                                         style={{ marginTop: "-16px" }}
                                     >
+                                        {/* Stakeholder filter for Per-Sektor chart only */}
                                         <FilterBox
                                             items={
                                                 Array.isArray(stakeholderType)
                                                     ? stakeholderType
                                                     : []
                                             }
-                                            onChange={setSelectedStakeholder}
-                                            defaultValue={selectedStakeholder}
+                                            onChange={setSectorStakeholder}
+                                            defaultValue={sectorStakeholder}
                                             placeholderOptions={"Stakeholder"}
                                             selectAll={true}
                                             addStyle={{
@@ -287,18 +305,20 @@ const Index = () => {
                                 <ChartBudgetBySector
                                     anggaran={anggaran}
                                     height={200}
+                                    loading={isLoadingAnggaran}
                                 />
                             </div>
+                            {/* End Grafik Anggaran Per-Sektor */}
                         </CardNoHeader>
+
+                        {/* Sektor Penyaluran Wilayah */}
                         <CardNoHeader
                             addStyle={{
                                 margin: "5px",
                                 boxShadow:
                                     "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 0px 7px",
-                                opacity: showAnimated ? 1 : 0,
-                                transform: showAnimated
-                                    ? "translateY(0)"
-                                    : "translateY(30px)",
+                                opacity: 1,
+                                transform: "translateY(0)",
                                 transition:
                                     "opacity 0.6s ease, transform 0.6s cubic-bezier(.68,-0.55,.27,1.55)",
                             }}
@@ -311,10 +331,11 @@ const Index = () => {
                                     className="d-flex align-items-center"
                                     style={{ marginTop: "-16px" }}
                                 >
+                                    {/* Start Year Filter */}
                                     <FilterBox
                                         items={YearList}
-                                        onChange={setStartYearFilter}
-                                        defaultValue={startYearFilter}
+                                        onChange={setWilayahStartYear}
+                                        defaultValue={wilayahStartYear}
                                         placeholderOptions={"Year"}
                                         selectAll={true}
                                         addStyle={{
@@ -322,11 +343,19 @@ const Index = () => {
                                             minWidth: "fit-content",
                                         }}
                                     />
-                                    &nbsp;-&nbsp;
+                                    <span
+                                        className="d-flex align-items-center"
+                                        style={{
+                                            fontSize: "1.2em",
+                                        }}
+                                    >
+                                        -
+                                    </span>
+                                    {/* End Year Filter */}
                                     <FilterBox
                                         items={YearList}
-                                        onChange={setEndYearFilter}
-                                        defaultValue={endYearFilter}
+                                        onChange={setWilayahEndYear}
+                                        defaultValue={wilayahEndYear}
                                         placeholderOptions={"Year"}
                                         selectAll={true}
                                         addStyle={{
@@ -335,16 +364,15 @@ const Index = () => {
                                         }}
                                     />
                                     &nbsp;&nbsp;
+                                    {/* Stakeholder Type Filter */}
                                     <FilterBox
                                         items={
                                             Array.isArray(stakeholderType)
                                                 ? stakeholderType
                                                 : []
                                         }
-                                        onChange={setSelectedStakeholderWilayah}
-                                        defaultValue={
-                                            selectedStakeholderWilayah
-                                        }
+                                        onChange={setWilayahStakeholder}
+                                        defaultValue={wilayahStakeholder}
                                         placeholderOptions={"Stakeholder"}
                                         selectAll={true}
                                         addStyle={{
@@ -358,16 +386,14 @@ const Index = () => {
                             <div>
                                 <PieDonutChart
                                     chartData={anggaranPerWilayah}
-                                    height={200}
+                                    height={300}
                                     isClick={true}
-                                    onChartPointClick={(point) => {
-                                        setSelectedPoint(point);
-                                        setIsOpenModal(true);
-                                    }}
-                                    loading={isLoading}
+                                    onChartPointClick={handleChartPointClick}
+                                    loading={isLoadingWilayah}
                                 />
                             </div>
                         </CardNoHeader>
+                        {/* End Sektor Penyaluran Wilayah */}
                     </div>
                 </div>
                 {isOpenModal && (
@@ -386,8 +412,8 @@ const Index = () => {
                             apiEndpoint={`${
                                 EndPointRouteTJSL.SektorPenyaluranStakeholderUmumGetDataDetailWilayah
                             }?wilayah=${
-                                selectedPoint ? selectedPoint.options.name : ""
-                            }&startYear=${startYearFilter}&endYear=${endYearFilter}&stakeholderType=${selectedStakeholderWilayah}`}
+                                selectedPoint ? selectedPoint.wilayah_id : ""
+                            }&startYear=${modalStartYear}&endYear=${modalEndYear}&stakeholderType=${modalStakeholderWilayah}`}
                             showStatusFilter={false}
                             showYearFilter={false}
                             showSearch={false}
@@ -395,6 +421,7 @@ const Index = () => {
                             dateFormatColumn={[""]}
                             toCurrencyColumn={["jumlah_anggaran"]}
                             showButtonAdd={false}
+                            filterShown={false}
                         />
                     </Modal>
                 )}

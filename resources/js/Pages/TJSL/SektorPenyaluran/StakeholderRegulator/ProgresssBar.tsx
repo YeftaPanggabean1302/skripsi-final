@@ -118,7 +118,7 @@ const ProgressBar = ({
                 style={{
                     fontSize: "14px",
                     fontWeight: "600",
-                    color: "#D9D9D9",
+                    color: "#AAABAE",
                     paddingRight: "10%",
                 }}
             >
@@ -131,7 +131,7 @@ const ProgressBar = ({
                 style={{
                     fontSize: "14px",
                     fontWeight: "600",
-                    color: "#ABA9A9",
+                    color: "white",
                     paddingRight: "10%",
                 }}
             >
