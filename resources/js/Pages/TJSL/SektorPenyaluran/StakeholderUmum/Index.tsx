@@ -400,7 +400,11 @@ const Index = () => {
                     <Modal
                         isOpen={isOpenModal}
                         onClose={() => setIsOpenModal(false)}
-                        title={`List Detil Anggaran Regulator Wilayah ${
+                        title={`List Detil Anggaran ${
+                            selectedPoint
+                                ? selectedPoint.options.stakeholder
+                                : ""
+                        } Wilayah ${
                             selectedPoint ? selectedPoint.options.name : ""
                         }`}
                         addStyle={{ minWidth: "60vw", minHeight: "70vh" }}

@@ -118,8 +118,9 @@ const ChartBudgetBySector: React.FC<ChartBudgetBySectorProps> = ({
         },
         plotOptions: {
             column: {
-                pointPadding: 0.2,
+                pointPadding: 0,
                 borderWidth: 0,
+                borderRadius: 8,
             },
         },
         legend: {

@@ -163,6 +163,7 @@ class IndexController extends Controller
             ->whereNull('deleted_at')
             ->get()
             ->groupBy('wilayah_id')->map(function ($group) {
+
                 $total = 0;
                 foreach ($group as $item) {
                     if (!$item->fpkk) {
@@ -175,7 +176,8 @@ class IndexController extends Controller
                 return [
                     'name' => $group->first()->wilayah->nama,
                     'total' => $total,
-                    'wilayah_id' => $group->first()->wilayah_id
+                    'wilayah_id' => $group->first()->wilayah_id,
+                    'stakeholder' => $group->first()->stakeholder->jenis_stakeholder->nama ?? ''
                 ];
             })->values();
 
