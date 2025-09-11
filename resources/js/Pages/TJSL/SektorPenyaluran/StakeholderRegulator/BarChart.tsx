@@ -152,6 +152,7 @@ const BarChart: React.FC<BarChartProps> = ({
             title: { text: "" },
             gridLineColor: "#f3f3f3",
             labels: {
+                enabled: false, // Hide only yAxis labels
                 style: { fontSize: "12px", color: "#888" },
             },
         },

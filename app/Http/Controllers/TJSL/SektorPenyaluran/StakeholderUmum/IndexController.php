@@ -9,10 +9,12 @@ use App\Domain\TJSL\MasterData\Models\JenisStakeholder;
 use App\Domain\TJSL\MasterData\Models\MemoPenyaluran;
 use App\Domain\TJSL\MasterData\Models\Proposal;
 use App\Domain\TJSL\MasterData\Models\Stakeholder;
+use App\Domain\TJSL\MasterData\Models\StatusTJSL;
 use App\Domain\TJSL\MasterData\Models\Tema;
 use App\Domain\TJSL\MasterData\Models\Wilayah;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class IndexController extends Controller
@@ -173,7 +175,7 @@ class IndexController extends Controller
                 return [
                     'name' => $group->first()->wilayah->nama,
                     'total' => $total,
-                    // harus dari termin
+                    'wilayah_id' => $group->first()->wilayah_id
                 ];
             })->values();
 
@@ -190,46 +192,35 @@ class IndexController extends Controller
 
     public function dataDetailWilayah(Request $request)
     {
-        $query = Proposal::query()
-            ->select(
-                'proposal_tjsl.id',
-                'proposal_tjsl.program_kegiatan',
-                'proposal_tjsl.jumlah_bantuan as jumlah_anggaran',
-                'stakeholder_tjsl.nama_pengusul as nama_pengusul',
-                'lembaga_penerima_bantuan_tjsl.nama as nama_lembaga_penerimabantuan',
-            )
-            ->leftJoin('stakeholder_tjsl', 'proposal_tjsl.stakeholder_id', '=', 'stakeholder_tjsl.id')
+        $jenisStakeholder = $request->input("stakeholderType", 1);
+        $startYear = $request->input("startYear", date("Y"));
+        $endYear = $request->input("endYear", date("Y") + 4);
+        $wilayah_id = $request->input("wilayah", null);
+
+        // Get data status 'Selesai' & 'Diproses'
+        $status = ['Selesai', 'Diproses'];
+        $status_id = StatusTJSL::whereIn('status', $status)->pluck('id');
+
+        $query = AssessmentTJSL::query()
+            ->join('proposal_tjsl', 'assessment_tjsl.proposal_id', '=', 'proposal_tjsl.id')
+            ->join('stakeholder_tjsl', 'proposal_tjsl.stakeholder_id', '=', 'stakeholder_tjsl.id')
             ->leftJoin('lembaga_penerima_bantuan_tjsl', 'proposal_tjsl.lembaga_penerima_bantuan_id', '=', 'lembaga_penerima_bantuan_tjsl.id')
-            ->leftJoin('status_tjsl', 'proposal_tjsl.status_proposal_id', '=', 'status_tjsl.id')
             ->leftJoin('wilayah_tjsl', 'proposal_tjsl.wilayah_id', '=', 'wilayah_tjsl.id')
-            ->whereIn('status_tjsl.status', ['Selesai', 'Diproses', 'Disetujui']);
-
-        if ($request->has('stakeholderType') && !empty($request->input("stakeholderType"))) {
-            $query->where('stakeholder_tjsl.jenis_stakeholder_id', $request->input("stakeholderType"));
-        }
-
-        if ($request->has('wilayah') && !empty($request->input("wilayah"))) {
-            $query->where('wilayah_tjsl.nama', $request->input("wilayah"));
-        }
-
-        if ($request->has('startYear') && $request->has('endYear') && !empty($request->input("startYear")) && !empty($request->input("endYear"))) {
-            $query->whereBetween('proposal_tjsl.tahun', [$request->input("startYear"), $request->input("endYear")]);
-        }
-
-        // Filter by search term if provided
-        if ($request->has('search') && !empty($request->input("search"))) {
-            $search = $request->input('search');
-            $query->where(function ($q) use ($search) {
-                $q->where('proposal_tjsl.name', 'like', "%$search%");
-            });
-        }
-
-        // Sort by request if exist
-        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
-            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
-        else :
-            $query->orderBy('proposal_tjsl.updated_at', "DESC");
-        endif;
+            ->leftJoin('spm_pum_tjsl', 'proposal_tjsl.id', '=', 'spm_pum_tjsl.proposal_id')
+            ->leftJoin('fpkk_tjsl', 'proposal_tjsl.id', '=', 'fpkk_tjsl.proposal_id')
+            ->leftJoin('fpkk_termin_tjsl', 'fpkk_tjsl.id', '=', 'fpkk_termin_tjsl.fpkk_id')
+            ->whereIn('spm_pum_tjsl.status_id', $status_id)
+            ->where('proposal_tjsl.wilayah_id', $wilayah_id)
+            ->where('stakeholder_tjsl.jenis_stakeholder_id', $jenisStakeholder)
+            ->where('fpkk_termin_tjsl.kwitansi', '!=', null)
+            ->whereBetween('assessment_tjsl.tahun_penyaluran', [$startYear, $endYear])
+            ->select(
+                'stakeholder_tjsl.nama_pengusul',
+                'lembaga_penerima_bantuan_tjsl.nama as lembaga_penerima_bantuan',
+                'proposal_tjsl.program_kegiatan',
+                DB::raw('SUM(fpkk_termin_tjsl.nominal) as jumlah_anggaran')
+            )
+            ->groupBy('stakeholder_tjsl.jenis_stakeholder_id', 'stakeholder_tjsl.nama_pengusul', 'lembaga_penerima_bantuan_tjsl.nama', 'proposal_tjsl.program_kegiatan');
 
         $data = $query->paginate($request->get('per_page', 10));
 

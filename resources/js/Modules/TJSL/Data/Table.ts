@@ -338,7 +338,7 @@ export const TableRekapPenyaluranViewColumns = [
 
 export const TabledataDetailWilayah = [
     { header: "Nama Pengusul", accessorKey: "nama_pengusul" },
-    { header: "Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerimabantuan" },
+    { header: "Lembaga Penerima Bantuan", accessorKey: "lembaga_penerima_bantuan" },
     { header: "Program Kegiatan", accessorKey: "program_kegiatan" },
     { header: "Jumlah Anggaran", accessorKey: "jumlah_anggaran" },
 ];
