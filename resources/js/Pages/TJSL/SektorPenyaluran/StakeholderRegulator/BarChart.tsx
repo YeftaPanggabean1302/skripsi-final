@@ -107,10 +107,10 @@ const BarChart: React.FC<BarChartProps> = ({
     }
 
     // Calculate dynamic paddings based on series count
-    const seriesCount = series.length || 1;
+    // const seriesCount = series.length || 1;
     // Make bars thicker by increasing pointWidth and reducing pointPadding
-    const dynamicPointWidth =
-        seriesCount > 3 ? Math.max(14, 32 - seriesCount * 2) : 20;
+    // const dynamicPointWidth =
+    //     seriesCount > 3 ? Math.max(14, 32 - seriesCount * 2) : 20;
 
     // Map series to use gradient colors
     const coloredSeries = series.map((s, idx) => ({
@@ -154,10 +154,10 @@ const BarChart: React.FC<BarChartProps> = ({
         },
         plotOptions: {
             column: {
-                borderRadius: 8,
                 borderWidth: 0,
                 pointPadding: 0,
-                pointWidth: dynamicPointWidth,
+                borderRadius: 8,
+                // pointWidth: dynamicPointWidth,
                 dataLabels: {
                     enabled: false,
                 },
@@ -192,13 +192,7 @@ const BarChart: React.FC<BarChartProps> = ({
     };
 
     return (
-        <div
-            style={{
-                textAlign: "center",
-                position: "relative",
-                height: height || 300,
-            }}
-        >
+        <div>
             <HighchartsReact
                 ref={chartComponentRef}
                 highcharts={Highcharts}

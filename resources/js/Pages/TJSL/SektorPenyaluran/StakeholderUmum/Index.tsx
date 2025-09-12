@@ -177,6 +177,7 @@ const Index = () => {
                             fontSize: "0.9rem",
                             minWidth: "fit-content",
                         }}
+                        HasSelectedAll={false}
                     />
                 </div>
             </div>
@@ -342,6 +343,7 @@ const Index = () => {
                                             fontSize: "0.9rem",
                                             minWidth: "fit-content",
                                         }}
+                                        HasSelectedAll={false}
                                     />
                                     <span
                                         className="d-flex align-items-center"
@@ -362,6 +364,7 @@ const Index = () => {
                                             fontSize: "0.9rem",
                                             minWidth: "fit-content",
                                         }}
+                                        HasSelectedAll={false}
                                     />
                                     &nbsp;&nbsp;
                                     {/* Stakeholder Type Filter */}
@@ -392,6 +395,22 @@ const Index = () => {
                                     loading={isLoadingWilayah}
                                 />
                             </div>
+                            <div>
+                                <svg width="12" height="13" viewBox="0 0 12 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M6 12.5C7.5913 12.5 9.11742 11.8679 10.2426 10.7426C11.3679 9.61742 12 8.0913 12 6.5C12 4.9087 11.3679 3.38258 10.2426 2.25736C9.11742 1.13214 7.5913 0.5 6 0.5C4.4087 0.5 2.88258 1.13214 1.75736 2.25736C0.632141 3.38258 0 4.9087 0 6.5C0 8.0913 0.632141 9.61742 1.75736 10.7426C2.88258 11.8679 4.4087 12.5 6 12.5ZM6.75 4.25C6.75 4.44891 6.67098 4.63968 6.53033 4.78033C6.38968 4.92098 6.19891 5 6 5C5.80109 5 5.61032 4.92098 5.46967 4.78033C5.32902 4.63968 5.25 4.44891 5.25 4.25C5.25 4.05109 5.32902 3.86032 5.46967 3.71967C5.61032 3.57902 5.80109 3.5 6 3.5C6.19891 3.5 6.38968 3.57902 6.53033 3.71967C6.67098 3.86032 6.75 4.05109 6.75 4.25ZM5.25 5.75C5.10082 5.75 4.95774 5.80926 4.85225 5.91475C4.74676 6.02024 4.6875 6.16332 4.6875 6.3125C4.6875 6.46168 4.74676 6.60476 4.85225 6.71025C4.95774 6.81574 5.10082 6.875 5.25 6.875H5.4375V8.375H4.6875C4.53832 8.375 4.39524 8.43426 4.28975 8.53975C4.18426 8.64524 4.125 8.78832 4.125 8.9375C4.125 9.08668 4.18426 9.22976 4.28975 9.33525C4.39524 9.44074 4.53832 9.5 4.6875 9.5H7.3125C7.46168 9.5 7.60476 9.44074 7.71025 9.33525C7.81574 9.22976 7.875 9.08668 7.875 8.9375C7.875 8.78832 7.81574 8.64524 7.71025 8.53975C7.60476 8.43426 7.46168 8.375 7.3125 8.375H6.5625V5.75H5.25Z" fill="#007BC8" />
+                                </svg>
+
+                                <span
+                                    className="fs-9 ml-1"
+                                    style={{
+                                        fontSize: "0.75rem",
+                                        color: "#76777A",
+                                        fontStyle: "italic",
+                                    }}
+                                >
+                                    Tekan chart untuk melihat detail data
+                                </span>
+                            </div>
                         </CardNoHeader>
                         {/* End Sektor Penyaluran Wilayah */}
                     </div>
@@ -400,24 +419,20 @@ const Index = () => {
                     <Modal
                         isOpen={isOpenModal}
                         onClose={() => setIsOpenModal(false)}
-                        title={`List Detil Anggaran ${
-                            selectedPoint
-                                ? selectedPoint.options.stakeholder
-                                : ""
-                        } Wilayah ${
-                            selectedPoint ? selectedPoint.options.name : ""
-                        }`}
+                        title={`List Detil Anggaran ${selectedPoint
+                            ? selectedPoint.options.stakeholder
+                            : ""
+                            } Wilayah ${selectedPoint ? selectedPoint.options.name : ""
+                            }`}
                         addStyle={{ minWidth: "60vw", minHeight: "70vh" }}
                     >
                         <TableTJSL
                             linkAdd={``}
                             linkDetail={``}
                             columns={TabledataDetailWilayah}
-                            apiEndpoint={`${
-                                EndPointRouteTJSL.SektorPenyaluranStakeholderUmumGetDataDetailWilayah
-                            }?wilayah=${
-                                selectedPoint ? selectedPoint.wilayah_id : ""
-                            }&startYear=${modalStartYear}&endYear=${modalEndYear}&stakeholderType=${modalStakeholderWilayah}`}
+                            apiEndpoint={`${EndPointRouteTJSL.SektorPenyaluranStakeholderUmumGetDataDetailWilayah
+                                }?wilayah=${selectedPoint ? selectedPoint.wilayah_id : ""
+                                }&startYear=${modalStartYear}&endYear=${modalEndYear}&stakeholderType=${modalStakeholderWilayah}`}
                             showStatusFilter={false}
                             showYearFilter={false}
                             showSearch={false}
