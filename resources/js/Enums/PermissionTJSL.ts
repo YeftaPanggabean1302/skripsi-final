@@ -62,12 +62,14 @@ export enum PermissionTJSL {
     tjslSurveyChangePic = 'tjsl-survey-change-pic',
 
     // Memo Payung
+    tjslMemoPayungViewOnly = 'tjsl-memo-payung-view-only',
     tjslMemoPayungView = 'tjsl-memo-payung-view',
     tjslMemoPayungCreate = 'tjsl-memo-payung-create',
     tjslMemoPayungEdit = 'tjsl-memo-payung-edit',
     tjslMemoPayungDelete = 'tjsl-memo-payung-delete',
 
     // Memo Penyaluran
+    tjslMemoPenyaluranViewOnly = 'tjsl-memo-penyaluran-view-only',
     tjslMemoPenyaluranView = 'tjsl-memo-penyaluran-view',
     tjslMemoPenyaluranCreate = 'tjsl-memo-penyaluran-create',
     tjslMemoPenyaluranEdit = 'tjsl-memo-penyaluran-edit',
@@ -150,4 +152,11 @@ export enum PermissionTJSL {
     // Sektor Penyaluran
     tjslSektorPenyaluranRegulatorView = 'tjsl-sektor-penyaluran-regulator-view',
     tjslSektorPenyaluranUmumView = 'tjsl-sektor-penyaluran-umum-view',
+
+    // Covenants
+    tjslCovenantsViewOnly = 'tjsl-covenants-view-only',
+    tjslCovenantsView = 'tjsl-covenants-view',
+    tjslCovenantsCreate = 'tjsl-covenants-create',
+    tjslCovenantsEdit = 'tjsl-covenants-edit',
+    tjslCovenantsDelete = 'tjsl-covenants-delete',
 }
