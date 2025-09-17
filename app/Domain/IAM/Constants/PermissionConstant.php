@@ -318,11 +318,13 @@ class PermissionConstant
     const TJSL_SURVEY_DELETE = 'tjsl-survey-delete';
     const TJSL_SURVEY_CHANGE_PIC = 'tjsl-survey-change-pic';
 
+    const TJSL_MEMO_PAYUNG_VIEW_ONLY = 'tjsl-memo-payung-view-only';
     const TJSL_MEMO_PAYUNG_VIEW = 'tjsl-memo-payung-view';
     const TJSL_MEMO_PAYUNG_CREATE = 'tjsl-memo-payung-create';
     const TJSL_MEMO_PAYUNG_EDIT = 'tjsl-memo-payung-edit';
     const TJSL_MEMO_PAYUNG_DELETE = 'tjsl-memo-payung-delete';
 
+    const TJSL_MEMO_PENYALURAN_VIEW_ONLY = 'tjsl-memo-penyaluran-view-only';
     const TJSL_MEMO_PENYALURAN_VIEW = 'tjsl-memo-penyaluran-view';
     const TJSL_MEMO_PENYALURAN_CREATE = 'tjsl-memo-penyaluran-create';
     const TJSL_MEMO_PENYALURAN_EDIT = 'tjsl-memo-penyaluran-edit';
@@ -395,4 +397,11 @@ class PermissionConstant
     // SEKTOR PENYALURAN
     const TJSL_SEKTOR_PENYALURAN_REGULATOR_VIEW = 'tjsl-sektor-penyaluran-regulator-view';
     const TJSL_SEKTOR_PENYALURAN_UMUM_VIEW = 'tjsl-sektor-penyaluran-umum-view';
+
+    // COVENANT
+    const TJSL_COVENANT_VIEW_ONLY = 'tjsl-covenant-view-only';
+    const TJSL_COVENANT_VIEW = 'tjsl-covenant-view';
+    const TJSL_COVENANT_CREATE = 'tjsl-covenant-create';
+    const TJSL_COVENANT_EDIT = 'tjsl-covenant-edit';
+    const TJSL_COVENANT_DELETE = 'tjsl-covenant-delete';
 }

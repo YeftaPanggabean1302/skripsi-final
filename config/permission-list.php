@@ -349,12 +349,14 @@ return [
     //     PermissionConstant::TJSL_SURVEY_CHANGE_PIC,
     // ],
     'TJSL - MEMO PAYUNG' => [
+        PermissionConstant::TJSL_MEMO_PAYUNG_VIEW_ONLY,
         PermissionConstant::TJSL_MEMO_PAYUNG_VIEW,
         PermissionConstant::TJSL_MEMO_PAYUNG_CREATE,
         PermissionConstant::TJSL_MEMO_PAYUNG_EDIT,
         PermissionConstant::TJSL_MEMO_PAYUNG_DELETE,
     ],
     'TJSL - MEMO PENYALURAN' => [
+        PermissionConstant::TJSL_MEMO_PENYALURAN_VIEW_ONLY,
         PermissionConstant::TJSL_MEMO_PENYALURAN_VIEW,
         PermissionConstant::TJSL_MEMO_PENYALURAN_CREATE,
         PermissionConstant::TJSL_MEMO_PENYALURAN_EDIT,
@@ -439,4 +441,11 @@ return [
         PermissionConstant::TJSL_SEKTOR_PENYALURAN_REGULATOR_VIEW,
         PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW,
     ],
+    'TJSL - COVENANT' => [
+        PermissionConstant::TJSL_COVENANT_VIEW_ONLY,
+        PermissionConstant::TJSL_COVENANT_VIEW,
+        PermissionConstant::TJSL_COVENANT_CREATE,
+        PermissionConstant::TJSL_COVENANT_EDIT,
+        PermissionConstant::TJSL_COVENANT_DELETE,
+    ]
 ];

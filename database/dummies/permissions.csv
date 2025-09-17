@@ -98,10 +98,12 @@ TJSL Survey, Tjsl Survey Create
 TJSL Survey, Tjsl Survey Edit
 TJSL Survey, Tjsl Survey Delete
 TJSL Survey, Tjsl Survey Change Pic
+TJSL Memo Payung, Tjsl Memo Payung View Only
 TJSL Memo Payung, Tjsl Memo Payung View
 TJSL Memo Payung, Tjsl Memo Payung Create
 TJSL Memo Payung, Tjsl Memo Payung Edit
 TJSL Memo Payung, Tjsl Memo Payung Delete
+TJSL Memo Penyaluran, Tjsl Memo Penyaluran View Only
 TJSL Memo Penyaluran, Tjsl Memo Penyaluran View
 TJSL Memo Penyaluran, Tjsl Memo Penyaluran Create
 TJSL Memo Penyaluran, Tjsl Memo Penyaluran Edit
@@ -158,3 +160,9 @@ TJSL Rekap Penyaluran, Tjsl Rekap Penyaluran Lembaga Penerima Bantuan View
 TJSL Rekap Penyaluran, Tjsl Rekap Penyaluran  Stakeholder View
 TJSL Sektor Penyaluran, Tjsl Sektor Penyaluran Regulator View
 TJSL Sektor Penyaluran, Tjsl Sektor Penyaluran Umum View
+TJSL Covenant, Tjsl Covenant View Only
+TJSL Covenant, Tjsl Covenant View
+TJSL Covenant, Tjsl Covenant Create
+TJSL Covenant, Tjsl Covenant Edit
+TJSL Covenant, Tjsl Covenant Delete
+TJSL Covenant, Tjsl Covenant Approve
