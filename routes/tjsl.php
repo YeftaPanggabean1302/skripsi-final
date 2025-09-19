@@ -490,6 +490,24 @@ Route::middleware('auth')->group(function () {
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)
                 ->get("/list", [StakeholderViewOnly::class, 'list'])->name("rekap-penyaluran.stakeholder.list");
         });
+
+        Route::prefix('memo-payung-view')->group(function () {
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MEMO_PAYUNG_VIEW_ONLY)->get('/', [MemoPayungController::class, 'indexViewOnly'])->name('rekap-penyaluran.memo-payung-view.index');
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MEMO_PAYUNG_VIEW_ONLY)->get('/detail/{id}', [MemoPayungController::class, 'detailViewOnly'])->name('rekap-penyaluran.memo-payung-view.detail');
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MEMO_PAYUNG_VIEW_ONLY)->get('/list', [MemoPayungController::class, 'listViewOnly'])->name('rekap-penyaluran.memo-payung-view.list');
+        });
+
+        Route::prefix('memo-penyaluran-view')->group(function () {
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MEMO_PENYALURAN_VIEW_ONLY)->get('/', [MemoPenyaluranController::class, 'indexViewOnly'])->name('rekap-penyaluran.memo-penyaluran-view.index');
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MEMO_PENYALURAN_VIEW_ONLY)->get('/detail/{id}', [MemoPenyaluranController::class, 'detailViewOnly'])->name('rekap-penyaluran.memo-penyaluran-view.detail');
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MEMO_PENYALURAN_VIEW_ONLY)->get('/list', [MemoPenyaluranController::class, 'listViewOnly'])->name('rekap-penyaluran.memo-penyaluran-view.list');
+        });
+
+        Route::prefix('proposal-view')->group(function () {
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PROPOSAL_VIEW_ONLY)->get('/', [Proposal::class, 'indexViewOnly'])->name('rekap-penyaluran.proposal-view.index');
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PROPOSAL_VIEW_ONLY)->get('/detail/{id}', [Proposal::class, 'detailViewOnly'])->name('rekap-penyaluran.proposal-view.detail');
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PROPOSAL_VIEW_ONLY)->get('/list', [Proposal::class, 'listViewOnly'])->name('rekap-penyaluran.proposal-view.list');
+        });
     });
 
     Route::prefix('sektor-penyaluran')->group(function () {

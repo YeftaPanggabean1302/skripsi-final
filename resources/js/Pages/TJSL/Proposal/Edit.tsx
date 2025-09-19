@@ -11,7 +11,7 @@ import { JumlahPenerimaBantuan } from "@/Enums/TJSL/JumlahPenerimaBantuan";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { usePage } from "@inertiajs/inertia-react";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Select from "react-dropdown-select";
 import axios from "axios";
 import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputForms";
@@ -32,7 +32,7 @@ const getStakeholderSectionMap = (options: any[]) => {
 
 const Edit = () => {
     const { props } = usePage();
-
+    const firstRender = useRef(true);
     // --- 1. Populate initial form state from props.proposal ---
     type ProposalDataType = {
         lembaga_penerima_bantuan_id?: any;
@@ -67,11 +67,11 @@ const Edit = () => {
     // Find lembaga option for react-dropdown-select
     const lembagaSelected = proposalData.lembaga_penerima_bantuan_id
         ? [
-              {
-                  value: proposalData.lembaga_penerima_bantuan_id,
-                  label: proposalData.nama_lembaga_penerima_bantuan,
-              },
-          ]
+            {
+                value: proposalData.lembaga_penerima_bantuan_id,
+                label: proposalData.nama_lembaga_penerima_bantuan,
+            },
+        ]
         : [];
 
     // Find stakeholder option for react-dropdown-select
@@ -80,15 +80,15 @@ const Edit = () => {
         : [];
     const stakeholderSelected = proposalData.stakeholder_id
         ? stakeholderOptions.find(
-              (opt) =>
-                  String(opt.value) === String(proposalData.stakeholder_id),
-          )
+            (opt) =>
+                String(opt.value) === String(proposalData.stakeholder_id),
+        )
         : proposalData.stakeholder_section?.stakeholder
-        ? stakeholderOptions.find(
-              (opt) =>
-                  opt.label === proposalData.stakeholder_section.stakeholder,
-          )
-        : null;
+            ? stakeholderOptions.find(
+                (opt) =>
+                    opt.label === proposalData.stakeholder_section.stakeholder,
+            )
+            : null;
 
     // --- 2. State initialization ---
     const [selectedStakeholder, setSelectedStakeholder] = useState(
@@ -99,6 +99,7 @@ const Edit = () => {
         useState<any>(null);
     const [lembagaPenerimaDetail, setLembagaPenerimaDetail] =
         useState<any>(null);
+    // console.log(proposalData.stakeholder_section?.nama_pengusul);
 
     const [form, setForm] = useState({
         stakeholder: {
@@ -120,7 +121,7 @@ const Edit = () => {
             wilayah: proposalData.stakeholder_section?.nama_wilayah || "",
             nama_partai: proposalData.stakeholder_section?.nama_partai || "",
             email: proposalData.stakeholder_section?.email || "",
-            stakeholder_id: proposalData.stakeholder_id || null,
+            stakeholder_id: proposalData.stakeholder_section?.stakeholder_id || "",
         },
         lembagaPenerimaBantuan: {
             lembaga_penerima_bantuan: lembagaSelected.length
@@ -196,13 +197,6 @@ const Edit = () => {
                 [field]: value,
             },
         }));
-        setErrors((prev) => ({
-            ...prev,
-            [section]: {
-                ...prev[section],
-                [field]: null,
-            },
-        }));
     };
 
     // Required fields (adjust as needed)
@@ -246,22 +240,38 @@ const Edit = () => {
     // Stakeholder-specific required fields
     useEffect(() => {
         fetchStakeholderList();
-        // Only reset stakeholder_id if selectedStakeholder is changed by user (not on mount)
-        setForm((prev) => ({
-            ...prev,
-            stakeholder: {
-                ...prev.stakeholder,
-                nama_pic: "",
-                nomor_kontak_narahubung: "",
-                komisi: "",
-                nama_pengusul: "",
-                nama_partai: "",
-                // stakeholder_id: prev.stakeholder.stakeholder_id, // <-- keep the value
-                email_narahubung: "",
-                nama_narahubung: "",
-                jabatan: "",
-            },
-        }));
+
+        if (!firstRender.current) {
+            setForm((prev) => ({
+                ...prev,
+                stakeholder: {
+                    ...prev.stakeholder,
+                    nama_pic: "",
+                    nomor_kontak_narahubung: "",
+                    komisi: "",
+                    nama_pengusul: "",
+                    nama_partai: "",
+                    // stakeholder_id: prev.stakeholder.stakeholder_id, // <-- keep the value
+                    email_narahubung: "",
+                    nama_narahubung: "",
+                    jabatan: "",
+                },
+            }));
+            return;
+        }
+        firstRender.current = false;
+        renderStakeholderSection();
+
+        if (form.stakeholder.stakeholder_id) {
+            handleFormChange(
+                "stakeholder",
+                "stakeholder_id",
+                form.stakeholder.stakeholder_id,
+            );
+            handleFormChange("proposal", "stakeholder_id", form.stakeholder.stakeholder_id);
+            fetchStakeholderDetails(form.stakeholder.stakeholder_id);
+        }
+
     }, [selectedStakeholder]);
 
     // Pastikan selalu array
@@ -477,11 +487,10 @@ const Edit = () => {
                                             borderRadius: "8px",
                                             fontSize: "13px",
                                         }}
-                                        className={`${
-                                            errors.stakeholder.stakeholder_id
-                                                ? "form-control is-invalid"
-                                                : ""
-                                        }`}
+                                        className={`${errors.stakeholder.stakeholder_id
+                                            ? "form-control is-invalid"
+                                            : ""
+                                            }`}
                                     />
                                     {errors.proposal.stakeholder_id && (
                                         <div
@@ -618,11 +627,10 @@ const Edit = () => {
                                             borderRadius: "8px",
                                             fontSize: "13px",
                                         }}
-                                        className={`${
-                                            errors.proposal.stakeholder_id
-                                                ? "form-control is-invalid"
-                                                : ""
-                                        }`}
+                                        className={`${errors.proposal.stakeholder_id
+                                            ? "form-control is-invalid"
+                                            : ""
+                                            }`}
                                     />
                                     {errors.proposal.stakeholder_id && (
                                         <div
@@ -752,11 +760,10 @@ const Edit = () => {
                                             borderRadius: "8px",
                                             fontSize: "13px",
                                         }}
-                                        className={`${
-                                            errors.stakeholder.stakeholder_id
-                                                ? "form-control is-invalid"
-                                                : ""
-                                        }`}
+                                        className={`${errors.stakeholder.stakeholder_id
+                                            ? "form-control is-invalid"
+                                            : ""
+                                            }`}
                                     />
                                     {errors.stakeholder.stakeholder_id && (
                                         <div
@@ -870,11 +877,10 @@ const Edit = () => {
                                             borderRadius: "8px",
                                             fontSize: "13px",
                                         }}
-                                        className={`${
-                                            errors.stakeholder.stakholder_id
-                                                ? "form-control is-invalid"
-                                                : ""
-                                        }`}
+                                        className={`${errors.stakeholder.stakholder_id
+                                            ? "form-control is-invalid"
+                                            : ""
+                                            }`}
                                     />
                                     {errors.stakeholder.stakeholder_id && (
                                         <div
@@ -995,11 +1001,10 @@ const Edit = () => {
                                             borderRadius: "8px",
                                             fontSize: "13px",
                                         }}
-                                        className={`${
-                                            errors.stakeholder.stakeholder_id
-                                                ? "form-control is-invalid"
-                                                : ""
-                                        }`}
+                                        className={`${errors.stakeholder.stakeholder_id
+                                            ? "form-control is-invalid"
+                                            : ""
+                                            }`}
                                     />
                                     {errors.stakeholder.stakeholder_id && (
                                         <div
@@ -1128,11 +1133,10 @@ const Edit = () => {
                                             borderRadius: "8px",
                                             fontSize: "13px",
                                         }}
-                                        className={`${
-                                            errors.stakeholder.stakeholder_id
-                                                ? "form-control is-invalid"
-                                                : ""
-                                        }`}
+                                        className={`${errors.stakeholder.stakeholder_id
+                                            ? "form-control is-invalid"
+                                            : ""
+                                            }`}
                                     />
                                     {errors.stakeholder.stakeholder_id && (
                                         <div
@@ -1232,11 +1236,10 @@ const Edit = () => {
                                             borderRadius: "8px",
                                             fontSize: "13px",
                                         }}
-                                        className={`${
-                                            errors.stakeholder.stakeholder_id
-                                                ? "form-control is-invalid"
-                                                : ""
-                                        }`}
+                                        className={`${errors.stakeholder.stakeholder_id
+                                            ? "form-control is-invalid"
+                                            : ""
+                                            }`}
                                     />
                                     {errors.stakeholder.stakeholder_id && (
                                         <div
@@ -1336,11 +1339,10 @@ const Edit = () => {
                                             borderRadius: "8px",
                                             fontSize: "13px",
                                         }}
-                                        className={`${
-                                            errors.stakeholder.stakeholder_id
-                                                ? "form-control is-invalid"
-                                                : ""
-                                        }`}
+                                        className={`${errors.stakeholder.stakeholder_id
+                                            ? "form-control is-invalid"
+                                            : ""
+                                            }`}
                                     />
                                     {errors.stakeholder.stakeholder_id && (
                                         <div
@@ -1452,11 +1454,10 @@ const Edit = () => {
                                             borderRadius: "8px",
                                             fontSize: "13px",
                                         }}
-                                        className={`${
-                                            errors.stakeholder.stakeholder_id
-                                                ? "form-control is-invalid"
-                                                : ""
-                                        }`}
+                                        className={`${errors.stakeholder.stakeholder_id
+                                            ? "form-control is-invalid"
+                                            : ""
+                                            }`}
                                     />
                                     {errors.stakeholder.stakeholder_id && (
                                         <div
@@ -1714,14 +1715,14 @@ const Edit = () => {
                                         values={
                                             form.lembagaPenerimaBantuan
                                                 .lembaga_penerima_bantuan &&
-                                            form.lembagaPenerimaBantuan
-                                                .lembaga_penerima_bantuan[0]
-                                                ?.value
+                                                form.lembagaPenerimaBantuan
+                                                    .lembaga_penerima_bantuan[0]
+                                                    ?.value
                                                 ? [
-                                                      form
-                                                          .lembagaPenerimaBantuan
-                                                          .lembaga_penerima_bantuan[0],
-                                                  ]
+                                                    form
+                                                        .lembagaPenerimaBantuan
+                                                        .lembaga_penerima_bantuan[0],
+                                                ]
                                                 : []
                                         }
                                         onChange={(selected) => {
@@ -1758,28 +1759,27 @@ const Edit = () => {
                                         }}
                                         labelField="label"
                                         valueField="value"
-                                        className={`${
-                                            errors.proposal
-                                                .lembaga_penerima_bantuan_id
-                                                ? "form-control is-invalid"
-                                                : ""
-                                        }`}
+                                        className={`${errors.proposal
+                                            .lembaga_penerima_bantuan_id
+                                            ? "form-control is-invalid"
+                                            : ""
+                                            }`}
                                     />
                                     {errors.proposal
                                         .lembaga_penerima_bantuan_id && (
-                                        <div
-                                            className="fs-10"
-                                            style={{
-                                                width: "100%",
-                                                color: "#dc3545",
-                                                marginTop: ".25rem",
-                                                fontSize: "80%",
-                                            }}
-                                        >
-                                            "Lembaga Penerima Bantuan"
-                                            dibutuhkan.
-                                        </div>
-                                    )}
+                                            <div
+                                                className="fs-10"
+                                                style={{
+                                                    width: "100%",
+                                                    color: "#dc3545",
+                                                    marginTop: ".25rem",
+                                                    fontSize: "80%",
+                                                }}
+                                            >
+                                                "Lembaga Penerima Bantuan"
+                                                dibutuhkan.
+                                            </div>
+                                        )}
                                 </div>
                             </div>
                         </div>

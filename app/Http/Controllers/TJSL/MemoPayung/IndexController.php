@@ -30,7 +30,66 @@ class IndexController extends Controller
         ]);
     }
 
+    public function indexViewOnly()
+    {
+        return Inertia::render('TJSL/MasterData/MemoPayung/ViewOnly/Index', [
+            'disableButtonAdd' => true,
+        ]);
+    }
+
     public function list(Request $request)
+    {
+        $query = MemoPayung::query()
+            ->leftJoin('status_tjsl', 'memo_payung_tjsl.status_id', '=', 'status_tjsl.id')
+            ->select(
+                'memo_payung_tjsl.id',
+                'memo_payung_tjsl.tahun',
+                'memo_payung_tjsl.nomor_memo',
+                'memo_payung_tjsl.perihal_memo',
+                'memo_payung_tjsl.tanggal_memo',
+                'memo_payung_tjsl.dokument',
+                'status_tjsl.status as status',
+                DB::raw("FORMAT(CAST(tanggal_memo AS DATE), 'dd/MM/yyyy') as tanggal_memo_formatted")
+            );
+
+        // Filter by search term if provided
+        if ($request->has('search') || !empty($request->input("search"))) {
+
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('tahun', 'like', '%' . $search . '%')
+                    ->orWhere('nomor_memo', 'like', '%' . $search . '%')
+                    ->orWhere('perihal_memo', 'like', '%' . $search . '%')
+                    ->orWhere(DB::raw("FORMAT(CAST(tanggal_memo AS DATE), 'dd/MM/yyyy')"), 'like', '%' . $search . '%')
+                    ->orWhere('status', 'like', '%' . $search . '%');
+            });
+        }
+
+        // Filter by year if provided
+        if ($request->has('year') && !empty($request->input('year'))) {
+            $query->where('tahun', $request->input('year'));
+        }
+
+        // Filter by status if provided
+        if ($request->has('status') && !empty($request->input('status'))) {
+            $query->where('status', $request->input('status'));
+        }
+
+        // Sort by request if exist
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+        else :
+            $query->orderBy('memo_payung_tjsl.updated_at', "DESC");
+        endif;
+
+        $data = $query->paginate($request->get('per_page', 10));
+
+        return [
+            'data' => $data
+        ];
+    }
+
+    public function listViewOnly(Request $request)
     {
         $query = MemoPayung::query()
             ->leftJoin('status_tjsl', 'memo_payung_tjsl.status_id', '=', 'status_tjsl.id')
@@ -184,6 +243,42 @@ class IndexController extends Controller
         $this->auditCustomLog(MemoPayung::class, "Open Detail Tab", $id);
 
         return Inertia::render("TJSL/MasterData/MemoPayung/Detail", [
+            "details" => $details
+        ]);
+    }
+
+    public function detailViewOnly($id)
+    {
+        if (empty($id)) :
+            return redirect()->route("tjsl.memo-payung-view.index");
+        endif;
+
+        // Get Detail PUMK
+        $details = MemoPayung::join('status_tjsl', 'memo_payung_tjsl.status_id', '=', 'status_tjsl.id')
+            ->where("memo_payung_tjsl.id", $id)
+            ->select(
+                'memo_payung_tjsl.id',
+                'memo_payung_tjsl.tahun',
+                'memo_payung_tjsl.nomor_memo',
+                'memo_payung_tjsl.perihal_memo',
+                'memo_payung_tjsl.tanggal_memo',
+                'memo_payung_tjsl.dokument',
+                'memo_payung_tjsl.anggaran_program_tjsl',
+                'memo_payung_tjsl.anggaran_program_bantuan_pumk',
+                'memo_payung_tjsl.anggaran_program_bantuan_smi_berbagi',
+                'status_tjsl.status as status',
+
+            )
+            ->first();
+
+        if (empty($details)) :
+            return redirect()->route("tjsl.memo-payung.index");
+        endif;
+
+        // Create logs
+        $this->auditCustomLog(MemoPayung::class, "Open Detail Tab", $id);
+
+        return Inertia::render("TJSL/MasterData/MemoPayung/ViewOnly/Detail", [
             "details" => $details
         ]);
     }

@@ -7,6 +7,14 @@ export const TableMemoPayungColumns = [
     { header: "Detail", accessorKey: "id" }
 ];
 
+export const TableMemoPayungViewColumns = [
+    { header: "Tahun Memo Payung", accessorKey: "tahun" },
+    { header: "Nomor Memo", accessorKey: "nomor_memo" },
+    { header: "Perihal Memo", accessorKey: "perihal_memo" },
+    { header: "Tanggal Memo", accessorKey: "tanggal_memo" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Detail", accessorKey: "id" }
+];
 
 export const TableProposalColumns = [
     { header: "Tahun Usulan Proposal", accessorKey: "tahun" },
@@ -194,6 +202,17 @@ export const TableSuratPernyataanColumns = [
 ];
 
 export const TableMemoPenyaluranColumns = [
+    { header: "Tahun Penyaluran", accessorKey: "tahun" },
+    { header: "Nomor Memo Payung", accessorKey: "nomor_memo" },
+    { header: "Nomor Memo Penyaluran", accessorKey: "nomor_penyaluran" },
+    { header: "Memo Penyaluran Ke-", accessorKey: "penyaluran_ke" },
+    { header: "Tanggal Memo Penyaluran", accessorKey: "tanggal" },
+    { header: "Jumlah Anggaran Total", accessorKey: "anggaran_program_tjsl" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Detail", accessorKey: "id" }
+];
+
+export const TableMemoPenyaluranViewColumns = [
     { header: "Tahun Penyaluran", accessorKey: "tahun" },
     { header: "Nomor Memo Payung", accessorKey: "nomor_memo" },
     { header: "Nomor Memo Penyaluran", accessorKey: "nomor_penyaluran" },

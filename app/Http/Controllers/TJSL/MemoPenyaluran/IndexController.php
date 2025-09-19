@@ -28,7 +28,78 @@ class IndexController extends Controller
         return Inertia::render('TJSL/MasterData/MemoPenyaluran/Index');
     }
 
+    public function indexViewOnly()
+    {
+        return Inertia::render('TJSL/MasterData/MemoPenyaluran/ViewOnly/Index');
+    }
+
     public function list(Request $request)
+    {
+        $query = MemoPenyaluran::query()
+            ->select([
+                'memo_penyaluran_tjsl.id',
+                'memo_penyaluran_tjsl.penyaluran_ke',
+                'memo_penyaluran_tjsl.nomor_penyaluran',
+                'memo_penyaluran_tjsl.tanggal',
+                'memo_payung_tjsl.tahun',
+                'memo_payung_tjsl.nomor_memo',
+                'status_tjsl.status',
+                DB::raw('(SELECT SUM(jumlah_bantuan_disetujui) FROM assessment_tjsl WHERE assessment_tjsl.memo_penyaluran_ke = memo_penyaluran_tjsl.penyaluran_ke) as jumlah_anggaran_total'),
+            ])
+            ->leftJoin('memo_payung_tjsl', 'memo_penyaluran_tjsl.memo_payung_id', '=', 'memo_payung_tjsl.id')
+            ->leftJoin('status_tjsl', 'memo_penyaluran_tjsl.status_id', '=', 'status_tjsl.id');
+
+
+        // Filter by search term if provided
+        if ($request->has('search') && !empty($request->input("search"))) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('memo_penyaluran_tjsl.penyaluran_ke', 'like', '%' . $search . '%')
+                    ->orWhere('memo_payung_tjsl.nomor_memo', 'like', '%' . $search . '%')
+                    ->orWhere('memo_penyaluran_tjsl.nomor_penyaluran', 'like', '%' . $search . '%')
+                    ->orWhere('memo_payung_tjsl.tahun', 'like', '%' . $search . '%')
+                    ->orWhere('memo_penyaluran_tjsl.tanggal', 'like', '%' . $search . '%')
+                    ->orWhereRaw('(SELECT SUM(jumlah_bantuan_disetujui) FROM assessment_tjsl WHERE assessment_tjsl.memo_penyaluran_ke = memo_penyaluran_tjsl.penyaluran_ke) like ?', ['%' . $search . '%']);
+            });
+        }
+        // Filter by year if provided
+        if ($request->has('year') && !empty($request->input('year'))) {
+            $query->where('memo_payung_tjsl.tahun', $request->input('year'));
+        }
+        if ($request->has('status') && !empty($request->input('status'))) {
+            $query->where('status_tjsl.status', $request->input('status'));
+        }
+
+        // Sort by request if exist
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) {
+            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+        } else {
+            $query->orderBy('memo_penyaluran_tjsl.updated_at', "DESC");
+        }
+
+        $data = $query->paginate($request->get('per_page', 10));
+
+        $jumlahAnggaranPerTermin = AssessmentTJSL::query()
+            ->whereNotNull('memo_penyaluran_ke')
+            ->select('memo_penyaluran_ke as penyaluran_ke', DB::raw('SUM(jumlah_bantuan_disetujui) as anggaran_program_tjsl'))
+            ->groupBy('memo_penyaluran_ke')
+            ->orderBy('memo_penyaluran_ke')
+            ->get()
+            ->keyBy('penyaluran_ke');
+
+        // Mapping in to the item list
+        $data->getCollection()->transform(function ($item) use ($jumlahAnggaranPerTermin) {
+            $item->anggaran_program_tjsl = $jumlahAnggaranPerTermin[$item->penyaluran_ke]->anggaran_program_tjsl ?? 0;
+            return $item;
+        });
+
+        return [
+            'data' => $data,
+            'jumlahAnggaranPerTermin' => $jumlahAnggaranPerTermin->values(),
+        ];
+    }
+
+    public function listViewOnly(Request $request)
     {
         $query = MemoPenyaluran::query()
             ->select([
@@ -219,6 +290,47 @@ class IndexController extends Controller
             ->get();
 
         return Inertia::render("TJSL/MasterData/MemoPenyaluran/Detail", [
+            "details" => $details,
+            "jumlahAnggaranPerTermin" => $jumlahAnggaranPerTermin,
+        ]);
+    }
+
+    public function detailViewOnly($id){
+        if (empty($id)) :
+            return redirect()->route("tjsl.memo-penyaluran.index");
+        endif;
+        // Get Detail Memo Penyaluran
+        $details = MemoPenyaluran::query()
+            ->select(
+                'memo_penyaluran_tjsl.id',
+                'memo_penyaluran_tjsl.penyaluran_ke',
+                'memo_penyaluran_tjsl.nomor_penyaluran',
+                'memo_penyaluran_tjsl.perihal',
+                'memo_penyaluran_tjsl.tanggal',
+                'memo_penyaluran_tjsl.dokument',
+                'memo_payung_tjsl.tahun',
+                'status_tjsl.status',
+                'memo_payung_tjsl.nomor_memo',
+                'memo_payung_tjsl.anggaran_program_tjsl',
+            )
+            ->leftJoin('memo_payung_tjsl', 'memo_penyaluran_tjsl.memo_payung_id', '=', 'memo_payung_tjsl.id')
+            ->leftJoin('status_tjsl', 'memo_penyaluran_tjsl.status_id', '=', 'status_tjsl.id')
+            ->where("memo_penyaluran_tjsl.id", $id)
+            ->first();
+        if (empty($details)) :
+            return redirect()->route("tjsl.memo-penyaluran.index");
+        endif;
+        // Create logs
+        $this->auditCustomLog(MemoPenyaluran::class, "Open Detail Tab", $id);
+
+        $jumlahAnggaranPerTermin = AssessmentTJSL::query()
+            ->whereNotNull('memo_penyaluran_ke')
+            ->select('memo_penyaluran_ke as penyaluran_ke', DB::raw('SUM(jumlah_bantuan_disetujui) as jumlah_anggaran_total'))
+            ->groupBy('memo_penyaluran_ke')
+            ->orderBy('memo_penyaluran_ke')
+            ->get();
+
+        return Inertia::render("TJSL/MasterData/MemoPenyaluran/ViewOnly/Detail", [
             "details" => $details,
             "jumlahAnggaranPerTermin" => $jumlahAnggaranPerTermin,
         ]);
