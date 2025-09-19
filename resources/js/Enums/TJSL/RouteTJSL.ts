@@ -26,6 +26,9 @@ export const RouteTJSL = {
     EditMemoPayung: "/tjsl/memo-payung/edit",
     DeleteMemoPayung: "/tjsl/memo-payung/delete",
 
+    MemoPayungView: "/tjsl/rekap-penyaluran/memo-payung-view",
+    DetailMemoPayungView: "/tjsl/rekap-penyaluran/memo-payung-view/detail",
+
     Stakeholder: "/tjsl/stakeholder",
     CreateStakeholder: "/tjsl/stakeholder/create",
     DetailStakeholder: "/tjsl/stakeholder/detail",
@@ -40,6 +43,9 @@ export const RouteTJSL = {
     EditProposal: "/tjsl/proposal/edit",
     DetailViewProposal: "/tjsl/proposal/detail/view",
     ViewProposal: "/tjsl/proposal/view",
+
+    ProposalView: "/tjsl/rekap-penyaluran/proposal-view",
+    DetailProposalView: "/tjsl/rekap-penyaluran/proposal-view/detail",
 
     LembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan",
     ViewLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/view",
@@ -104,6 +110,9 @@ export const RouteTJSL = {
     DeleteMemoPenyaluran: "/tjsl/memo-penyaluran/delete",
     SektorTjslFilter:"tjsl/memo-penyaluran/sektor",
 
+    MemoPenyaluranView: "/tjsl/rekap-penyaluran/memo-penyaluran-view",
+    DetailMemoPenyaluranView: "/tjsl/rekap-penyaluran/memo-penyaluran-view/detail",
+
     SuratPernyataan: "/tjsl/surat-pernyataan",
     CreateSuratPernyataan: "/tjsl/surat-pernyataan/create",
     DetailSuratPernyataan: "/tjsl/surat-pernyataan/detail",
@@ -160,6 +169,8 @@ export const EndPointRouteTJSL = {
     MemoPayungHistoryLog: "/tjsl/memo-payung/historylog",
     MemoPayungCheckNomorMemo: "/tjsl/memo-payung/check-nomor-memo",
 
+    MemoPayungListView: "/tjsl/rekap-penyaluran/memo-payung-view/list",
+
     ProposalListAllTask: "/tjsl/proposal/list-all-task",
     ProposalListMyTask : "/tjsl/proposal/list-my-task",
     ProposalListView: "/tjsl/proposal/list-view",
@@ -177,6 +188,8 @@ export const EndPointRouteTJSL = {
     ProposalSearchUserMaxflow : "/tjsl/proposal/get-max-flow-user",
     ProposalRejectLetter: "/tjsl/proposal/download-surat-penolakan",
     ProposalChangeStatus: "/tjsl/proposal/changestatus",
+
+    ProposalListViewOnly: "/tjsl/rekap-penyaluran/proposal-view/list",
 
     StakeholderMasterList: "/tjsl/stakeholder/list",
     StakeholderStore: "/tjsl/stakeholder/store",
@@ -290,6 +303,8 @@ export const EndPointRouteTJSL = {
     MemoPenyaluranRefreshDetail: "/tjsl/memo-penyaluran/refresh-detail",
     MemoPenyaluranGetSektorName:"/tjsl/memo-penyaluran/sektors-names",
     MemoPenyaluranGetDataProposal: "/tjsl/memo-penyaluran/get-proposal",
+
+    MemoPenyaluranListView:"/tjsl/rekap-penyaluran/memo-penyaluran-view/list",
 
     FpkkList: "/tjsl/fpkk/list",
     fpkkStore: "/tjsl/fpkk/store",

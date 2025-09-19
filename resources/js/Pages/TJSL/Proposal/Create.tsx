@@ -110,13 +110,6 @@ const Create = () => {
                 [field]: value,
             },
         }));
-        setErrors((prev) => ({
-            ...prev,
-            [section]: {
-                ...prev[section],
-                [field]: null,
-            },
-        }));
     };
 
     // Required fields (adjust as needed)
