@@ -27,6 +27,8 @@ use App\Http\Controllers\TJSL\RekapPenyaluran\LembagaPenerimaBantuan\IndexContro
 use App\Http\Controllers\TJSL\Stakeholder\StakeholderViewOnlyController as StakeholderViewOnly;
 use App\Http\Controllers\TJSL\SektorPenyaluran\StakeholderUmum\IndexController as StakeholderUmumController;
 use App\Http\Controllers\TJSL\SektorPenyaluran\StakeholderRegulator\IndexController as StakeholderRegulatorController;
+use App\Http\Controllers\TJSL\MasterData\Covenants\IndexController as CovenantController;
+
 
 Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -544,5 +546,45 @@ Route::middleware('auth')->group(function () {
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_REGULATOR_VIEW)
                 ->get('/bar-chart', [StakeholderRegulatorController::class, 'getBarChartData']);
         });
+    });
+
+    Route::prefix('covenant')->group(function () {
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_COVENANT_VIEW)
+            ->get("/", [CovenantController::class, 'index'])->name("covenant.index");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_COVENANT_VIEW)
+            ->get("/create", [CovenantController::class, 'create'])->name("covenant.create");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_COVENANT_VIEW)
+            ->get("/edit/{id}", [CovenantController::class, 'edit'])->name("covenant.edit");
+
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_COVENANT_VIEW)
+            ->get("/list", [CovenantController::class, 'list']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_COVENANT_CREATE)
+            ->post("/store", [CovenantController::class, 'store']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_COVENANT_VIEW)
+            ->get("/historylog/{id}", [CovenantController::class, 'getHistoryLogs']);
+
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_COVENANT_DELETE)
+            ->post("/delete/{id}", [CovenantController::class, 'deleteCovenant']);
+
+        // Detail page for covenant (Inertia render)
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_COVENANT_VIEW)
+            ->get('/detail/{id}', [CovenantController::class, 'detail'])->name('covenant.detail');
+
+        // Reminder list (used by TableReminderCovenantTJSL)
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_COVENANT_VIEW)
+            ->get('/reminder-list/{id}', [CovenantController::class, 'reminderList']);
+
+        // Actions for Reminder rows (URL must match frontend calls)
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_COVENANT_CREATE)
+            ->post('/reminder-list/upload/{covenantId}/{detailId}', [CovenantController::class, 'uploadReminderFile']);
+
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_COVENANT_APPROVE)
+            ->post('/reminder-list/approve/{covenantId}/{detailId}', [CovenantController::class, 'approveReminder']);
+
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_COVENANT_APPROVE)
+            ->post('/reminder-list/reject/{covenantId}/{detailId}', [CovenantController::class, 'rejectReminder']);
+
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_COVENANT_DELETE)
+            ->post('/reminder-list/delete/{covenantId}/{detailId}', [CovenantController::class, 'deleteReminder']);
     });
 });

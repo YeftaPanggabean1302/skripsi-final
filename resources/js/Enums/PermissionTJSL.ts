@@ -154,9 +154,9 @@ export enum PermissionTJSL {
     tjslSektorPenyaluranUmumView = 'tjsl-sektor-penyaluran-umum-view',
 
     // Covenants
-    tjslCovenantsViewOnly = 'tjsl-covenants-view-only',
-    tjslCovenantsView = 'tjsl-covenants-view',
-    tjslCovenantsCreate = 'tjsl-covenants-create',
-    tjslCovenantsEdit = 'tjsl-covenants-edit',
-    tjslCovenantsDelete = 'tjsl-covenants-delete',
+    tjslCovenantsViewOnly = 'tjsl-covenant-view-only',
+    tjslCovenantsView = 'tjsl-covenant-view',
+    tjslCovenantsCreate = 'tjsl-covenant-create',
+    tjslCovenantsEdit = 'tjsl-covenant-edit',
+    tjslCovenantsDelete = 'tjsl-covenant-delete',
 }

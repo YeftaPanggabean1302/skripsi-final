@@ -447,5 +447,6 @@ return [
         PermissionConstant::TJSL_COVENANT_CREATE,
         PermissionConstant::TJSL_COVENANT_EDIT,
         PermissionConstant::TJSL_COVENANT_DELETE,
+        PermissionConstant::TJSL_COVENANT_APPROVE
     ]
 ];

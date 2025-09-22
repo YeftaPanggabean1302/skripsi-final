@@ -33,6 +33,7 @@ const SidebarCustomTJSL = () => {
         "setting-parameter",
         "user-management",
         "anggaran",
+        "covenant",
     ];
 
     const showDokumenPenyalur = [
@@ -93,43 +94,43 @@ const SidebarCustomTJSL = () => {
                         {PermissionCheck([
                             PermissionTJSL.tjslRekapPenyaluranStakeholderView.toString(),
                         ]) && (
-                                <MenuItem
-                                    icon="ti ti-briefcase"
-                                    text="Stakeholder"
-                                    link="/tjsl/rekap-penyaluran/stakeholder"
-                                    isActive={RouteActiveCheck(
-                                        urlAfterTjsl,
-                                        [
-                                            "rekap-penyaluran/stakeholder",
-                                            "rekap-penyaluran/stakeholder/detail",
-                                        ],
-                                        ["stakeholder"],
-                                        PermissionCheck([
-                                            PermissionTJSL.tjslRekapPenyaluranStakeholderView.toString(),
-                                        ]),
-                                    )}
-                                />
-                            )}
+                            <MenuItem
+                                icon="ti ti-briefcase"
+                                text="Stakeholder"
+                                link="/tjsl/rekap-penyaluran/stakeholder"
+                                isActive={RouteActiveCheck(
+                                    urlAfterTjsl,
+                                    [
+                                        "rekap-penyaluran/stakeholder",
+                                        "rekap-penyaluran/stakeholder/detail",
+                                    ],
+                                    ["stakeholder"],
+                                    PermissionCheck([
+                                        PermissionTJSL.tjslRekapPenyaluranStakeholderView.toString(),
+                                    ]),
+                                )}
+                            />
+                        )}
                         {PermissionCheck([
                             PermissionTJSL.tjslRekapPenyaluranLembagaPenerimaBantuanView.toString(),
                         ]) && (
-                                <MenuItem
-                                    icon="fa fa-university"
-                                    text="Lembaga Penerima Bantuan"
-                                    link="/tjsl/rekap-penyaluran/lembaga-penerima-bantuan"
-                                    isActive={RouteActiveCheck(
-                                        urlAfterTjsl,
-                                        [
-                                            "rekap-penyaluran/lembaga-penerima-bantuan",
-                                            "rekap-penyaluran/lembaga-penerima-bantuan/detail",
-                                        ],
-                                        ["lembaga-penerima-bantuan"],
-                                        PermissionCheck([
-                                            PermissionTJSL.tjslRekapPenyaluranLembagaPenerimaBantuanView.toString(),
-                                        ]),
-                                    )}
-                                />
-                            )}
+                            <MenuItem
+                                icon="fa fa-university"
+                                text="Lembaga Penerima Bantuan"
+                                link="/tjsl/rekap-penyaluran/lembaga-penerima-bantuan"
+                                isActive={RouteActiveCheck(
+                                    urlAfterTjsl,
+                                    [
+                                        "rekap-penyaluran/lembaga-penerima-bantuan",
+                                        "rekap-penyaluran/lembaga-penerima-bantuan/detail",
+                                    ],
+                                    ["lembaga-penerima-bantuan"],
+                                    PermissionCheck([
+                                        PermissionTJSL.tjslRekapPenyaluranLembagaPenerimaBantuanView.toString(),
+                                    ]),
+                                )}
+                            />
+                        )}
                         <MenuItem
                             text="Anggaran Bantuan TJSL"
                             link="/tjsl/anggaran-view"
@@ -177,7 +178,8 @@ const SidebarCustomTJSL = () => {
                                     <path
                                         fillRule="evenodd"
                                         clipRule="evenodd"
-                                        d="M27.5 6V6.5C27.5 6.89782 27.342 7.27936 27.0607 7.56066C26.7794 7.84196 26.3978 8 26 8C25.6022 8 25.2206 7.84196 24.9393 7.56066C24.658 7.27936 24.5 6.89782 24.5 6.5H14.3337C13.793 6.49893 13.267 6.32359 12.8337 6L9.5 3.5H3.5V19.5H11C11.3978 19.5 11.7794 19.658 12.0607 19.9393C12.342 20.2206 12.5 20.6022 12.5 21C12.5 21.3978 12.342 21.7794 12.0607 22.0607C11.7794 22.342 11.3978 22.5 11 22.5H3C2.33696 22.5 1.70107 22.2366 1.23223 21.7678C0.763392 21.2989 0.5 20.663 0.5 20V3C0.5 2.33696 0.763392 1.70107 1.23223 1.23223C1.70107 0.763392 2.33696 0.5 3 0.5H9.66625C10.207 0.501075 10.733 0.676409 11.1663 1L14.5 3.5H25C25.663 3.5 26.2989 3.76339 26.7678 4.23223C27.2366 4.70107 27.5 5.33696 27.5 6ZM27.5 15.5V21C27.5 21.3978 27.342 21.7794 27.0607 22.0607C26.7794 22.342 26.3978 22.5 26 22.5H17C16.6022 22.5 16.2206 22.342 15.9393 22.0607C15.658 21.7794 15.5 21.3978 15.5 21V15.5C15.5 15.1022 15.658 14.7206 15.9393 14.4393C16.2206 14.158 16.6022 14 17 14H17.5V13.5C17.5 12.4391 17.9214 11.4217 18.6716 10.6716C19.4217 9.92143 20.4391 9.5 21.5 9.5C22.5609 9.5 23.5783 9.92143 24.3284 10.6716C25.0786 11.4217 25.5 12.4391 25.5 13.5V14H26C26.3978 14 26.7794 14.158 27.0607 14.4393C27.342 14.7206 27.5 15.1022 27.5 15.5ZM20.5 14H22.5V13.5C22.5 13.2348 22.3946 12.9804 22.2071 12.7929C22.0196 12.6054 21.7652 12.5 21.5 12.5C21.2348 12.5 20.9804 12.6054 20.7929 12.7929C20.6054 12.9804 20.5 13.2348 20.5 13.5V14ZM24.5 17H18.5V19.5H24.5V17Z" />
+                                        d="M27.5 6V6.5C27.5 6.89782 27.342 7.27936 27.0607 7.56066C26.7794 7.84196 26.3978 8 26 8C25.6022 8 25.2206 7.84196 24.9393 7.56066C24.658 7.27936 24.5 6.89782 24.5 6.5H14.3337C13.793 6.49893 13.267 6.32359 12.8337 6L9.5 3.5H3.5V19.5H11C11.3978 19.5 11.7794 19.658 12.0607 19.9393C12.342 20.2206 12.5 20.6022 12.5 21C12.5 21.3978 12.342 21.7794 12.0607 22.0607C11.7794 22.342 11.3978 22.5 11 22.5H3C2.33696 22.5 1.70107 22.2366 1.23223 21.7678C0.763392 21.2989 0.5 20.663 0.5 20V3C0.5 2.33696 0.763392 1.70107 1.23223 1.23223C1.70107 0.763392 2.33696 0.5 3 0.5H9.66625C10.207 0.501075 10.733 0.676409 11.1663 1L14.5 3.5H25C25.663 3.5 26.2989 3.76339 26.7678 4.23223C27.2366 4.70107 27.5 5.33696 27.5 6ZM27.5 15.5V21C27.5 21.3978 27.342 21.7794 27.0607 22.0607C26.7794 22.342 26.3978 22.5 26 22.5H17C16.6022 22.5 16.2206 22.342 15.9393 22.0607C15.658 21.7794 15.5 21.3978 15.5 21V15.5C15.5 15.1022 15.658 14.7206 15.9393 14.4393C16.2206 14.158 16.6022 14 17 14H17.5V13.5C17.5 12.4391 17.9214 11.4217 18.6716 10.6716C19.4217 9.92143 20.4391 9.5 21.5 9.5C22.5609 9.5 23.5783 9.92143 24.3284 10.6716C25.0786 11.4217 25.5 12.4391 25.5 13.5V14H26C26.3978 14 26.7794 14.158 27.0607 14.4393C27.342 14.7206 27.5 15.1022 27.5 15.5ZM20.5 14H22.5V13.5C22.5 13.2348 22.3946 12.9804 22.2071 12.7929C22.0196 12.6054 21.7652 12.5 21.5 12.5C21.2348 12.5 20.9804 12.6054 20.7929 12.7929C20.6054 12.9804 20.5 13.2348 20.5 13.5V14ZM24.5 17H18.5V19.5H24.5V17Z"
+                                    />
                                 </svg>
                             }
                         />
@@ -199,7 +201,11 @@ const SidebarCustomTJSL = () => {
                                     viewBox="0 0 30 30"
                                     xmlns="http://www.w3.org/2000/svg"
                                 >
-                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M13.9974 0.333333C13.9974 0.244928 13.9623 0.160143 13.8998 0.0976311C13.8373 0.035119 13.7525 0 13.6641 0H4.33073C3.35827 0 2.42564 0.386309 1.738 1.07394C1.05037 1.76158 0.664062 2.69421 0.664062 3.66667V22.3333C0.664062 23.3058 1.05037 24.2384 1.738 24.9261C2.42564 25.6137 3.35827 26 4.33073 26H17.6641C18.6365 26 19.5692 25.6137 20.2568 24.9261C20.9444 24.2384 21.3307 23.3058 21.3307 22.3333V9.196C21.3307 9.1076 21.2956 9.02281 21.2331 8.9603C21.1706 8.89779 21.0858 8.86267 20.9974 8.86267H14.9974C14.7322 8.86267 14.4778 8.75731 14.2903 8.56977C14.1028 8.38224 13.9974 8.12788 13.9974 7.86267V0.333333ZM14.9974 13.3333C15.2626 13.3333 15.517 13.4387 15.7045 13.6262C15.892 13.8138 15.9974 14.0681 15.9974 14.3333C15.9974 14.5985 15.892 14.8529 15.7045 15.0404C15.517 15.228 15.2626 15.3333 14.9974 15.3333H6.9974C6.73218 15.3333 6.47783 15.228 6.29029 15.0404C6.10275 14.8529 5.9974 14.5985 5.9974 14.3333C5.9974 14.0681 6.10275 13.8138 6.29029 13.6262C6.47783 13.4387 6.73218 13.3333 6.9974 13.3333H14.9974ZM14.9974 18.6667C15.2626 18.6667 15.517 18.772 15.7045 18.9596C15.892 19.1471 15.9974 19.4015 15.9974 19.6667C15.9974 19.9319 15.892 20.1862 15.7045 20.3738C15.517 20.5613 15.2626 20.6667 14.9974 20.6667H6.9974C6.73218 20.6667 6.47783 20.5613 6.29029 20.3738C6.10275 20.1862 5.9974 19.9319 5.9974 19.6667C5.9974 19.4015 6.10275 19.1471 6.29029 18.9596C6.47783 18.772 6.73218 18.6667 6.9974 18.6667H14.9974Z" />
+                                    <path
+                                        fill-rule="evenodd"
+                                        clip-rule="evenodd"
+                                        d="M13.9974 0.333333C13.9974 0.244928 13.9623 0.160143 13.8998 0.0976311C13.8373 0.035119 13.7525 0 13.6641 0H4.33073C3.35827 0 2.42564 0.386309 1.738 1.07394C1.05037 1.76158 0.664062 2.69421 0.664062 3.66667V22.3333C0.664062 23.3058 1.05037 24.2384 1.738 24.9261C2.42564 25.6137 3.35827 26 4.33073 26H17.6641C18.6365 26 19.5692 25.6137 20.2568 24.9261C20.9444 24.2384 21.3307 23.3058 21.3307 22.3333V9.196C21.3307 9.1076 21.2956 9.02281 21.2331 8.9603C21.1706 8.89779 21.0858 8.86267 20.9974 8.86267H14.9974C14.7322 8.86267 14.4778 8.75731 14.2903 8.56977C14.1028 8.38224 13.9974 8.12788 13.9974 7.86267V0.333333ZM14.9974 13.3333C15.2626 13.3333 15.517 13.4387 15.7045 13.6262C15.892 13.8138 15.9974 14.0681 15.9974 14.3333C15.9974 14.5985 15.892 14.8529 15.7045 15.0404C15.517 15.228 15.2626 15.3333 14.9974 15.3333H6.9974C6.73218 15.3333 6.47783 15.228 6.29029 15.0404C6.10275 14.8529 5.9974 14.5985 5.9974 14.3333C5.9974 14.0681 6.10275 13.8138 6.29029 13.6262C6.47783 13.4387 6.73218 13.3333 6.9974 13.3333H14.9974ZM14.9974 18.6667C15.2626 18.6667 15.517 18.772 15.7045 18.9596C15.892 19.1471 15.9974 19.4015 15.9974 19.6667C15.9974 19.9319 15.892 20.1862 15.7045 20.3738C15.517 20.5613 15.2626 20.6667 14.9974 20.6667H6.9974C6.73218 20.6667 6.47783 20.5613 6.29029 20.3738C6.10275 20.1862 5.9974 19.9319 5.9974 19.6667C5.9974 19.4015 6.10275 19.1471 6.29029 18.9596C6.47783 18.772 6.73218 18.6667 6.9974 18.6667H14.9974Z"
+                                    />
                                 </svg>
                             }
                         />
@@ -209,7 +215,9 @@ const SidebarCustomTJSL = () => {
                             isActive={RouteActiveCheck(
                                 urlAfterTjsl,
                                 ["rekap-penyaluran/memo-penyaluran-view"],
-                                ["rekap-penyaluran/memo-penyaluran-view/detail"],
+                                [
+                                    "rekap-penyaluran/memo-penyaluran-view/detail",
+                                ],
                                 PermissionCheck([
                                     PermissionTJSL.tjslMemoPenyaluranViewOnly.toString(),
                                 ]),
@@ -221,7 +229,11 @@ const SidebarCustomTJSL = () => {
                                     viewBox="0 0 30 30"
                                     xmlns="http://www.w3.org/2000/svg"
                                 >
-                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M15.3307 20.3359C15.3307 20.7893 15.3841 21.2293 15.4507 21.6693H3.33073C2.62349 21.6693 1.94521 21.3883 1.44511 20.8882C0.945014 20.3881 0.664063 19.7098 0.664062 19.0026V3.0026C0.664062 1.5226 1.85073 0.335938 3.33073 0.335938H11.3307L13.9974 3.0026H24.6641C25.3713 3.0026 26.0496 3.28356 26.5497 3.78365C27.0498 4.28375 27.3307 4.96203 27.3307 5.66927V13.4159C26.1574 12.7359 24.7974 12.3359 23.3307 12.3359C18.9174 12.3359 15.3307 15.9226 15.3307 20.3359ZM28.6641 17.6693L24.6641 14.3359V16.3359H19.3307V19.0026H24.6641V21.0026L28.6641 17.6693ZM21.9974 19.6693L17.9974 23.0026L21.9974 26.3359V24.3359H27.3307V21.6693H21.9974V19.6693Z" />
+                                    <path
+                                        fill-rule="evenodd"
+                                        clip-rule="evenodd"
+                                        d="M15.3307 20.3359C15.3307 20.7893 15.3841 21.2293 15.4507 21.6693H3.33073C2.62349 21.6693 1.94521 21.3883 1.44511 20.8882C0.945014 20.3881 0.664063 19.7098 0.664062 19.0026V3.0026C0.664062 1.5226 1.85073 0.335938 3.33073 0.335938H11.3307L13.9974 3.0026H24.6641C25.3713 3.0026 26.0496 3.28356 26.5497 3.78365C27.0498 4.28375 27.3307 4.96203 27.3307 5.66927V13.4159C26.1574 12.7359 24.7974 12.3359 23.3307 12.3359C18.9174 12.3359 15.3307 15.9226 15.3307 20.3359ZM28.6641 17.6693L24.6641 14.3359V16.3359H19.3307V19.0026H24.6641V21.0026L28.6641 17.6693ZM21.9974 19.6693L17.9974 23.0026L21.9974 26.3359V24.3359H27.3307V21.6693H21.9974V19.6693Z"
+                                    />
                                 </svg>
                             }
                         />
@@ -346,16 +358,20 @@ const SidebarCustomTJSL = () => {
                                         PermissionTJSL.tjslProposalView.toString(),
                                     ]),
                                 },
-                                // {
-                                //     text: "Proposal",
-                                //     link: "/tjsl/proposal/view",
-                                //     isActive: RouteActiveCheck(urlAfterTjsl, [
-                                //         "proposal",
-                                //     ]),
-                                //     havePermission: PermissionCheck([
-                                //         PermissionTJSL.tjslProposalViewOnly.toString(),
-                                //     ]),
-                                // },
+                                {
+                                    text: "Proposal",
+                                    link: "/tjsl/proposal/view",
+                                    isActive: RouteActiveCheck(urlAfterTjsl, [
+                                        "proposal",
+                                    ]),
+                                    havePermission: PermissionCheck(
+                                        [
+                                            PermissionTJSL.tjslProposalViewOnly.toString(),
+                                            PermissionTJSL.tjslProposalApprove.toString(),
+                                        ],
+                                        true,
+                                    ),
+                                },
                                 {
                                     text: "Dokumen Penyaluran",
                                     subMenuOpen:
@@ -462,6 +478,24 @@ const SidebarCustomTJSL = () => {
                                             PermissionTJSL.tjslFpkkView.toString(),
                                             PermissionTJSL.tjslSpmPumView.toString(),
                                             PermissionTJSL.tjslBastView.toString(),
+                                        ],
+                                        false,
+                                    ),
+                                },
+                                PermissionCheck(
+                                    [
+                                        PermissionTJSL.tjslCovenantsView.toString(),
+                                    ],
+                                    false,
+                                ) && {
+                                    text: "Covenant",
+                                    link: "/tjsl/covenant",
+                                    isActive: RouteActiveCheck(urlAfterTjsl, [
+                                        "covenant",
+                                    ]),
+                                    havePermission: PermissionCheck(
+                                        [
+                                            PermissionTJSL.tjslCovenantsView.toString(),
                                         ],
                                         false,
                                     ),
