@@ -2,7 +2,7 @@ import { TUserInfo } from "@/Modules/User";
 import { usePage } from "@inertiajs/inertia-react";
 
 // Pass the permission string, check on "../Enums/PermissionPUMK"
-export const PermissionCheck = (permission: string[], allExist = true) => {
+export const PermissionCheck = (permission: string[], allNeedToExist = true) => {
 
     const userInfo = (usePage().props.user as TUserInfo)?.info || null;
 
@@ -11,6 +11,6 @@ export const PermissionCheck = (permission: string[], allExist = true) => {
             return perm.key;
         }) || [];
 
-    return allExist ? permission.every(string => permissionKeys.includes(string)) : permission.some(string => permissionKeys.includes(string));
+    return allNeedToExist ? permission.every(string => permissionKeys.includes(string)) : permission.some(string => permissionKeys.includes(string));
 
 };

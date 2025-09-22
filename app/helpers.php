@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Collection;
 use App\Domain\MasterData\Models\TemplateForm;
 use App\Domain\Notification\Models\ReminderLog;
 use App\Domain\TJSL\MasterData\Models\GeneralSetting;
+use App\Domain\TJSL\MasterData\Models\StatusTJSL;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -388,5 +389,13 @@ if (!function_exists('checkUserFromMaxFlow')) {
             // Return authenticated user as fallback
             return Auth::user();
         }
+    }
+}
+
+if(!function_exists('getStatusIdByNameTjsl')) {
+    function getStatusIdByNameTjsl(string $statusName)
+    {
+        $s = StatusTJSL::where('status', Str::title($statusName))->first();
+        return $s?->id;
     }
 }

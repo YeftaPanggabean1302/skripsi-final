@@ -139,6 +139,11 @@ export const RouteTJSL = {
     DetailBast : "/tjsl/bast/detail",
     EditBast : "/tjsl/bast/edit",
 
+    Covenant : "/tjsl/covenant",
+    CreateCovenant : "/tjsl/covenant/create",
+    DetailCovenant : "/tjsl/covenant/detail",
+    EditCovenant : "/tjsl/covenant/edit",
+
     SektorPenyaluranStakeholderUmum: "/tjsl/sektor-penyaluran/stakeholder-umum",
 
 };
@@ -346,6 +351,18 @@ export const EndPointRouteTJSL = {
     BastGetPicName: "/tjsl/bast/pic-names",
     BastDownload: "/tjsl/bast/download",
     BastChangePic: "/tjsl/bast/edit-pic",
+
+    CovenantList: "/tjsl/covenant/list",
+    CovenantStore: "/tjsl/covenant/store",
+    CovenantUpdate: "/tjsl/covenant/update",
+    CovenantDelete: "/tjsl/covenant/delete",
+    CovenantHistoryLog: "/tjsl/covenant/historylog",
+    CovenantGetDataProposal: "/tjsl/covenant/get-proposal",
+    CovenantReminderList: "/tjsl/covenant/reminder-list",
+    CovenantUploadReminderFile: "/tjsl/covenant/reminder-list/upload",
+    CovenantApproveReminder: "/tjsl/covenant/reminder-list/approve",
+    CovenantRejectReminder: "/tjsl/covenant/reminder-list/reject",
+    CovenantDeleteReminder: "/tjsl/covenant/reminder-list/delete",
 
     SektorPenyaluranRegulatorProgressBar: "/tjsl/sektor-penyaluran/stakeholder-regulator/progress-bar",
     SektorPenyaluranRegulatorDonutChart: "/tjsl/sektor-penyaluran/stakeholder-regulator/donut-chart",

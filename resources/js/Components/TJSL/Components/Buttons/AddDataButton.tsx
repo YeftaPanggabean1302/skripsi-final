@@ -12,7 +12,7 @@ const AddDataButton = ({ label = "Tambah Data", onClick }) => {
         <>
             <button
                 type="button"
-                className="btn btn-outline-primary-pumk"
+                className="btn btn-outline-primary-tjsl"
                 style={{
                     margin: "0.3em",
                     borderRadius: "8px",
@@ -22,9 +22,7 @@ const AddDataButton = ({ label = "Tambah Data", onClick }) => {
                 onClick={onClick}
             >
                 <PlusCircleIcon />
-                <span className="ml-1">
-                    {label}
-                </span>
+                <span className="ml-1">{label}</span>
             </button>
         </>
     );

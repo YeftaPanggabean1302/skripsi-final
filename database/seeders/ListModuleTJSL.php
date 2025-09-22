@@ -24,6 +24,7 @@ class ListModuleTJSL extends Seeder
             ['table_name' => 'survey_tjsl', 'name' => 'Survey'],
             ['table_name' => 'perjanjian_kerjasama_tjsl', 'name' => 'PKS'],
             ['table_name' => 'spm_pum_tjsl', 'name' => 'SPM PUM'],
+            ['table_name' => 'covenant_tjsl', 'name' => 'Covenant']
         ];
 
         foreach ($data as $row) {

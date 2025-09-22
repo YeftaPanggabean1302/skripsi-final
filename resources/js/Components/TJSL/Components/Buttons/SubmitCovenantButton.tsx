@@ -2,7 +2,6 @@ import { Inertia } from "@inertiajs/inertia";
 import moment from "moment";
 import React, { useState } from "react";
 import Swal from "sweetalert2";
-import { object } from "yup";
 
 interface SubmitCovenantButtonProps {
     addClass?: string;
@@ -209,7 +208,10 @@ export const SubmitCovenantButton = ({
     };
 
     const timedReminders = () => {
-        const documentName = data["form"]["nama_covenant"];
+        const documentName =
+            data["form"]["nama_covenant_lainnya"] != ""
+                ? data["form"]["nama_covenant_lainnya"]
+                : data["form"]["nama_covenant"];
         const start = moment(data["form"]["tanggal_mulai"]);
         const end = moment(data["form"]["tanggal_akhir"]);
 
@@ -325,6 +327,8 @@ export const SubmitCovenantButton = ({
         // Validate the form data
         const isValid = validateData();
 
+        console.log(data);
+
         // const isValidationReminders = validateReminders();
 
         if (!isValid) {
@@ -347,14 +351,14 @@ export const SubmitCovenantButton = ({
                     imageHeight: 250,
                     imageAlt: "Custom Image",
                     showCancelButton: true,
-                    confirmButtonColor: "#0096F2",
+                    confirmButtonColor: "var(--primary-tjsl)",
                     cancelButtonColor: "#E7242A",
                     confirmButtonText: "Ya, Lanjutkan",
                     cancelButtonText: "Batal",
                     reverseButtons: true,
                     customClass: {
-                        confirmButton: "border-radius-pumk fs-8",
-                        cancelButton: "border-radius-pumk fs-8",
+                        confirmButton: "border-radius-tjsl fs-8",
+                        cancelButton: "border-radius-tjsl fs-8",
                         title: "fw-bolder fs-5",
                     },
                 }).then((result) => {
@@ -370,15 +374,16 @@ export const SubmitCovenantButton = ({
 
     const confirmSubmit = (e) => {
         let reminders = ``;
+
         data["form"]["reminders"].map((element) => {
-            reminders += `<div class="fs-8 text-primary-pumk border-primary-pumk bg-white rounded-lg p-2">
+            reminders += `<div class="fs-8 text-primary-tjsl border-primary-tjsl bg-white rounded-lg p-2">
                 ${element.name}
             </div>`;
         });
 
         Swal.fire({
             html: `
-                <div class="text-primary-pumk fs-8 mb-2 text-left">
+                <div class="text-primary-tjsl fs-8 mb-2 text-left">
                     Nama Dokumen
                 </div>
                 <div class="rounded-lg text-left px-2 py-3" style="background-color: #f0f0f4;">
@@ -389,14 +394,14 @@ export const SubmitCovenantButton = ({
                 <div class="fs-6 mt-4 font-weight-bold">Apakah Anda Yakin Untuk Menyimpan Data Ini?</div>
             `,
             showCancelButton: true,
-            confirmButtonColor: "#016A4B",
+            confirmButtonColor: "var(--primary-tjsl)",
             cancelButtonColor: "#E7242A",
             confirmButtonText: "Simpan",
             cancelButtonText: "Batal",
             reverseButtons: true,
             customClass: {
-                confirmButton: "border-radius-pumk fs-8",
-                cancelButton: "border-radius-pumk fs-8",
+                confirmButton: "border-radius-tjsl fs-8",
+                cancelButton: "border-radius-tjsl fs-8",
                 title: "fw-bolder fs-5",
             },
         }).then((result) => {
@@ -421,7 +426,7 @@ export const SubmitCovenantButton = ({
     return (
         <button
             type="button"
-            className={`btn btn-primary-pumk fs-8 ${addClass}`}
+            className={`btn btn-primary-tjsl fs-8 ${addClass}`}
             onClick={handleSubmit}
             disabled={isSubmitting}
             style={{

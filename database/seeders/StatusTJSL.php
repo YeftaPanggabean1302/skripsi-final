@@ -27,6 +27,9 @@ class StatusTJSL extends Seeder
             ['status' => 'Sudah Di Tanda Tangan', 'created_by' => 1, 'created_at' => now()],
             ['status' => 'Aktif', 'created_by' => 1, 'created_at' => now()],
             ['status' => 'Non-Aktif', 'created_by' => 1, 'created_at' => now()],
+            ['status' => 'Belum Jatuh Tempo', 'created_by' => 1, 'created_at' => now()],
+            ['status' => 'Jatuh Tempo', 'created_by' => 1, 'created_at' => now()],
+            ['status' => 'Terpenuhi', 'created_by' => 1, 'created_at' => now()],
         ];
 
         foreach ($statusTjsl as $status) {
