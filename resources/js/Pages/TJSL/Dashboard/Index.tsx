@@ -1,9 +1,69 @@
+import React, { useState, useEffect } from "react";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { usePage } from "@inertiajs/inertia-react";
-import React from "react";
+import FilterBox from "@/Components/TJSL/Components/Inputs/FilterBox";
+import { EndPointRouteTJSL } from "@/Enums/TJSL/RouteTJSL";
+import { YearListNum } from "@/Enums/YearList";
+import CardNoHeader from "@/Components/TJSL/Components/Cards/CardNoHeader";
+import ProgressBar from "./ProgressBar";
+import GoogleMapsTJSL from "@/Components/PUMK/Components/Maps/GoogleMapsTJSL";
+import Axios from "axios";
+import DonutChart from "./DonutChart";
+import BarChart from "./BarChart";
 
 const Index = () => {
     const { props } = usePage();
+    const curYear = new Date().getFullYear();
+    const curMonth = new Date().getMonth() + 1;
+
+    const [yearFilter, setYearFilter] = useState<any>(curYear);
+    const [monthFilter, setMonthFilter] = useState<any>(curMonth);
+    const [progressBarData, setProgressBarData] = useState<any>({});
+    const [firstYear, setFirstYear] = useState<number>(curYear);
+    const [secondYear, setSecondYear] = useState<number>(curYear + 3);
+    const [donutData, setDonutData] = useState<any>({
+        alokasi: [],
+        realisasi: [],
+        komitmen: [],
+    });
+    const [donutLoading, setDonutLoading] = useState<boolean>(false); // Add loading state
+    const [barChartData, setBarChartData] = useState<any>({
+        categories: [],
+        series: [],
+    });
+    const [barChartLoading, setBarChartLoading] = useState<boolean>(false);
+
+    // When first year changes, set secondYear to firstYear + 3 (default select)
+    useEffect(() => {
+        setSecondYear(firstYear + 3);
+    }, [firstYear]);
+
+    useEffect(() => {
+        Axios.get(`${EndPointRouteTJSL.DashboardProgressBar}`, {
+            params: { year: yearFilter, month: monthFilter },
+        }).then((res) => setProgressBarData(res.data));
+    }, [yearFilter, monthFilter]);
+
+    useEffect(() => {
+        setDonutLoading(true); // Start loading
+        Axios.get(`${EndPointRouteTJSL.DashboardDonutChart}`, {
+            params: { year: yearFilter },
+        })
+            .then((res) => {
+                setDonutData(res.data);
+                setDonutLoading(false); // End loading
+            })
+            .catch(() => setDonutLoading(false));
+
+        Axios.get(EndPointRouteTJSL.DashboardBarChart, {
+            params: { year: yearFilter },
+        })
+            .then((res) => {
+                setBarChartData(res.data);
+                setBarChartLoading(false);
+            })
+            .catch(() => setBarChartLoading(false));
+    }, [yearFilter]);
 
     return (
         <>
@@ -13,7 +73,188 @@ const Index = () => {
                 secondTitle=""
                 hasSecondTitle={false}
             >
-                <></>
+                <div className="search-container">
+                    <div className="col-4"></div>
+                    <div className="col-8 filter-options d-flex flex-row-reverse align-items-center">
+                        <FilterBox
+                            items={YearListNum}
+                            onChange={setYearFilter}
+                            defaultValue={yearFilter}
+                            placeholderOptions={"Tahun"}
+                            selectAll={true}
+                            addStyle={{
+                                fontSize: "0.9rem",
+                                minWidth: "fit-content",
+                            }}
+                            HasSelectedAll={false}
+                        />
+                    </div>
+                </div>
+                <CardNoHeader addClassCard="mt-3">
+                    <div style={{ borderRadius: "1em", overflow: "hidden" }}>
+                        <GoogleMapsTJSL
+                            googleMapsApiKey={props.mapsKey as string}
+                            googleMapsId={props.mapsId as string}
+                            activeMarker={props.active as { name: string }[]}
+                            customStyle={{
+                                width: "100%",
+                                height: "300px"
+                            }}
+                        />
+                    </div>
+                    <div
+                        className="col-12 mt-3"
+                        style={{
+                            backgroundColor: "#2466AD",
+                            padding: "1.5em",
+                            borderRadius: "1em",
+                            height: "200px",
+                        }}
+                    >
+                        <ProgressBar
+                            data={progressBarData}
+                            showFilter={true}
+                            monthFilter={monthFilter}
+                            setMonthFilter={setMonthFilter}
+                        />
+                    </div>
+
+                    {/* Progress Bar Section */}
+                    <div className="col-12 pl-0 pr-0">
+                        <CardNoHeader
+                            addClassCard="mt-2"
+                            addStyle={{
+                                boxShadow:
+                                    "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 0px 20px",
+                            }}
+                        >
+                            <div>
+                                <div className="d-flex justify-content-between">
+                                    <div className="fs-7 fw-bold">
+                                        Alokasi, Realisasi & Komitmen Anggaran TJSL
+                                    </div>
+                                    <div
+                                        className="d-flex align-items-center mb-3 p-2"
+                                        style={{
+                                            backgroundColor: "#1e293b",
+                                            borderRadius: "40px",
+                                        }}
+                                    >
+                                        <div className="d-flex align-items-center mx-2">
+                                            <div
+                                                style={{
+                                                    width: 14,
+                                                    height: 12,
+                                                    backgroundColor: "#7b83f7",
+                                                    borderRadius: "50%",
+                                                    marginRight: 6,
+                                                }}
+                                            ></div>
+                                            <span className="fs-9 text-white">
+                                                Alokasi
+                                            </span>
+                                        </div>
+                                        <div className="d-flex align-items-center mx-2">
+                                            <div
+                                                style={{
+                                                    width: 14,
+                                                    height: 12,
+                                                    backgroundColor: "#f57b3f",
+                                                    borderRadius: "50%",
+                                                    marginRight: 6,
+                                                }}
+                                            ></div>
+                                            <span className="fs-9 text-white">
+                                                Komitmen
+                                            </span>
+                                        </div>
+                                        <div className="d-flex align-items-center mx-2">
+                                            <div
+                                                style={{
+                                                    width: 14,
+                                                    height: 12,
+                                                    backgroundColor: "#3ff579",
+                                                    borderRadius: "50%",
+                                                    marginRight: 6,
+                                                }}
+                                            ></div>
+                                            <span className="fs-9 text-white">
+                                                Realisasi
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <BarChart
+                                categories={barChartData.categories}
+                                series={barChartData.series}
+                                loading={barChartLoading}
+                            />
+                        </CardNoHeader>
+                    </div>
+                    {/* End Progress Bar */}
+
+                    {/* Persentase Alokasi Anggaran TJSL */}
+                    <div className="col-4 pl-0">
+                        <CardNoHeader
+                            addClassCard="mt-3"
+                            addStyle={{
+                                boxShadow:
+                                    "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 0px 20px",
+                            }}
+                        >
+                            <label>
+                                <b>Persentase Alokasi Anggaran TJSL</b>
+                            </label>
+                            <DonutChart
+                                chartData={donutData.alokasi}
+                                loading={donutLoading}
+                            />
+                        </CardNoHeader>
+                    </div>
+
+                    {/* End Persentase Alokasi Anggaran TJSL */}
+
+                    {/* Wilayah Section */}
+                    <div className="col-4">
+                        <CardNoHeader
+                            addClassCard="mt-3"
+                            addStyle={{
+                                boxShadow:
+                                    "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 0px 20px",
+                            }}
+                        >
+                            <label>
+                                <b>Persentase Komitmen Anggaran TJSL</b>
+                            </label>
+                            <DonutChart
+                                chartData={donutData.komitmen}
+                                loading={donutLoading}
+                            />
+                        </CardNoHeader>
+                    </div>
+                    {/* End Wilayah Section */}
+
+                    {/* Sector Section */}
+                    <div className="col-4 pr-0">
+                        <CardNoHeader
+                            addClassCard="mt-3"
+                            addStyle={{
+                                boxShadow:
+                                    "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 0px 20px",
+                            }}
+                        >
+                            <label>
+                                <b>Persentase Realisasi Anggaran TJSL</b>
+                            </label>
+                            <DonutChart
+                                chartData={donutData.realisasi}
+                                loading={donutLoading}
+                            />
+                        </CardNoHeader>
+                    </div>
+                    {/* End Sector Section */}
+                </CardNoHeader>
             </MainTJSL>
         </>
     );

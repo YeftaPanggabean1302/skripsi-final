@@ -373,4 +373,9 @@ export const EndPointRouteTJSL = {
     SektorPenyaluranStakeholderUmumAnggaranPerWilayah: "/tjsl/sektor-penyaluran/stakeholder-umum/get-anggaran-per-wilayah",
     SektorPenyaluranStakeholderUmumGetDataDetailWilayah: "/tjsl/sektor-penyaluran/stakeholder-umum/get-data-detail-wilayah",
 
+    // Dashboard: "/tjsl/dashboard",
+    DashboardProgressBar: "/tjsl/dashboard/get-progress-bar",
+    DashboardDonutChart: "/tjsl/dashboard/get-donut-chart",
+    DashboardBarChart: "/tjsl/dashboard/get-bar-chart",
+
 };
