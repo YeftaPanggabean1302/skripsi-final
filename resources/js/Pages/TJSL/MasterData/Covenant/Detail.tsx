@@ -90,13 +90,14 @@ const Detail = ({ detail, can_be_deleted }: DetailProps) => {
 
                         {PermissionCheck([
                             PermissionTJSL.tjslCovenantsDelete.toString(),
-                        ]) && (
-                            <DeleteButton
-                                addClass="ml-2"
-                                apiUrl={`${EndPointRouteTJSL.CovenantDelete}/${detail.id}`}
-                                redirectUrl={`${RouteTJSL.Covenant}`}
-                            />
-                        )}
+                        ]) &&
+                            !can_be_deleted && (
+                                <DeleteButton
+                                    addClass="ml-2"
+                                    apiUrl={`${EndPointRouteTJSL.CovenantDelete}/${detail.id}`}
+                                    redirectUrl={`${RouteTJSL.Covenant}`}
+                                />
+                            )}
                     </div>
                     <div className="col-12 mt-3">
                         <CardNoHeader>
