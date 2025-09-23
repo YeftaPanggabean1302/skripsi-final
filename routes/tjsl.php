@@ -563,6 +563,9 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_COVENANT_VIEW)
             ->get("/historylog/{id}", [CovenantController::class, 'getHistoryLogs']);
 
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_COVENANT_EDIT)
+            ->post("/update/{id}", [CovenantController::class, 'update']);
+
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_COVENANT_DELETE)
             ->post("/delete/{id}", [CovenantController::class, 'deleteCovenant']);
 

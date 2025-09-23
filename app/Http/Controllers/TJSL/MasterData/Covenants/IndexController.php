@@ -22,6 +22,19 @@ class IndexController extends Controller
 {
     use LogHistoryTjslTraits;
 
+    private function findDetailOrFail($covenantId, $detailId)
+    {
+        $covenant = Covenant::find($covenantId);
+        if (!$covenant) {
+            abort(404, 'Covenant not found');
+        }
+        $detail = $covenant->covenantDetails()->where('id', $detailId)->first();
+        if (!$detail) {
+            abort(404, 'Reminder not found');
+        }
+        return [$covenant, $detail];
+    }
+
     public function index()
     {
         return Inertia::render("TJSL/MasterData/Covenant/Index");
@@ -233,10 +246,9 @@ class IndexController extends Controller
             'jenis_dokumen' => $covenant->jenis_dokument ?? null,
         ];
 
-
-
-        // Determine if covenant can be deleted: here allow delete only if no covenantDetails exist
-        $canBeDeleted = ($covenant->covenantDetails()->count() === 0);
+        $canBeDeleted = $covenant->covenantDetails()->whereHas('status', function ($q) {
+            $q->whereIn('status', ['Terpenuhi', 'Menunggu Persetujuan', 'Ditolak']);
+        })->exists();
 
         return Inertia::render("TJSL/MasterData/Covenant/Detail", [
             'detail' => $detail,
@@ -323,19 +335,6 @@ class IndexController extends Controller
         }
     }
 
-    private function findDetailOrFail($covenantId, $detailId)
-    {
-        $covenant = Covenant::find($covenantId);
-        if (!$covenant) {
-            abort(404, 'Covenant not found');
-        }
-        $detail = $covenant->covenantDetails()->where('id', $detailId)->first();
-        if (!$detail) {
-            abort(404, 'Reminder not found');
-        }
-        return [$covenant, $detail];
-    }
-
     // Upload file for a reminder row
     public function uploadReminderFile(Request $request, $covenantId, $detailId)
     {
@@ -392,9 +391,16 @@ class IndexController extends Controller
     {
         [$covenant, $detail] = $this->findDetailOrFail($covenantId, $detailId);
 
+        $statusId = getStatusIdByNameTjsl('Terpenuhi') ?? $detail->status_id;
+
+        // Change covenant parent status to "Selesai" if all details are "Terpenuhi"
+        $allTerpenuhi = $covenant->covenantDetails()->whereHas('status', function ($q) {
+            $q->where('status', 'Terpenuhi');
+        })->count() === $covenant->covenantDetails()->count();
+
         DB::beginTransaction();
+
         try {
-            $statusId = getStatusIdByNameTjsl('Terpenuhi') ?? $detail->status_id;
 
             $detail->update([
                 'status_id' => $statusId,
@@ -409,6 +415,12 @@ class IndexController extends Controller
                 'updated_by' => Auth::user()->id,
                 'updated_at' => now(),
             ]);
+
+            if ($allTerpenuhi) {
+                $covenant->update([
+                    'status_id' => getStatusIdByNameTjsl('Selesai') ?? $covenant->status_id,
+                ]);
+            }
 
             $this->saveLog('covenant_tjsl', $covenant->id, "Setujui reminder {$detail->nama_dokumen}", Auth::id());
 
@@ -513,6 +525,154 @@ class IndexController extends Controller
             DB::rollBack();
             Log::error('Delete Covenant error: ' . $th->getMessage());
             return response()->json(['message' => 'Delete failed'], 500);
+        }
+    }
+
+    public function edit($id)
+    {
+        $covenant = Covenant::with([
+            'proposal.lembagaPenerimaBantuan',
+            'proposal.assessment.tema',
+            'proposal.suratPernyataan.perjanjianKerjaSama',
+            'covenantDetails',
+            'status',
+        ])->find($id);
+
+        $changePeriode = true;
+
+        if (!$covenant) {
+            return redirect()->route('tjsl.covenant.index')->with('error', 'Covenant not found');
+        }
+
+        $proposal = $covenant->proposal;
+        $perjanjian = optional($proposal)->suratPernyataan ? optional($proposal->suratPernyataan->perjanjianKerjaSama) : null;
+        $assessment = optional($proposal)->assessment;
+
+        $rows = $covenant->covenantDetails->map(function ($d) {
+            return [
+                'id' => $d->id,
+                'active' => $d->dokumen != null ? true : false,
+                'nama_dokumen' => $d->nama_dokumen,
+                'batas_waktu' => $d->tanggal_jatuh_tempo ? Carbon::parse($d->tanggal_jatuh_tempo)->format('Y-m-d') : "",
+            ];
+        })->values()->toArray();
+
+        // Check if reminder already fulfilled (has dokumen), if so, disable changing periode
+        if ($covenant->covenantDetails()->whereNotNull('dokumen')->exists()) {
+            $changePeriode = false;
+        }
+
+        $detail = [
+            'id' => $covenant->id,
+            'proposal_id' => $covenant->proposal_id,
+            'nama_proposal' => $proposal->no_proposal ?? '',
+            'nama_lembaga_penerima' => optional($proposal->lembagaPenerimaBantuan)->nama ?? "",
+            'sektor_penyaluran' => optional(optional($assessment)->tema)->tema ?? "",
+            'tahun_penyaluran' => optional($assessment)->tahun_penyaluran ?? "",
+            'nomor_pks' => $perjanjian->nomor_pks ?? "",
+            'tanggal_pks' => isset($perjanjian->tanggal) ? Carbon::parse($perjanjian->tanggal)->format('d-m-Y') : "",
+            'nama_covenant' => $covenant->nama_covenant ?? "",
+            'nama_covenant_lainnya' => $covenant->nama_covenant_lainnya ?? "",
+            'pasal' => $covenant->pasal ?? "",
+            'periode' => $covenant->periode ?? "",
+            'jenis_dokumen' => $covenant->jenis_dokument ?? "",
+            'tanggal_mulai' => $covenant->tanggal_mulai ? Carbon::parse($covenant->tanggal_mulai)->format('Y-m-d') : "",
+            'tanggal_akhir' => $covenant->tanggal_akhir ? Carbon::parse($covenant->tanggal_akhir)->format('Y-m-d') : "",
+            'status' => $covenant->status ? $covenant->status->status : null,
+            'change_periode' => $changePeriode,
+        ];
+
+        return Inertia::render("TJSL/MasterData/Covenant/Edit", [
+            'detail' => $detail,
+            'rows' => $rows,
+        ]);
+    }
+
+    public function update(Request $request, $id)
+    {
+        $covenant = Covenant::with('covenantDetails.approvals')->find($id);
+        if (!$covenant) {
+            return redirect()->route('tjsl.covenant.index')->with('error', 'Covenant not found');
+        }
+
+        $formData = $request->input('form', []);
+        $rows     = $request->input('rows', []);
+        $status   = $request->input('status', null);
+        $newReminders = $request->input('form.reminders', []);
+        $curUser  = Auth::user();
+
+        // Capture old periode BEFORE updating, and prepare incoming periode safely
+        $originalPeriode = $covenant->periode;
+        $incomingPeriode = $formData['periode'] ?? $covenant->periode;
+
+        $statusTjsl = $status ? StatusTJSL::where('status', $status)->first() : null;
+
+        $updateData = [
+            'status_id' => $statusTjsl ? $statusTjsl->id : $covenant->status_id,
+            'nama_covenant' => $formData['nama_covenant'] ?? $covenant->nama_covenant,
+            'nama_covenant_lainnya' => $formData['nama_covenant_lainnya'] ?? $covenant->nama_covenant_lainnya,
+            'pasal' => $formData['pasal'] ?? $covenant->pasal,
+            'periode' => $formData['periode'] ?? $covenant->periode,
+            'jenis_dokument' => $formData['jenis_dokumen'] ?? $covenant->jenis_dokument,
+            'tanggal_mulai' => $formData['tanggal_mulai'] ?? null,
+            'tanggal_akhir' => $formData['tanggal_akhir'] ?? null,
+            'updated_by' => $curUser->id,
+        ];
+
+        DB::beginTransaction();
+
+        try {
+            $covenant->update($updateData);
+
+            // Compare incoming vs original (not the already-updated model)
+            if (($incomingPeriode != $originalPeriode) && count($newReminders) > 0):
+                // Delete approvals for each detail
+                foreach ($covenant->covenantDetails as $detail) {
+                    if (method_exists($detail, 'approvals')) {
+                        $detail->approvals()->delete();
+                    }
+                }
+
+                $covenant->covenantDetails()->delete();
+
+                $belumJatuhTempo = StatusTJSL::where('status', 'Belum Jatuh Tempo')->first();
+                $jatuhTempo = StatusTJSL::where('status', 'Jatuh Tempo')->first();
+
+                foreach ($newReminders as $row) {
+
+                    if (empty($row['name']) || empty($row['dueDate'])) {
+                        continue;
+                    }
+                    $due = Carbon::parse($row['dueDate'])->format('Y-m-d');
+
+                    $detail = $covenant->covenantDetails()->create([
+                        'nama_dokumen' => $row['name'],
+                        'tanggal_jatuh_tempo' => $due,
+                        'tanggal_pemenuhan' => null,
+                        'status_id' => (Carbon::parse($due)->isPast()) ? $jatuhTempo->id : $belumJatuhTempo->id,
+                        'created_by' => $curUser->id,
+                        'updated_by' => $curUser->id,
+                    ]);
+
+                    if (method_exists($detail, 'approvals')) {
+                        $detail->approvals()->create([
+                            'request_users_tjsl_id' => $curUser->id,
+                            'request_status_tjsl_id' => (Carbon::parse($due)->isPast()) ? $jatuhTempo->id : $belumJatuhTempo->id,
+                            'created_by' => $curUser->id,
+                            'created_at' => now(),
+                        ]);
+                    }
+                };
+            endif;
+
+            $this->saveLog('covenant_tjsl', $covenant->id, 'update record status : ' . ($status ?? '-'),  Auth::id());
+
+            DB::commit();
+            return redirect()->route('tjsl.covenant.detail', ['id' => $covenant->id])->with('success', 'Data updated successfully!!');
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            Log::error('Error update Covenant: ' . $th->getMessage());
+            return redirect()->route('tjsl.covenant.index')->with('error', 'Something went wrong!');
         }
     }
 }
