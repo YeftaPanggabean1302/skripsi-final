@@ -24,4 +24,9 @@ class AnggaranTjsl extends Model
     {
         return $this->belongsTo(StatusTJSL::class, 'status_id');
     }
+
+    public function tema()
+    {
+        return $this->belongsTo(Tema::class, 'tema_id');
+    }
 }

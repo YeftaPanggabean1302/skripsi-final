@@ -32,6 +32,11 @@ use App\Http\Controllers\TJSL\MasterData\Covenants\IndexController as CovenantCo
 
 Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::prefix("dashboard")->group(function () {
+        Route::get('/get-progress-bar', [DashboardController::class, 'getProgressBar'])->name('dashboard.get-progress-bar');
+        Route::get('/get-donut-chart', [DashboardController::class, 'getDonutChartData'])->name('dashboard.get-donut-chart');
+        Route::get('/get-bar-chart', [DashboardController::class, 'getBarChartData'])->name('dashboard.get-bar-chart');
+    });
 
     Route::prefix("memo-payung")->group(function () {
 
