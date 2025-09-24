@@ -21,6 +21,7 @@ const Index = (prop) => {
                 apiEndpoint={`${EndPointRouteTJSL.MemoPayungListView}`}
                 yearFormatColumn={["tahun"]}
                 dateFormatColumn={["tanggal_memo"]}
+                showStatusFilter={false}
                 showButtonAdd={false}
             />
         </MainTJSL>

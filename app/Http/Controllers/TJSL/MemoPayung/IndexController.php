@@ -434,4 +434,47 @@ class IndexController extends Controller
             return false;
         }
     }
+
+    public function downloadFile($id)
+    {
+        $checkExist = MemoPayung::find($id);
+
+        if (empty($checkExist) || empty($checkExist->dokument)) return;
+
+        $fileNames = json_decode($checkExist->dokument);
+        if (empty($fileNames) || !is_array($fileNames)) return;
+
+        // If there's only one file, download it directly
+        if (count($fileNames) === 1) {
+            $filePath = storage_path('app/public/tjsl/uploads/memo_payung_tjsl/' . $fileNames[0]);
+            if (!file_exists($filePath)) {
+                return redirect()->back()->with('error', 'File not found!');
+            }
+            return response()->download($filePath);
+        }
+
+        // If multiple files, create a ZIP archive
+        $zipFileName = 'memo_payung_tjsl_' . $id . '.zip';
+        $zipFilePath = storage_path('app/public/tjsl/uploads/memo_payung_tjsl/' . $zipFileName);
+
+        $zip = new \ZipArchive();
+        if ($zip->open($zipFilePath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
+            return redirect()->back()->with('error', 'Could not create ZIP file!');
+        }
+
+        foreach ($fileNames as $fileName) {
+            $filePath = storage_path('app/public/tjsl/uploads/memo_payung_tjsl/' . $fileName);
+            if (file_exists($filePath)) {
+                $zip->addFile($filePath, $fileName);
+            }
+        }
+
+        $zip->close();
+
+        if (!file_exists($zipFilePath)) {
+            return redirect()->back()->with('error', 'ZIP file not found!');
+        }
+
+        return response()->download($zipFilePath)->deleteFileAfterSend(true);
+    }
 }
