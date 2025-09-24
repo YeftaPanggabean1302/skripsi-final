@@ -103,17 +103,18 @@ class IndexController extends Controller
     {
         $query = MemoPenyaluran::query()
             ->select([
-                'memo_penyaluran_tjsl.id',
-                'memo_penyaluran_tjsl.penyaluran_ke',
-                'memo_penyaluran_tjsl.nomor_penyaluran',
-                'memo_penyaluran_tjsl.tanggal',
-                'memo_payung_tjsl.tahun',
-                'memo_payung_tjsl.nomor_memo',
-                'status_tjsl.status',
-                DB::raw('(SELECT SUM(jumlah_bantuan_disetujui) FROM assessment_tjsl WHERE assessment_tjsl.memo_penyaluran_ke = memo_penyaluran_tjsl.penyaluran_ke) as jumlah_anggaran_total'),
+            'memo_penyaluran_tjsl.id',
+            'memo_penyaluran_tjsl.penyaluran_ke',
+            'memo_penyaluran_tjsl.nomor_penyaluran',
+            'memo_penyaluran_tjsl.tanggal',
+            'memo_payung_tjsl.tahun',
+            'memo_payung_tjsl.nomor_memo',
+            'status_tjsl.status',
+            DB::raw('(SELECT SUM(jumlah_bantuan_disetujui) FROM assessment_tjsl WHERE assessment_tjsl.memo_penyaluran_ke = memo_penyaluran_tjsl.penyaluran_ke) as jumlah_anggaran_total'),
             ])
             ->leftJoin('memo_payung_tjsl', 'memo_penyaluran_tjsl.memo_payung_id', '=', 'memo_payung_tjsl.id')
-            ->leftJoin('status_tjsl', 'memo_penyaluran_tjsl.status_id', '=', 'status_tjsl.id');
+            ->leftJoin('status_tjsl', 'memo_penyaluran_tjsl.status_id', '=', 'status_tjsl.id')
+            ->where('status_tjsl.status', 'Selesai');
 
 
         // Filter by search term if provided

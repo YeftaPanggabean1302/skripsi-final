@@ -94,15 +94,16 @@ class IndexController extends Controller
         $query = MemoPayung::query()
             ->leftJoin('status_tjsl', 'memo_payung_tjsl.status_id', '=', 'status_tjsl.id')
             ->select(
-                'memo_payung_tjsl.id',
-                'memo_payung_tjsl.tahun',
-                'memo_payung_tjsl.nomor_memo',
-                'memo_payung_tjsl.perihal_memo',
-                'memo_payung_tjsl.tanggal_memo',
-                'memo_payung_tjsl.dokument',
-                'status_tjsl.status as status',
-                DB::raw("FORMAT(CAST(tanggal_memo AS DATE), 'dd/MM/yyyy') as tanggal_memo_formatted")
-            );
+            'memo_payung_tjsl.id',
+            'memo_payung_tjsl.tahun',
+            'memo_payung_tjsl.nomor_memo',
+            'memo_payung_tjsl.perihal_memo',
+            'memo_payung_tjsl.tanggal_memo',
+            'memo_payung_tjsl.dokument',
+            'status_tjsl.status as status',
+            DB::raw("FORMAT(CAST(tanggal_memo AS DATE), 'dd/MM/yyyy') as tanggal_memo_formatted")
+            )
+            ->where('status_tjsl.status', 'Selesai');
 
         // Filter by search term if provided
         if ($request->has('search') || !empty($request->input("search"))) {
