@@ -562,6 +562,9 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_COVENANT_VIEW)
             ->get("/edit/{id}", [CovenantController::class, 'edit'])->name("covenant.edit");
 
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_COVENANT_VIEW_ONLY)
+            ->get("/list-lembaga/{id}", [CovenantController::class, 'listLembaga']);
+
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_COVENANT_VIEW)
             ->get("/list", [CovenantController::class, 'list']);
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_COVENANT_CREATE)
@@ -578,6 +581,9 @@ Route::middleware('auth')->group(function () {
         // Detail page for covenant (Inertia render)
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_COVENANT_VIEW)
             ->get('/detail/{id}', [CovenantController::class, 'detail'])->name('covenant.detail');
+
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_COVENANT_VIEW_ONLY)
+            ->get('/detail-lembaga/{id}', [CovenantController::class, 'detailLembaga']);
 
         // Reminder list (used by TableReminderCovenantTJSL)
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_COVENANT_VIEW)

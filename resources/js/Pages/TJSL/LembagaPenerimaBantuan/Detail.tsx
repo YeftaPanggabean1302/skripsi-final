@@ -1,4 +1,3 @@
-import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import DetailPUMK from "@/Layouts/Components/DetailPUMK";
 import CardSideMenu from "@/Components/TJSL/Components/Cards/CardSideMenu";
@@ -7,9 +6,16 @@ import React from "react";
 import { usePage } from "@inertiajs/inertia-react";
 import { CardFormWithSubTitle } from "@/Components/TJSL/Components/Cards/CardFormWithSubTitle";
 import VerticalTableTJSL from "@/Components/PUMK/Components/Table/VerticalTableTJSL";
-import { TableLembagaPenerimaBantuanViewOnlyDetailColumns } from "@/Modules/TJSL/Data/Table";
+import {
+    TableColumnCovenantView,
+    TableLembagaPenerimaBantuanViewOnlyDetailColumns,
+} from "@/Modules/TJSL/Data/Table";
 import TableDetailView from "@/Components/TJSL/Components/Table/LembagaPenerimaBantuan/TableDetailView";
 import CardDetailTableProgress from "@/Components/TJSL/Components/Buttons/LembagaPenerimaBantuan/CardDetailTableProgress";
+import Axios from "axios";
+import { Table } from "antd";
+import TableReminderCovenantTJSL from "@/Components/TJSL/Components/Table/TableReminderCovenantTJSL";
+import { CardNested } from "@/Components/TJSL/Components/Cards/CardNested";
 
 interface DetailProps {
     details: {
@@ -46,10 +52,6 @@ interface DetailProps {
     };
 }
 
-interface ProposalSelectProps {
-    id: number;
-}
-
 const Detail = () => {
     const { details: initialDetails, statuses } = usePage().props as any as {
         details: DetailProps["details"];
@@ -58,9 +60,26 @@ const Detail = () => {
 
     const [details, setDetails] = React.useState(initialDetails);
     const [activeMenu, setActiveMenu] = React.useState(0);
-    const [showDetailCard, setShowDetailCard] = React.useState(false);
+    // Replace shared state with per-menu states
+    const [showRiwayatDetailCard, setShowRiwayatDetailCard] =
+        React.useState(false);
+    const [showCovenantDetailCard, setShowCovenantDetailCard] =
+        React.useState(false);
     const [detailCardData, setDetailCardData] = React.useState<any>(null);
     const [proposalId, setProposalId] = React.useState<any>(null);
+
+    // Flexible height for activeMenu === 1
+    const riwayatListRef = React.useRef<HTMLDivElement>(null);
+    const riwayatDetailRef = React.useRef<HTMLDivElement>(null);
+    const [riwayatHeight, setRiwayatHeight] = React.useState<number>(0);
+    // bump this when the detail content changes to re-measure height
+    const [riwayatContentVersion, setRiwayatContentVersion] =
+        React.useState<number>(0);
+
+    // Flexible height for activeMenu === 2 (Covenant)
+    const covenantListRef = React.useRef<HTMLDivElement>(null);
+    const covenantDetailRef = React.useRef<HTMLDivElement>(null);
+    const [covenantHeight, setCovenantHeight] = React.useState<number>(0);
 
     const refreshProgressDokumentasi = async (id: number) => {
         setProposalId((prev: any) => ({
@@ -87,9 +106,87 @@ const Detail = () => {
         },
         {
             title: "Covenant",
-            description: "Informasi mengenai data dari proposal",
+            description: "Informasi mengenai data dari covenant",
         },
     ];
+
+    // Reset detail states when switching menu
+    React.useEffect(() => {
+        setShowRiwayatDetailCard(false);
+        setShowCovenantDetailCard(false);
+        setDetailCardData(null);
+        setProposalId(null);
+    }, [activeMenu]);
+
+    // Recalculate container height based on visible child (list or detail) for Riwayat
+    React.useLayoutEffect(() => {
+        if (activeMenu !== 1) return;
+
+        const getActiveEl = () =>
+            (showRiwayatDetailCard
+                ? riwayatDetailRef.current
+                : riwayatListRef.current) as HTMLElement | null;
+
+        const update = () => {
+            const el = getActiveEl();
+            if (el) {
+                // use rAF to wait for DOM to settle before measuring
+                requestAnimationFrame(() => {
+                    setRiwayatHeight(el.offsetHeight + 200);
+                });
+            }
+        };
+
+        update();
+        window.addEventListener("resize", update);
+        return () => window.removeEventListener("resize", update);
+    }, [
+        activeMenu,
+        showRiwayatDetailCard,
+        detailCardData,
+        proposalId,
+        riwayatContentVersion, // re-measure when child content changes
+    ]);
+
+    // Recalculate container height based on visible child (list or detail) for Covenant
+    React.useLayoutEffect(() => {
+        if (activeMenu !== 2) return;
+
+        const getActiveEl = () =>
+            (showCovenantDetailCard
+                ? covenantDetailRef.current
+                : covenantListRef.current) as HTMLElement | null;
+
+        const update = () => {
+            const el = getActiveEl();
+
+            if (el) setCovenantHeight(el.offsetHeight);
+        };
+
+        update();
+        window.addEventListener("resize", update);
+        return () => window.removeEventListener("resize", update);
+    }, [activeMenu, showCovenantDetailCard, detailCardData, proposalId]);
+
+    const getDetailCovenant = async (id: number) => {
+        try {
+            const response = await Axios.get(
+                `${EndPointRouteTJSL.CovenantDetailByLembaga}/${id}`,
+                {
+                    headers: {
+                        "Content-Type": "application/json",
+                        Accept: "application/json",
+                    },
+                },
+            );
+
+            if (response.status === 200) {
+                setDetailCardData(response.data.data);
+            }
+        } catch (error) {
+            console.error("Error fetching detail covenant:", error);
+        }
+    };
 
     return (
         <MainTJSL
@@ -217,11 +314,15 @@ const Detail = () => {
                                     style={{
                                         position: "relative",
                                         width: "100%",
-                                        minHeight: "1200px",
+                                        height: riwayatHeight
+                                            ? `${riwayatHeight}px`
+                                            : undefined,
                                         overflow: "hidden",
+                                        transition: "height 0.2s ease",
                                     }}
                                 >
                                     <div
+                                        ref={riwayatListRef}
                                         style={{
                                             position: "absolute",
                                             top: 0,
@@ -229,10 +330,12 @@ const Detail = () => {
                                             width: "100%",
                                             transition:
                                                 "transform 0.4s cubic-bezier(.4,0,.2,1), opacity 0.4s",
-                                            transform: showDetailCard
+                                            transform: showRiwayatDetailCard
                                                 ? "translateX(-100%)"
                                                 : "translateX(0)",
-                                            opacity: showDetailCard ? 0 : 1,
+                                            opacity: showRiwayatDetailCard
+                                                ? 0
+                                                : 1,
                                             zIndex: 1,
                                         }}
                                     >
@@ -270,12 +373,15 @@ const Detail = () => {
                                                         rowData.id,
                                                     );
                                                     setDetailCardData(rowData);
-                                                    setShowDetailCard(true);
+                                                    setShowRiwayatDetailCard(
+                                                        true,
+                                                    );
                                                 }}
                                             />
                                         </CardFormWithSubTitle>
                                     </div>
                                     <div
+                                        ref={riwayatDetailRef}
                                         style={{
                                             position: "absolute",
                                             top: 0,
@@ -283,10 +389,12 @@ const Detail = () => {
                                             width: "100%",
                                             transition:
                                                 "transform 0.4s cubic-bezier(.4,0,.2,1), opacity 0.4s",
-                                            transform: showDetailCard
+                                            transform: showRiwayatDetailCard
                                                 ? "translateX(0)"
                                                 : "translateX(100%)",
-                                            opacity: showDetailCard ? 1 : 0,
+                                            opacity: showRiwayatDetailCard
+                                                ? 1
+                                                : 0,
                                             zIndex: 2,
                                         }}
                                     >
@@ -310,11 +418,14 @@ const Detail = () => {
                                                         background: "none",
                                                     }}
                                                     onClick={() => {
-                                                        setShowDetailCard(
+                                                        setShowRiwayatDetailCard(
                                                             false,
                                                         );
                                                         setDetailCardData(null);
-                                                        setProposalId(null); // <-- Reset proposalId here
+                                                        setProposalId(null);
+                                                        setRiwayatContentVersion(
+                                                            (v) => v + 1,
+                                                        );
                                                     }}
                                                 >
                                                     <i
@@ -329,16 +440,196 @@ const Detail = () => {
                                             <CardDetailTableProgress
                                                 onRefresh={refreshCardData}
                                                 proposalId={proposalId}
+                                                onContentChange={() =>
+                                                    setRiwayatContentVersion(
+                                                        (v) => v + 1,
+                                                    )
+                                                }
                                             />
                                         </CardFormWithSubTitle>
                                     </div>
                                 </div>
                             )}
                             {activeMenu === 2 && (
-                                <CardNoHeader>
-                                    {/* Card 3 content */}
-                                    Covenant Card
-                                </CardNoHeader>
+                                <div
+                                    style={{
+                                        position: "relative",
+                                        width: "100%",
+                                        height: covenantHeight
+                                            ? `${covenantHeight}px`
+                                            : undefined,
+                                        overflow: "hidden",
+                                        transition: "height 0.2s ease",
+                                    }}
+                                >
+                                    <div
+                                        ref={covenantListRef}
+                                        style={{
+                                            position: "absolute",
+                                            top: 0,
+                                            left: 0,
+                                            width: "100%",
+                                            transition:
+                                                "transform 0.4s cubic-bezier(.4,0,.2,1), opacity 0.4s",
+                                            transform: showCovenantDetailCard
+                                                ? "translateX(-100%)"
+                                                : "translateX(0)",
+                                            opacity: showCovenantDetailCard
+                                                ? 0
+                                                : 1,
+                                            zIndex: 1,
+                                        }}
+                                    >
+                                        <CardFormWithSubTitle
+                                            formTitle="Covenant"
+                                            subTitle="Informasi mengenai data dari covenant"
+                                            style={{
+                                                margin: "5px",
+                                                boxShadow:
+                                                    "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 0px 7px",
+                                            }}
+                                        >
+                                            <TableDetailView
+                                                showButtonAdd={false}
+                                                showSearch={false}
+                                                showYearFilter={false}
+                                                showStatusFilter={false}
+                                                linkDetail={``}
+                                                columns={
+                                                    TableColumnCovenantView
+                                                }
+                                                apiEndpoint={`${EndPointRouteTJSL.CovenantListByLembaga}/${details.id}`}
+                                                dateFormatColumn={["tanggal"]}
+                                                toCurrencyColumn={[
+                                                    "nominal_bantuan_disetujui",
+                                                ]}
+                                                showRangedDateFilter={false}
+                                                showLembagaFilter={false}
+                                                showAllLembagaFilter={false}
+                                                textNoWrapDot={[
+                                                    "program_kegiatan",
+                                                ]}
+                                                onActionClick={(rowData) => {
+                                                    refreshProgressDokumentasi(
+                                                        rowData.id,
+                                                    );
+                                                    getDetailCovenant(
+                                                        rowData.id,
+                                                    );
+                                                    setShowCovenantDetailCard(
+                                                        true,
+                                                    );
+                                                }}
+                                            />
+                                        </CardFormWithSubTitle>
+                                    </div>
+                                    <div
+                                        ref={covenantDetailRef}
+                                        style={{
+                                            position: "absolute",
+                                            top: 0,
+                                            left: 0,
+                                            width: "100%",
+                                            transition:
+                                                "transform 0.4s cubic-bezier(.4,0,.2,1), opacity 0.4s",
+                                            transform: showCovenantDetailCard
+                                                ? "translateX(0)"
+                                                : "translateX(100%)",
+                                            opacity: showCovenantDetailCard
+                                                ? 1
+                                                : 0,
+                                            zIndex: 2,
+                                        }}
+                                    >
+                                        <CardFormWithSubTitle
+                                            formTitle={"Detail Covenant"}
+                                            subTitle="Informasi mengenai data detail covenant"
+                                            style={{
+                                                margin: "5px",
+                                                boxShadow:
+                                                    "0 2px 10px rgba(0, 0, 0, 0.1)",
+                                            }}
+                                            showBackButton={
+                                                <button
+                                                    className="btn btn-link p-0"
+                                                    onClick={() =>
+                                                        setShowCovenantDetailCard(
+                                                            false,
+                                                        )
+                                                    }
+                                                >
+                                                    <i
+                                                        className="fa fa-arrow-left"
+                                                        style={{
+                                                            color: "var(--primary-tjsl)",
+                                                        }}
+                                                    ></i>
+                                                </button>
+                                            }
+                                        >
+                                            <VerticalTableTJSL
+                                                labels={[
+                                                    {
+                                                        label: "Nama Covenant",
+                                                        key: "nama_covenant",
+                                                    },
+                                                    {
+                                                        label: "Tahun Penyaluran",
+                                                        key: "tahun_penyaluran",
+                                                    },
+                                                    {
+                                                        label: "Nama Lembaga Penerima",
+                                                        key: "nama_lembaga_penerima",
+                                                    },
+                                                    {
+                                                        label: "Sektor Penyaluran",
+                                                        key: "sektor_penyaluran",
+                                                    },
+                                                    {
+                                                        label: "Nomor PKS / Surat Pernyataan",
+                                                        key: "nomor_pks_surat_pernyataan",
+                                                    },
+                                                    {
+                                                        label: "Tanggal PKS",
+                                                        key: "tanggal_pks",
+                                                    },
+                                                    {
+                                                        label: "Pasal / Nomor",
+                                                        key: "pasal",
+                                                    },
+                                                    {
+                                                        label: "Periode",
+                                                        key: "periode",
+                                                    },
+                                                    {
+                                                        label: "Jenis Dokumen",
+                                                        key: "jenis_dokumen",
+                                                    },
+                                                ]}
+                                                data={detailCardData}
+                                            />
+
+                                            <div className="mt-2">
+                                                <CardNested
+                                                    formTitle="Reminder"
+                                                    addClass="shadow"
+                                                    style={{
+                                                        minHeight: "400px",
+                                                    }}
+                                                >
+                                                    <TableReminderCovenantTJSL
+                                                        apiEndpoint={`${EndPointRouteTJSL.CovenantReminderList}/${detailCardData?.id}`}
+                                                        covenantId={
+                                                            detailCardData?.id ||
+                                                            0
+                                                        }
+                                                        showsActionMenu={false}
+                                                    />
+                                                </CardNested>
+                                            </div>
+                                        </CardFormWithSubTitle>
+                                    </div>
+                                </div>
                             )}
                         </div>
                     </div>

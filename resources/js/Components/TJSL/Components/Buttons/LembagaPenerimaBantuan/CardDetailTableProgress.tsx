@@ -20,6 +20,7 @@ interface CardDetailTableProgressProps {
     progressData?: TProgressData[];
     proposalId?: any; // Optional, if you need to pass a specific proposal ID
     proposal?: TDataProposal;
+    onContentChange?: () => void; // notify parent when content height may change
 }
 
 interface TDataProposal {
@@ -62,6 +63,7 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
     data = [],
     onRefresh,
     proposalId,
+    onContentChange,
 }) => {
     const [progress, setProgress] = React.useState<TProgressData | null>(null);
     const [loading, setLoading] = React.useState(false);
@@ -161,8 +163,11 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
                 setProgress(res.data);
             }
             setLoading(false);
+            onContentChange?.();
         } catch (e) {
             setProgress(null);
+            setLoading(false);
+            onContentChange?.();
         }
     };
 
@@ -308,8 +313,10 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
                 },
             ]);
             setSelectedStepIndex(null);
+        } finally {
+            setLoadingDetailOpen(false);
+            onContentChange?.();
         }
-        setLoadingDetailOpen(false);
     };
 
     React.useEffect(() => {
@@ -319,8 +326,14 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
             setSelectedStepIndex(null);
             setLoading(false);
             setLoadingDetailOpen(false);
+            onContentChange?.();
         }
     }, [proposalId]);
+
+    // when detail sections or loading indicator change, notify parent to re-measure height
+    React.useEffect(() => {
+        onContentChange?.();
+    }, [isDetailOpen, loadingDetailOpen, progress]);
 
     if (loading) {
         return (

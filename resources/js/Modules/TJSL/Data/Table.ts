@@ -370,6 +370,15 @@ export const TableColumnCovenant = [
     { header: "Detail", accessorKey: "id" }
 ];
 
+export const TableColumnCovenantView = [
+    { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Nama Covenant", accessorKey: "nama_covenant" },
+    { header: "Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
+    { header: "Program Kegiatan", accessorKey: "program_kegiatan" },
+    { header: "Periode", accessorKey: "periode" },
+    { header: "Detail", accessorKey: "id" }
+];
+
 export const TableColumnReminderCovenant = [
     { header: "Nama Dokumen", accessorKey: "nama_dokumen" },
     { header: "Tanggal Jatuh Tempo", accessorKey: "tanggal_jatuh_tempo" },
