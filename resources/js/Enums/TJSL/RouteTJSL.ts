@@ -363,6 +363,9 @@ export const EndPointRouteTJSL = {
     CovenantApproveReminder: "/tjsl/covenant/reminder-list/approve",
     CovenantRejectReminder: "/tjsl/covenant/reminder-list/reject",
     CovenantDeleteReminder: "/tjsl/covenant/reminder-list/delete",
+    CovenantListByLembaga: "/tjsl/covenant/list-lembaga",
+    CovenantDetailByLembaga: "/tjsl/covenant/detail-lembaga",
+    CovenantReminderByLembaga: "/tjsl/covenant/reminder-lembaga",
 
     SektorPenyaluranRegulatorProgressBar: "/tjsl/sektor-penyaluran/stakeholder-regulator/progress-bar",
     SektorPenyaluranRegulatorDonutChart: "/tjsl/sektor-penyaluran/stakeholder-regulator/donut-chart",

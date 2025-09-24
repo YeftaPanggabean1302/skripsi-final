@@ -96,6 +96,41 @@ class IndexController extends Controller
         ];
     }
 
+    public function listLembaga(Request $request, $id)
+    {
+        $query = Covenant::query()
+            ->select(
+                'covenant_tjsl.id',
+                'assessment_tjsl.tahun_penyaluran',
+                'covenant_tjsl.nama_covenant',
+                'lembaga_penerima_bantuan_tjsl.nama as nama_lembaga_penerima_bantuan',
+                'proposal_tjsl.program_kegiatan',
+                'covenant_tjsl.periode',
+                'status_tjsl.status',
+            )
+            ->join('assessment_tjsl', 'covenant_tjsl.proposal_id', '=', 'assessment_tjsl.proposal_id')
+            ->join('proposal_tjsl', 'covenant_tjsl.proposal_id', '=', 'proposal_tjsl.id')
+            ->join('lembaga_penerima_bantuan_tjsl', 'proposal_tjsl.lembaga_penerima_bantuan_id', '=', 'lembaga_penerima_bantuan_tjsl.id')
+            ->join('status_tjsl', 'covenant_tjsl.status_id', '=', 'status_tjsl.id')
+            ->whereNull('assessment_tjsl.deleted_at')
+            ->whereNull('proposal_tjsl.deleted_at')
+            ->whereNull('lembaga_penerima_bantuan_tjsl.deleted_at')
+            ->where('lembaga_penerima_bantuan_tjsl.id', $id);
+
+        // Sort by request if exist
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) {
+            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+        } else {
+            $query->orderBy('covenant_tjsl.updated_at', "DESC");
+        }
+
+        $data = $query->paginate($request->get('per_page', 10));
+
+        return [
+            'data' => $data
+        ];
+    }
+
     public function create()
     {
         // Get id status
@@ -674,5 +709,39 @@ class IndexController extends Controller
             Log::error('Error update Covenant: ' . $th->getMessage());
             return redirect()->route('tjsl.covenant.index')->with('error', 'Something went wrong!');
         }
+    }
+
+    public function detailLembaga($id)
+    {
+        $covenant = Covenant::with([
+            'proposal.lembagaPenerimaBantuan',
+            'proposal.assessment.tema',
+            'proposal.suratPernyataan.perjanjianKerjaSama',
+            'covenantDetails.status',
+            'status',
+        ])->find($id);
+
+        if (!$covenant) {
+            return redirect()->route('tjsl.covenant.index')->with('error', 'Covenant not found');
+        }
+
+        $proposal = $covenant->proposal;
+        $perjanjian = optional($proposal)->suratPernyataan ? optional($proposal->suratPernyataan->perjanjianKerjaSama) : null;
+        $assessment = optional($proposal)->assessment;
+
+        $detail = [
+            'id' => $covenant->id,
+            "nama_covenant" => $covenant->nama_covenant ?? $covenant->nama_covenant_lainnya ?? null,
+            "tahun_penyaluran" => optional($assessment)->tahun_penyaluran ?? null,
+            "nama_lembaga_penerima" => optional(optional($proposal)->lembagaPenerimaBantuan)->nama ?? null,
+            "sektor_penyaluran" => optional(optional($assessment)->tema)->tema ?? null,
+            "nomor_pks_surat_pernyataan" => $perjanjian->nomor_pks ?? null,
+            "tanggal_pks" => $perjanjian->tanggal ? Carbon::parse($perjanjian->tanggal)->format('d-m-Y') : null,
+            "pasal" => $covenant->pasal ?? null,
+            "periode" => $covenant->periode ?? null,
+            "jenis_dokumen" => $covenant->jenis_dokument ?? null,
+        ];
+
+        return response()->json(['data' => $detail]);
     }
 }

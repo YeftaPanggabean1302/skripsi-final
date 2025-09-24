@@ -13,6 +13,7 @@ interface TableProps {
     addClassTable?: string;
     covenantId: number;
     approveSection?: boolean;
+    showsActionMenu?: boolean; // NEW: to control action menu visibility
 }
 
 const TableReminderCovenantTJSL = ({
@@ -20,6 +21,7 @@ const TableReminderCovenantTJSL = ({
     addClassTable = "",
     covenantId = 0,
     approveSection = false,
+    showsActionMenu = true,
 }: TableProps) => {
     const [rows, setRows] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
@@ -506,12 +508,14 @@ const TableReminderCovenantTJSL = ({
                         <th className="text-center align-middle">Status</th>
                         <th className="text-center align-middle">Alasan</th>
                         <th className="text-center align-middle">Dokumen</th>
-                        <th
-                            className="text-center align-middle"
-                            style={{ width: 80 }}
-                        >
-                            Aksi
-                        </th>
+                        {showsActionMenu && (
+                            <th
+                                className="text-center align-middle"
+                                style={{ width: 80 }}
+                            >
+                                Aksi
+                            </th>
+                        )}
                     </tr>
                 </thead>
                 <tbody style={{ fontSize: "0.8rem" }}>
@@ -581,7 +585,10 @@ const TableReminderCovenantTJSL = ({
                                 <td className="align-middle break-word">
                                     {r.alasan || "-"}
                                 </td>
-                                <td className="align-middle text-center">
+                                <td
+                                    className="align-middle text-center"
+                                    style={{ maxWidth: 260 }}
+                                >
                                     {r.dokumen && r.dokumen !== "-"
                                         ? (() => {
                                               const fileName = extractFileName(
@@ -592,6 +599,17 @@ const TableReminderCovenantTJSL = ({
                                                       href={`/storage/tjsl/covenants/reminder/${fileName}`}
                                                       target="_blank"
                                                       rel="noreferrer"
+                                                      title={fileName}
+                                                      style={{
+                                                          display:
+                                                              "inline-block",
+                                                          maxWidth: "100%",
+                                                          whiteSpace: "nowrap",
+                                                          overflow: "hidden",
+                                                          textOverflow:
+                                                              "ellipsis",
+                                                          color: "#0d6efd",
+                                                      }}
                                                   >
                                                       {fileName}
                                                   </a>
@@ -599,54 +617,56 @@ const TableReminderCovenantTJSL = ({
                                           })()
                                         : "-"}
                                 </td>
-                                <td
-                                    className="align-middle"
-                                    style={{ position: "relative" }}
-                                >
-                                    <button
-                                        type="button"
-                                        className="tjsl-action-btn"
-                                        onClick={(e) =>
-                                            onActionButtonClick(e, r.id)
-                                        }
-                                        style={{
-                                            border: "none",
-                                            background: "transparent",
-                                            cursor: "pointer",
-                                            padding: 6,
-                                        }}
-                                        aria-haspopup
+                                {showsActionMenu && (
+                                    <td
+                                        className="align-middle"
+                                        style={{ position: "relative" }}
                                     >
-                                        {/* three horizontal dots */}
-                                        <svg
-                                            width="18"
-                                            height="18"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
+                                        <button
+                                            type="button"
+                                            className="tjsl-action-btn"
+                                            onClick={(e) =>
+                                                onActionButtonClick(e, r.id)
+                                            }
+                                            style={{
+                                                border: "none",
+                                                background: "transparent",
+                                                cursor: "pointer",
+                                                padding: 6,
+                                            }}
+                                            aria-haspopup
                                         >
-                                            <circle
-                                                cx="5"
-                                                cy="12"
-                                                r="1.8"
-                                                fill="#374151"
-                                            />
-                                            <circle
-                                                cx="12"
-                                                cy="12"
-                                                r="1.8"
-                                                fill="#374151"
-                                            />
-                                            <circle
-                                                cx="19"
-                                                cy="12"
-                                                r="1.8"
-                                                fill="#374151"
-                                            />
-                                        </svg>
-                                    </button>
+                                            {/* three horizontal dots */}
+                                            <svg
+                                                width="18"
+                                                height="18"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                            >
+                                                <circle
+                                                    cx="5"
+                                                    cy="12"
+                                                    r="1.8"
+                                                    fill="#374151"
+                                                />
+                                                <circle
+                                                    cx="12"
+                                                    cy="12"
+                                                    r="1.8"
+                                                    fill="#374151"
+                                                />
+                                                <circle
+                                                    cx="19"
+                                                    cy="12"
+                                                    r="1.8"
+                                                    fill="#374151"
+                                                />
+                                            </svg>
+                                        </button>
 
-                                    {/* popup is rendered as a portal (see below) */}
-                                </td>
+                                        {/* popup is rendered as a portal (see below) */}
+                                    </td>
+                                )}
                             </tr>
                         ))}
                 </tbody>
