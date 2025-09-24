@@ -26,6 +26,7 @@ const Index = () => {
                     "penyaluran_ke",
                     "tanggal",
                 ]}
+                showStatusFilter={false}
                 showButtonAdd={false}
                 toCurrencyColumn={["anggaran_program_tjsl"]}
             />

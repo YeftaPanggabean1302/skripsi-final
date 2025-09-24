@@ -69,24 +69,32 @@ const Detail = ({ details }: DetailProps) => {
                         )}
                     </div>
                     <div className="col-6 d-flex justify-content-end">
+                        {dokument.length > 0 && firstFileName && (
+                            <DownloadButton
+                                addClass="ml-2"
+                                url={`${EndPointRouteTJSL.MemoPayungDownload}/${details.id}`}
+                            />
+                        )}
+                    </div>
+                    <div className="col-6 d-flex justify-content-end">
                         {PermissionCheck([
                             PermissionTJSL.tjslMemoPayungEdit,
                         ]) && (
-                            <>
-                                <EditButton
-                                    label={" Memo Payung"}
-                                    addClass="ml-2"
-                                    url={`${RouteTJSL.EditMemoPayung}/${details.id}`}
-                                />
-                                {details.status == "Draft" && (
-                                    <DeleteButton
+                                <>
+                                    <EditButton
+                                        label={" Memo Payung"}
                                         addClass="ml-2"
-                                        apiUrl={`${RouteTJSL.DeleteMemoPayung}/${details.id}`}
-                                        redirectUrl={RouteTJSL.MemoPayung}
+                                        url={`${RouteTJSL.EditMemoPayung}/${details.id}`}
                                     />
-                                )}
-                            </>
-                        )}
+                                    {details.status == "Draft" && (
+                                        <DeleteButton
+                                            addClass="ml-2"
+                                            apiUrl={`${RouteTJSL.DeleteMemoPayung}/${details.id}`}
+                                            redirectUrl={RouteTJSL.MemoPayung}
+                                        />
+                                    )}
+                                </>
+                            )}
                     </div>
                     <div className="col-12 mt-3">
                         <CardNoHeader>
