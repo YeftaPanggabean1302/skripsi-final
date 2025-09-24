@@ -23,6 +23,14 @@ const Index = () => {
                 showButtonAdd={PermissionCheck([
                     PermissionTJSL.tjslCovenantsCreate.toString(),
                 ])}
+                showStatusFilter={false}
+                showCustomFilter={true}
+                customFilterPlaceholder="Status"
+                customFilterOptions={[
+                    { label: "Selesai", value: "selesai" },
+                    { label: "Draft", value: "draft" },
+                    { label: "Diproses", value: "diproses" },
+                ]}
             />
         </MainTJSL>
     );

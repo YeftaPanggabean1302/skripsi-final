@@ -620,8 +620,12 @@ const Detail = () => {
                                                     <TableReminderCovenantTJSL
                                                         apiEndpoint={`${EndPointRouteTJSL.CovenantReminderList}/${detailCardData?.id}`}
                                                         covenantId={
-                                                            detailCardData?.id ||
-                                                            0
+                                                            detailCardData?.id ==
+                                                                undefined ||
+                                                            detailCardData?.id ===
+                                                                0
+                                                                ? 0
+                                                                : detailCardData?.id
                                                         }
                                                         showsActionMenu={false}
                                                     />

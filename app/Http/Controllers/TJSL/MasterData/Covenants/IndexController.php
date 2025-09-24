@@ -77,9 +77,12 @@ class IndexController extends Controller
             $query->where('assessment_tjsl.tahun_penyaluran', $request->input('year'));
         }
 
-        // Filter by status if provided
-        if ($request->has('status') && !empty($request->input('status'))) {
-            $query->where('status_tjsl.status', $request->input('status'));
+        // If Custom Filter Exist
+        if ($request->has('custom') && !empty($request->input('custom'))) {
+            $custom = $request->input('custom');
+            $query->where(function ($q) use ($custom) {
+                $q->where('status_tjsl.status', $custom);
+            });
         }
 
         // Sort by request if exist

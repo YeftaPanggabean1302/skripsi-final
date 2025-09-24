@@ -101,6 +101,7 @@ class IndexController extends Controller
         } else {
             $query->orderBy('spm_pum_tjsl.updated_at', "DESC");
         }
+
         // If Custom Filter Exist
         if ($request->has('custom') && !empty($request->input('custom'))) {
             $custom = $request->input('custom');

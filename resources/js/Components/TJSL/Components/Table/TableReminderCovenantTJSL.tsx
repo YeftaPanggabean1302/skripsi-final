@@ -181,45 +181,18 @@ const TableReminderCovenantTJSL = ({
 
     const badgeClassForStatus = (status: string) => {
         const s = (status || "").toLowerCase();
-        if (
-            [
-                "selesai",
-                "disetujui",
-                "tepat waktu",
-                "active",
-                "aktif",
-                "sudah di tanda tangan",
-                "terpenuhi",
-            ].some((k) => s.includes(k))
-        )
-            return "badge badge-success-tjsl";
+
         if (["belum jatuh tempo"].some((k) => s.includes(k)))
             return "badge badge-secondary-tjsl";
-        if (
-            [
-                "terlambat",
-                "inactive",
-                "non-aktif",
-                "ditolak",
-                "tolak",
-                "jatuh tempo",
-            ].some((k) => s.includes(k))
-        )
-            return "badge badge-danger-tjsl";
-        if (
-            ["menunggu persetujuan", "menunggu tanda tangan", "menunggu"].some(
-                (k) => s.includes(k),
-            )
-        )
-            return "badge badge-info-tjsl";
-        if (["baru", "barU"].some((k) => s.includes(k)))
-            return "badge-primary-tjsl-survei";
-        if (["tidak survei", "tidak survei"].some((k) => s.includes(k)))
-            return "badge-secondary-tjsl-survei";
-        if (["survei", "survei"].some((k) => s.includes(k)))
-            return "badge-success-tjsl-survei";
-        if (["draft"].some((k) => s.includes(k)))
+
+        if (["terpenuhi"].some((k) => s.includes(k)))
+            return "badge badge-success-tjsl";
+
+        if (["menunggu persetujuan"].some((k) => s.includes(k)))
             return "badge badge-warning-tjsl";
+
+        if (["ditolak", "jatuh tempo"].some((k) => s.includes(k)))
+            return "badge badge-danger-tjsl";
 
         return "badge badge-secondary-tjsl";
     };
@@ -488,30 +461,84 @@ const TableReminderCovenantTJSL = ({
         </svg>
     );
 
+    // NEW: header color matching design
+    const headerBg = "#F3F4F6";
+    const stickyHeaderStyle: React.CSSProperties = {
+        position: "sticky",
+        top: 0,
+        zIndex: 1199, // keep above rows, below portal menu (1200)
+        background: headerBg,
+        borderBottom: "1px solid #E5E7EB",
+    };
+
     return (
         <div
             className={`table-container ${addClassTable}`}
-            style={{ minHeight: "420px", flex: 1 }}
+            style={{
+                minHeight: "420px",
+                maxHeight: "420px",
+                overflowY: "auto",
+                flex: 1,
+                position: "relative", // ensure local stacking context
+            }}
         >
-            <table className={`table ${addClassTable}`}>
-                <thead className="fs-9">
+            <table
+                className={`table ${addClassTable}`}
+                style={{
+                    borderCollapse: "separate", // avoid z-index issues with sticky
+                    borderSpacing: 0,
+                }}
+            >
+                {/* CHANGED: only color on thead; stickiness is on th */}
+                <thead
+                    className="fs-9"
+                    style={{
+                        background: headerBg,
+                        position: "relative", // create stacking context above tbody
+                        zIndex: 1100,
+                    }}
+                >
                     <tr>
-                        <th className="text-center align-middle">
+                        <th
+                            className="text-center align-middle"
+                            style={stickyHeaderStyle}
+                        >
                             Nama Dokumen
                         </th>
-                        <th className="text-center align-middle">
+                        <th
+                            className="text-center align-middle"
+                            style={stickyHeaderStyle}
+                        >
                             Tanggal Jatuh Tempo
                         </th>
-                        <th className="text-center align-middle">
+                        <th
+                            className="text-center align-middle"
+                            style={stickyHeaderStyle}
+                        >
                             Tanggal Pemenuhan
                         </th>
-                        <th className="text-center align-middle">Status</th>
-                        <th className="text-center align-middle">Alasan</th>
-                        <th className="text-center align-middle">Dokumen</th>
+                        <th
+                            className="text-center align-middle"
+                            style={stickyHeaderStyle}
+                        >
+                            Status
+                        </th>
+                        <th
+                            className="text-center align-middle"
+                            style={stickyHeaderStyle}
+                        >
+                            Alasan
+                        </th>
+                        <th
+                            className="text-center align-middle"
+                            style={stickyHeaderStyle}
+                        >
+                            Dokumen
+                        </th>
                         {showsActionMenu && (
                             <th
                                 className="text-center align-middle"
-                                style={{ width: 80 }}
+                                style={{ width: 80, ...stickyHeaderStyle }}
                             >
                                 Aksi
                             </th>
@@ -574,13 +601,13 @@ const TableReminderCovenantTJSL = ({
                                     {formatDate(r.tanggal_pemenuhan)}
                                 </td>
                                 <td className="text-center align-middle">
-                                    <div
+                                    <span
                                         className={badgeClassForStatus(
                                             r.status,
                                         )}
                                     >
                                         {capitalizeFirstLetter(r.status) || "-"}
-                                    </div>
+                                    </span>
                                 </td>
                                 <td className="align-middle break-word">
                                     {r.alasan || "-"}
@@ -589,82 +616,128 @@ const TableReminderCovenantTJSL = ({
                                     className="align-middle text-center"
                                     style={{ maxWidth: 260 }}
                                 >
-                                    {r.dokumen && r.dokumen !== "-"
-                                        ? (() => {
-                                              const fileName = extractFileName(
-                                                  r.dokumen,
-                                              );
-                                              return (
-                                                  <a
-                                                      href={`/storage/tjsl/covenants/reminder/${fileName}`}
-                                                      target="_blank"
-                                                      rel="noreferrer"
-                                                      title={fileName}
-                                                      style={{
-                                                          display:
-                                                              "inline-block",
-                                                          maxWidth: "100%",
-                                                          whiteSpace: "nowrap",
-                                                          overflow: "hidden",
-                                                          textOverflow:
-                                                              "ellipsis",
-                                                          color: "#0d6efd",
-                                                      }}
-                                                  >
-                                                      {fileName}
-                                                  </a>
-                                              );
-                                          })()
-                                        : "-"}
+                                    {r.dokumen && r.dokumen !== "-" ? (
+                                        <a
+                                            href={`/storage/tjsl/covenants/reminder/${extractFileName(
+                                                r.dokumen,
+                                            )}`}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            title={extractFileName(r.dokumen)}
+                                            style={{
+                                                display: "inline-block",
+                                                maxWidth: "100%",
+                                                whiteSpace: "nowrap",
+                                                overflow: "hidden",
+                                                textOverflow: "ellipsis",
+                                                color: "#0d6efd",
+                                            }}
+                                        >
+                                            {extractFileName(r.dokumen)}
+                                        </a>
+                                    ) : (
+                                        "-"
+                                    )}
                                 </td>
                                 {showsActionMenu && (
                                     <td
                                         className="align-middle"
                                         style={{ position: "relative" }}
                                     >
-                                        <button
-                                            type="button"
-                                            className="tjsl-action-btn"
-                                            onClick={(e) =>
-                                                onActionButtonClick(e, r.id)
-                                            }
-                                            style={{
-                                                border: "none",
-                                                background: "transparent",
-                                                cursor: "pointer",
-                                                padding: 6,
-                                            }}
-                                            aria-haspopup
-                                        >
-                                            {/* three horizontal dots */}
-                                            <svg
-                                                width="18"
-                                                height="18"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                            >
-                                                <circle
-                                                    cx="5"
-                                                    cy="12"
-                                                    r="1.8"
-                                                    fill="#374151"
-                                                />
-                                                <circle
-                                                    cx="12"
-                                                    cy="12"
-                                                    r="1.8"
-                                                    fill="#374151"
-                                                />
-                                                <circle
-                                                    cx="19"
-                                                    cy="12"
-                                                    r="1.8"
-                                                    fill="#374151"
-                                                />
-                                            </svg>
-                                        </button>
+                                        {r.status === "Menunggu Persetujuan" &&
+                                            approveSection && (
+                                                <button
+                                                    type="button"
+                                                    className="tjsl-action-btn"
+                                                    onClick={(e) =>
+                                                        onActionButtonClick(
+                                                            e,
+                                                            r.id,
+                                                        )
+                                                    }
+                                                    style={{
+                                                        border: "none",
+                                                        background:
+                                                            "transparent",
+                                                        cursor: "pointer",
+                                                        padding: 6,
+                                                    }}
+                                                    aria-haspopup
+                                                >
+                                                    <svg
+                                                        width="18"
+                                                        height="18"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                    >
+                                                        <circle
+                                                            cx="5"
+                                                            cy="12"
+                                                            r="1.8"
+                                                            fill="#374151"
+                                                        />
+                                                        <circle
+                                                            cx="12"
+                                                            cy="12"
+                                                            r="1.8"
+                                                            fill="#374151"
+                                                        />
+                                                        <circle
+                                                            cx="19"
+                                                            cy="12"
+                                                            r="1.8"
+                                                            fill="#374151"
+                                                        />
+                                                    </svg>
+                                                </button>
+                                            )}
 
-                                        {/* popup is rendered as a portal (see below) */}
+                                        {[
+                                            "Belum Jatuh Tempo",
+                                            "Jatuh Tempo",
+                                            "Ditolak",
+                                        ].includes(r.status) && (
+                                            <button
+                                                type="button"
+                                                className="tjsl-action-btn"
+                                                onClick={(e) =>
+                                                    onActionButtonClick(e, r.id)
+                                                }
+                                                style={{
+                                                    border: "none",
+                                                    background: "transparent",
+                                                    cursor: "pointer",
+                                                    padding: 6,
+                                                }}
+                                                aria-haspopup
+                                            >
+                                                <svg
+                                                    width="18"
+                                                    height="18"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                >
+                                                    <circle
+                                                        cx="5"
+                                                        cy="12"
+                                                        r="1.8"
+                                                        fill="#374151"
+                                                    />
+                                                    <circle
+                                                        cx="12"
+                                                        cy="12"
+                                                        r="1.8"
+                                                        fill="#374151"
+                                                    />
+                                                    <circle
+                                                        cx="19"
+                                                        cy="12"
+                                                        r="1.8"
+                                                        fill="#374151"
+                                                    />
+                                                </svg>
+                                            </button>
+                                        )}
                                     </td>
                                 )}
                             </tr>
@@ -676,6 +749,7 @@ const TableReminderCovenantTJSL = ({
             {openMenuId !== null &&
                 (() => {
                     const r = rows.find((x) => x.id === openMenuId);
+
                     if (!r) return null;
                     return createPortal(
                         <div
@@ -767,22 +841,24 @@ const TableReminderCovenantTJSL = ({
 
                             <hr style={{ margin: 0, borderColor: "#f3f4f6" }} />
 
-                            <button
-                                onClick={() => onDeleteRow(r.id)}
-                                style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    width: "100%",
-                                    background: "transparent",
-                                    border: "none",
-                                    padding: "10px 14px",
-                                    cursor: "pointer",
-                                    textAlign: "left",
-                                }}
-                            >
-                                {DefaultDeleteIcon}
-                                Hapus data
-                            </button>
+                            {r.dokumen == "-" && (
+                                <button
+                                    onClick={() => onDeleteRow(r.id)}
+                                    style={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        width: "100%",
+                                        background: "transparent",
+                                        border: "none",
+                                        padding: "10px 14px",
+                                        cursor: "pointer",
+                                        textAlign: "left",
+                                    }}
+                                >
+                                    {DefaultDeleteIcon}
+                                    Hapus data
+                                </button>
+                            )}
                         </div>,
                         document.body,
                     );
