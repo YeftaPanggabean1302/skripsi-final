@@ -12,7 +12,6 @@ export const TableMemoPayungViewColumns = [
     { header: "Nomor Memo", accessorKey: "nomor_memo" },
     { header: "Perihal Memo", accessorKey: "perihal_memo" },
     { header: "Tanggal Memo", accessorKey: "tanggal_memo" },
-    { header: "Status", accessorKey: "status" },
     { header: "Detail", accessorKey: "id" }
 ];
 
@@ -219,7 +218,6 @@ export const TableMemoPenyaluranViewColumns = [
     { header: "Memo Penyaluran Ke-", accessorKey: "penyaluran_ke" },
     { header: "Tanggal Memo Penyaluran", accessorKey: "tanggal" },
     { header: "Jumlah Anggaran Total", accessorKey: "anggaran_program_tjsl" },
-    { header: "Status", accessorKey: "status" },
     { header: "Detail", accessorKey: "id" }
 ];
 

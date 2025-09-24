@@ -44,7 +44,7 @@ const Detail = ({ details }: DetailProps) => {
             header="Memo Payung"
             title="Daftar Memo Payung"
             secondTitle="Lihat Detil Memo Payung"
-            titleLinks={[`${RouteTJSL.MemoPayung}`]}
+            titleLinks={[`${RouteTJSL.MemoPayungView}`]}
         >
             <DetailPUMK>
                 <div className="col-10 pl-0">
@@ -66,6 +66,14 @@ const Detail = ({ details }: DetailProps) => {
                             >
                                 Selesai
                             </button>
+                        )}
+                    </div>
+                    <div className="col-6 d-flex justify-content-end">
+                        {dokument.length > 0 && firstFileName && (
+                            <DownloadButton
+                                addClass="ml-2"
+                                url={`${EndPointRouteTJSL.MemoPayungDownload}/${details.id}`}
+                            />
                         )}
                     </div>
                     <div className="col-12 mt-3">

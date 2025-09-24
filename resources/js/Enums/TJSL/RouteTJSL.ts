@@ -171,6 +171,7 @@ export const EndPointRouteTJSL = {
     MemoPayungList: "/tjsl/memo-payung/list",
     MemoPayungStore: "/tjsl/memo-payung/create",
     MemoPayungUpdate: "/tjsl/memo-payung/edit",
+    MemoPayungDownload : "/tjsl/memo-payung/download",
     MemoPayungHistoryLog: "/tjsl/memo-payung/historylog",
     MemoPayungCheckNomorMemo: "/tjsl/memo-payung/check-nomor-memo",
 
