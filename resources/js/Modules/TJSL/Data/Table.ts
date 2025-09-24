@@ -361,7 +361,7 @@ export const TabledataDetailWilayah = [
 ];
 
 export const TableColumnCovenant = [
-    { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Tahun Penyaluran TJSL", accessorKey: "tahun_penyaluran" },
     { header: "Nama Covenant", accessorKey: "nama_covenant" },
     { header: "Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
     { header: "Program Kegiatan", accessorKey: "program_kegiatan" },
@@ -371,7 +371,7 @@ export const TableColumnCovenant = [
 ];
 
 export const TableColumnCovenantView = [
-    { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Tahun Penyaluran TJSL", accessorKey: "tahun_penyaluran" },
     { header: "Nama Covenant", accessorKey: "nama_covenant" },
     { header: "Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
     { header: "Program Kegiatan", accessorKey: "program_kegiatan" },

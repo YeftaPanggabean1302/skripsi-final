@@ -578,7 +578,23 @@ const Edit = () => {
                     </div>
                 </div>
                 <div className="row justify-content-center">
-                    <div className="col-6">
+                    <div className="col-3">
+                        <div className="form-group">
+                            <InputForm
+                                type="text"
+                                label="Tahun Penyaluran"
+                                placeholder="Tahun Penyaluran"
+                                name="tahun_penyaluran"
+                                value={formState.tahun_penyaluran}
+                                readOnly={true}
+                                required={true}
+                                errorMessage={errors.tahun_penyaluran}
+                                addClassLabel="text-primary-tjsl fs-8"
+                                className="fs-9"
+                            />
+                        </div>
+                    </div>
+                    <div className="col-3">
                         <div className="form-group">
                             <InputForm
                                 type="text"
