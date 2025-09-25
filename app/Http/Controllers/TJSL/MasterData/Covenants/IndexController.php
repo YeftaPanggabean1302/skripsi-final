@@ -104,6 +104,7 @@ class IndexController extends Controller
         $query = Covenant::query()
             ->select(
                 'covenant_tjsl.id',
+                'proposal_tjsl.no_proposal as nomor_proposal',
                 'assessment_tjsl.tahun_penyaluran',
                 'covenant_tjsl.nama_covenant',
                 'lembaga_penerima_bantuan_tjsl.nama as nama_lembaga_penerima_bantuan',
@@ -268,6 +269,7 @@ class IndexController extends Controller
             'id' => $covenant->id,
             'status' => optional($covenant->status)->status ?? null,
             'nama_covenant' => $covenant->nama_covenant ?? $covenant->nama_covenant_lainnya ?? null,
+            'nomor_proposal' => optional($proposal)->no_proposal ?? null,
             'tahun_penyaluran' => optional($assessment)->tahun_penyaluran ?? null,
             'nama_lembaga' => optional(optional($proposal)->lembagaPenerimaBantuan)->nama ?? null,
             'lembaga_penyaluran_details_id' => $covenant->lembaga_penyaluran_details_id ?? null,
@@ -735,6 +737,7 @@ class IndexController extends Controller
         $detail = [
             'id' => $covenant->id,
             "nama_covenant" => $covenant->nama_covenant ?? $covenant->nama_covenant_lainnya ?? null,
+            "nomor_proposal" => optional($proposal)->no_proposal ?? null,
             "tahun_penyaluran" => optional($assessment)->tahun_penyaluran ?? null,
             "nama_lembaga_penerima" => optional(optional($proposal)->lembagaPenerimaBantuan)->nama ?? null,
             "sektor_penyaluran" => optional(optional($assessment)->tema)->tema ?? null,

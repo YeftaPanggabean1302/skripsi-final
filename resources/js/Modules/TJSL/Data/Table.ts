@@ -370,6 +370,15 @@ export const TableColumnCovenant = [
     { header: "Detail", accessorKey: "id" }
 ];
 
+export const TableColumnCovenantViewOnly = [
+    { header: "Tahun Penyaluran TJSL", accessorKey: "tahun_penyaluran" },
+    { header: "Nomor Proposal", accessorKey: "nomor_proposal" },
+    { header: "Nama Covenant", accessorKey: "nama_covenant" },
+    { header: "Program Kegiatan", accessorKey: "program_kegiatan" },
+    { header: "Periode", accessorKey: "periode" },
+    { header: "Detail", accessorKey: "id" }
+];
+
 export const TableColumnCovenantView = [
     { header: "Tahun Penyaluran TJSL", accessorKey: "tahun_penyaluran" },
     { header: "Nama Covenant", accessorKey: "nama_covenant" },
@@ -384,7 +393,7 @@ export const TableColumnReminderCovenant = [
     { header: "Tanggal Jatuh Tempo", accessorKey: "tanggal_jatuh_tempo" },
     { header: "Tanggal Pemenuhan", accessorKey: "tanggal_pemenuhan" },
     { header: "Dokumen", accessorKey: "dokumen" },
-    { header: "Status", accessorKey : "status" },
+    { header: "Status", accessorKey: "status" },
     { header: "Alasan", accessorKey: "alasan" },
     { header: "Action", accessorKey: "id" }
 ];

@@ -8,6 +8,7 @@ import { CardFormWithSubTitle } from "@/Components/TJSL/Components/Cards/CardFor
 import VerticalTableTJSL from "@/Components/PUMK/Components/Table/VerticalTableTJSL";
 import {
     TableColumnCovenantView,
+    TableColumnCovenantViewOnly,
     TableLembagaPenerimaBantuanViewOnlyDetailColumns,
 } from "@/Modules/TJSL/Data/Table";
 import TableDetailView from "@/Components/TJSL/Components/Table/LembagaPenerimaBantuan/TableDetailView";
@@ -496,7 +497,7 @@ const Detail = () => {
                                                 showStatusFilter={false}
                                                 linkDetail={``}
                                                 columns={
-                                                    TableColumnCovenantView
+                                                    TableColumnCovenantViewOnly
                                                 }
                                                 apiEndpoint={`${EndPointRouteTJSL.CovenantListByLembaga}/${details.id}`}
                                                 dateFormatColumn={["tanggal"]}
@@ -574,20 +575,24 @@ const Detail = () => {
                                                         key: "nama_covenant",
                                                     },
                                                     {
-                                                        label: "Tahun Penyaluran",
-                                                        key: "tahun_penyaluran",
+                                                        label: "Nomor Proposal",
+                                                        key: "nomor_proposal",
                                                     },
                                                     {
                                                         label: "Nama Lembaga Penerima",
                                                         key: "nama_lembaga_penerima",
                                                     },
                                                     {
-                                                        label: "Sektor Penyaluran",
-                                                        key: "sektor_penyaluran",
+                                                        label: "Tahun Penyaluran",
+                                                        key: "tahun_penyaluran",
                                                     },
                                                     {
                                                         label: "Nomor PKS / Surat Pernyataan",
                                                         key: "nomor_pks_surat_pernyataan",
+                                                    },
+                                                    {
+                                                        label: "Sektor Penyaluran",
+                                                        key: "sektor_penyaluran",
                                                     },
                                                     {
                                                         label: "Tanggal PKS",

@@ -443,7 +443,19 @@ const SidebarCustomTJSL = () => {
                                             true,
                                         ),
                                     },
-                                    {
+                                    PermissionCheck(
+                                        [
+                                            PermissionTJSL.tjslFsaView.toString(),
+                                            PermissionTJSL.tjslSurveyView.toString(),
+                                            PermissionTJSL.tjslAssessmentView.toString(),
+                                            PermissionTJSL.tjslSuratPernyataanView.toString(),
+                                            PermissionTJSL.tjslPksView.toString(),
+                                            PermissionTJSL.tjslFpkkView.toString(),
+                                            PermissionTJSL.tjslSpmPumView.toString(),
+                                            PermissionTJSL.tjslBastView.toString(),
+                                        ],
+                                        false,
+                                    ) && {
                                         text: "Dokumen Penyaluran",
                                         subMenuOpen:
                                             showDokumenPenyalur.includes(
@@ -567,12 +579,7 @@ const SidebarCustomTJSL = () => {
                                             false,
                                         ),
                                     },
-                                    PermissionCheck(
-                                        [
-                                            PermissionTJSL.tjslCovenantsView.toString(),
-                                        ],
-                                        false,
-                                    ) && {
+                                    {
                                         text: "Covenant",
                                         link: "/tjsl/covenant",
                                         isActive: RouteActiveCheck(

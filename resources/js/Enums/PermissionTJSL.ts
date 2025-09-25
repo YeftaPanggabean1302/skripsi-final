@@ -159,4 +159,5 @@ export enum PermissionTJSL {
     tjslCovenantsCreate = 'tjsl-covenant-create',
     tjslCovenantsEdit = 'tjsl-covenant-edit',
     tjslCovenantsDelete = 'tjsl-covenant-delete',
+    tjslCovenantsApprove = 'tjsl-covenant-approve',
 }

@@ -466,7 +466,9 @@ const TableReminderCovenantTJSL = ({
     const stickyHeaderStyle: React.CSSProperties = {
         position: "sticky",
         top: 0,
-        zIndex: 1199, // keep above rows, below portal menu (1200)
+        // FIX: lowered zIndex so SweetAlert (overlay ~1060) stays on top.
+        // Previously 1199 caused header to appear above Swal dialogs.
+        zIndex: 1,
         background: headerBg,
         borderBottom: "1px solid #E5E7EB",
     };
@@ -494,8 +496,9 @@ const TableReminderCovenantTJSL = ({
                     className="fs-9"
                     style={{
                         background: headerBg,
-                        position: "relative", // create stacking context above tbody
-                        zIndex: 1100,
+                        position: "relative",
+                        // FIX: reduce to 0 (was 1100) so Swal overlay covers it.
+                        zIndex: 0,
                     }}
                 >
                     <tr>
@@ -771,37 +774,39 @@ const TableReminderCovenantTJSL = ({
                             onClick={(e) => e.stopPropagation()}
                             x-placement="right-start"
                         >
-                            <button
-                                onClick={() => onClickUpload(r.id)}
-                                style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    width: "100%",
-                                    background: "transparent",
-                                    border: "none",
-                                    padding: "10px 14px",
-                                    cursor: "pointer",
-                                    textAlign: "left",
-                                }}
-                            >
-                                <svg
-                                    width="18"
-                                    height="18"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    xmlns="http://www.w3.org/2000/svg"
+                            {!approveSection && (
+                                <button
+                                    onClick={() => onClickUpload(r.id)}
+                                    style={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        width: "100%",
+                                        background: "transparent",
+                                        border: "none",
+                                        padding: "10px 14px",
+                                        cursor: "pointer",
+                                        textAlign: "left",
+                                    }}
                                 >
-                                    <path
-                                        d="M5 12.9987H9C9.55 12.9987 10 12.5487 10 11.9987V6.99869H11.59C12.48 6.99869 12.93 5.91869 12.3 5.28869L7.71 0.698694C7.61749 0.60599 7.5076 0.532443 7.38662 0.482261C7.26565 0.43208 7.13597 0.40625 7.005 0.40625C6.87403 0.40625 6.74435 0.43208 6.62338 0.482261C6.5024 0.532443 6.39251 0.60599 6.3 0.698694L1.71 5.28869C1.08 5.91869 1.52 6.99869 2.41 6.99869H4V11.9987C4 12.5487 4.45 12.9987 5 12.9987ZM1 14.9987H13C13.55 14.9987 14 15.4487 14 15.9987C14 16.5487 13.55 16.9987 13 16.9987H1C0.45 16.9987 0 16.5487 0 15.9987C0 15.4487 0.45 14.9987 1 14.9987Z"
-                                        fill="black"
-                                    />
-                                </svg>
-                                Upload File
-                            </button>
+                                    <svg
+                                        width="18"
+                                        height="18"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                    >
+                                        <path
+                                            d="M5 12.9987H9C9.55 12.9987 10 12.5487 10 11.9987V6.99869H11.59C12.48 6.99869 12.93 5.91869 12.3 5.28869L7.71 0.698694C7.61749 0.60599 7.5076 0.532443 7.38662 0.482261C7.26565 0.43208 7.13597 0.40625 7.005 0.40625C6.87403 0.40625 6.74435 0.43208 6.62338 0.482261C6.5024 0.532443 6.39251 0.60599 6.3 0.698694L1.71 5.28869C1.08 5.91869 1.52 6.99869 2.41 6.99869H4V11.9987C4 12.5487 4.45 12.9987 5 12.9987ZM1 14.9987H13C13.55 14.9987 14 15.4487 14 15.9987C14 16.5487 13.55 16.9987 13 16.9987H1C0.45 16.9987 0 16.5487 0 15.9987C0 15.4487 0.45 14.9987 1 14.9987Z"
+                                            fill="black"
+                                        />
+                                    </svg>
+                                    Upload File
+                                </button>
+                            )}
 
                             <hr style={{ margin: 0, borderColor: "#f3f4f6" }} />
 
-                            {approveSection && (
+                            {approveSection && r.dokumen != "-" && (
                                 <>
                                     <button
                                         onClick={() => onApprove(r.id)}
@@ -841,7 +846,7 @@ const TableReminderCovenantTJSL = ({
 
                             <hr style={{ margin: 0, borderColor: "#f3f4f6" }} />
 
-                            {r.dokumen == "-" && (
+                            {r.dokumen == "-" && !approveSection && (
                                 <button
                                     onClick={() => onDeleteRow(r.id)}
                                     style={{
