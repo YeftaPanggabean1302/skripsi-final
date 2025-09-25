@@ -145,7 +145,9 @@ const Edit = () => {
             {
                 id: 0,
                 active: false,
-                nama_dokumen: formState.nama_covenant,
+                nama_dokumen: formState.nama_covenant_lainnya
+                    ? formState.nama_covenant_lainnya
+                    : formState.nama_covenant,
                 batas_waktu: "",
             },
         ]);
@@ -388,7 +390,9 @@ const Edit = () => {
                 {
                     id: 0,
                     active: false,
-                    nama_dokumen: formState.nama_covenant,
+                    nama_dokumen: formState.nama_covenant_lainnya
+                        ? formState.nama_covenant_lainnya
+                        : formState.nama_covenant,
                     batas_waktu: "",
                 },
             ];
@@ -459,7 +463,7 @@ const Edit = () => {
     return (
         <MainTJSL
             header="Covenant"
-            title="Edit Covenant"
+            title="Daftar Covenant"
             secondTitle={["Lihat Detil Covenant", "Edit Covenant"]}
             titleLinks={[
                 RouteTJSL.Covenant,
@@ -665,11 +669,11 @@ const Edit = () => {
                     <CardNested
                         formTitle="Reminder"
                         toolbar={
-                            state.showReminderCustom ? (
-                                <AddDataButton onClick={handleAddRow} />
-                            ) : (
-                                ""
-                            )
+                            state.showReminderCustom
+                                ? props.detail?.status !== "Selesai" && (
+                                      <AddDataButton onClick={handleAddRow} />
+                                  )
+                                : ""
                         }
                     >
                         {!state.showReminderCustom && (
@@ -689,6 +693,9 @@ const Edit = () => {
                                             errorMessage={errors.tanggal_mulai}
                                             addClassLabel="text-primary-tjsl fs-8"
                                             className="fs-9"
+                                            readOnly={
+                                                !props?.detail?.change_periode
+                                            }
                                         />
                                     </div>
                                 </div>
@@ -708,6 +715,9 @@ const Edit = () => {
                                             addClassLabel="text-primary-tjsl fs-8"
                                             className="fs-9"
                                             min={formState.tanggal_akhir_min}
+                                            readOnly={
+                                                !props?.detail?.change_periode
+                                            }
                                         />
                                     </div>
                                 </div>
@@ -757,32 +767,13 @@ const Edit = () => {
                                                 }
                                                 addClassLabel="text-primary-tjsl fs-8"
                                                 className="fs-9"
+                                                readOnly={
+                                                    !props?.detail
+                                                        ?.change_periode
+                                                }
                                             />
                                         </div>
                                     </div>
-                                    {/* <div className="col-1 text-center align-middle fs-6">
-                                        <label className="text-primary-tjsl fs-8 d-block invisible">
-                                            <span>Hapus</span>
-                                        </label>
-                                        {index === 0 && !row.active ? (
-                                            <button className="btn btn-danger rounded disabled">
-                                                <i className="fa fa-trash-o"></i>
-                                            </button>
-                                        ) : (
-                                            row.active != true && (
-                                                <button className="btn btn-danger rounded">
-                                                    <i
-                                                        className="fa fa-trash"
-                                                        onClick={() =>
-                                                            handleRemoveRow(
-                                                                index,
-                                                            )
-                                                        }
-                                                    ></i>
-                                                </button>
-                                            )
-                                        )}
-                                    </div> */}
                                 </div>
                             ))}
                     </CardNested>

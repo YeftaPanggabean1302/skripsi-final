@@ -17,6 +17,7 @@ interface DetailProps {
         status: string;
         id: number;
         nama_covenant: string;
+        nomor_proposal: string;
         tahun_penyaluran: string;
         nama_lembaga: string;
         lembaga_penyaluran_details_id: string;
@@ -120,20 +121,24 @@ const Detail = ({ detail, can_be_deleted }: DetailProps) => {
                                         key: "nama_covenant",
                                     },
                                     {
-                                        label: "Tahun Penyaluran",
-                                        key: "tahun_penyaluran",
+                                        label: "Nomor Proposal",
+                                        key: "nomor_proposal",
                                     },
                                     {
                                         label: "Nama Lembaga Penerima",
                                         key: "nama_lembaga_penerima",
                                     },
                                     {
-                                        label: "Sektor Penyaluran",
-                                        key: "sektor_penyaluran",
+                                        label: "Tahun Penyaluran",
+                                        key: "tahun_penyaluran",
                                     },
                                     {
                                         label: "Nomor PKS / Surat Pernyataan",
                                         key: "nomor_pks_surat_pernyataan",
+                                    },
+                                    {
+                                        label: "Sektor Penyaluran",
+                                        key: "sektor_penyaluran",
                                     },
                                     {
                                         label: "Tanggal PKS",
@@ -154,6 +159,7 @@ const Detail = ({ detail, can_be_deleted }: DetailProps) => {
                                 ]}
                                 data={{
                                     nama_covenant: detail.nama_covenant,
+                                    nomor_proposal: detail.nomor_proposal,
                                     tahun_penyaluran: detail.tahun_penyaluran,
                                     nama_lembaga_penerima: detail.nama_lembaga,
                                     sektor_penyaluran: detail.sektor_penyaluran,
@@ -177,6 +183,9 @@ const Detail = ({ detail, can_be_deleted }: DetailProps) => {
                             <TableReminderCovenantTJSL
                                 apiEndpoint={`${EndPointRouteTJSL.CovenantReminderList}/${detail.id}`}
                                 covenantId={detail.id}
+                                approveSection={PermissionCheck([
+                                    PermissionTJSL.tjslCovenantsApprove.toString(),
+                                ])}
                             />
                         </CardNested>
                     </div>

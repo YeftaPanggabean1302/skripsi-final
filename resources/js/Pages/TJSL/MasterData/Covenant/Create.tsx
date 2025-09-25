@@ -182,7 +182,9 @@ const Create = () => {
             {
                 id: 0,
                 active: false,
-                nama_dokumen: formState.nama_covenant,
+                nama_dokumen: formState.nama_covenant_lainnya
+                    ? formState.nama_covenant_lainnya
+                    : formState.nama_covenant,
                 batas_waktu: "",
             },
         ]);
@@ -320,7 +322,9 @@ const Create = () => {
                 {
                     id: 0,
                     active: false,
-                    nama_dokumen: formState.nama_covenant,
+                    nama_dokumen: formState.nama_covenant_lainnya
+                        ? formState.nama_covenant_lainnya
+                        : formState.nama_covenant,
                     batas_waktu: "",
                 },
             ]);
