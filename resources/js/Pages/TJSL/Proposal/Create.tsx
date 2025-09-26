@@ -15,6 +15,7 @@ import React, { useState, useEffect } from "react";
 import Select from "react-dropdown-select";
 import axios from "axios";
 import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputForms";
+import FileInputFormsMultiple from "@/Components/TJSL/Components/Forms/FileInputFormsMultiple";
 import SearchEmail from "@/Components/TJSL/Components/MaxFlow/SearchEmail";
 
 // Dynamically build section map from stakeholderOptions
@@ -393,11 +394,10 @@ const Create = () => {
                                             borderRadius: "8px",
                                             fontSize: "13px",
                                         }}
-                                        className={`${
-                                            errors.stakeholder.stakeholder_id
-                                                ? "form-control is-invalid"
-                                                : ""
-                                        }`}
+                                        className={`${errors.stakeholder.stakeholder_id
+                                            ? "form-control is-invalid"
+                                            : ""
+                                            }`}
                                     />
                                     {errors.proposal.stakeholder_id && (
                                         <div
@@ -534,11 +534,10 @@ const Create = () => {
                                             borderRadius: "8px",
                                             fontSize: "13px",
                                         }}
-                                        className={`${
-                                            errors.proposal.stakeholder_id
-                                                ? "form-control is-invalid"
-                                                : ""
-                                        }`}
+                                        className={`${errors.proposal.stakeholder_id
+                                            ? "form-control is-invalid"
+                                            : ""
+                                            }`}
                                     />
                                     {errors.proposal.stakeholder_id && (
                                         <div
@@ -668,11 +667,10 @@ const Create = () => {
                                             borderRadius: "8px",
                                             fontSize: "13px",
                                         }}
-                                        className={`${
-                                            errors.stakeholder.stakeholder_id
-                                                ? "form-control is-invalid"
-                                                : ""
-                                        }`}
+                                        className={`${errors.stakeholder.stakeholder_id
+                                            ? "form-control is-invalid"
+                                            : ""
+                                            }`}
                                     />
                                     {errors.stakeholder.stakeholder_id && (
                                         <div
@@ -786,11 +784,10 @@ const Create = () => {
                                             borderRadius: "8px",
                                             fontSize: "13px",
                                         }}
-                                        className={`${
-                                            errors.stakeholder.stakholder_id
-                                                ? "form-control is-invalid"
-                                                : ""
-                                        }`}
+                                        className={`${errors.stakeholder.stakholder_id
+                                            ? "form-control is-invalid"
+                                            : ""
+                                            }`}
                                     />
                                     {errors.stakeholder.stakeholder_id && (
                                         <div
@@ -911,11 +908,10 @@ const Create = () => {
                                             borderRadius: "8px",
                                             fontSize: "13px",
                                         }}
-                                        className={`${
-                                            errors.stakeholder.stakeholder_id
-                                                ? "form-control is-invalid"
-                                                : ""
-                                        }`}
+                                        className={`${errors.stakeholder.stakeholder_id
+                                            ? "form-control is-invalid"
+                                            : ""
+                                            }`}
                                     />
                                     {errors.stakeholder.stakeholder_id && (
                                         <div
@@ -1044,11 +1040,10 @@ const Create = () => {
                                             borderRadius: "8px",
                                             fontSize: "13px",
                                         }}
-                                        className={`${
-                                            errors.stakeholder.stakeholder_id
-                                                ? "form-control is-invalid"
-                                                : ""
-                                        }`}
+                                        className={`${errors.stakeholder.stakeholder_id
+                                            ? "form-control is-invalid"
+                                            : ""
+                                            }`}
                                     />
                                     {errors.stakeholder.stakeholder_id && (
                                         <div
@@ -1148,11 +1143,10 @@ const Create = () => {
                                             borderRadius: "8px",
                                             fontSize: "13px",
                                         }}
-                                        className={`${
-                                            errors.stakeholder.stakeholder_id
-                                                ? "form-control is-invalid"
-                                                : ""
-                                        }`}
+                                        className={`${errors.stakeholder.stakeholder_id
+                                            ? "form-control is-invalid"
+                                            : ""
+                                            }`}
                                     />
                                     {errors.stakeholder.stakeholder_id && (
                                         <div
@@ -1252,11 +1246,10 @@ const Create = () => {
                                             borderRadius: "8px",
                                             fontSize: "13px",
                                         }}
-                                        className={`${
-                                            errors.stakeholder.stakeholder_id
-                                                ? "form-control is-invalid"
-                                                : ""
-                                        }`}
+                                        className={`${errors.stakeholder.stakeholder_id
+                                            ? "form-control is-invalid"
+                                            : ""
+                                            }`}
                                     />
                                     {errors.stakeholder.stakeholder_id && (
                                         <div
@@ -1368,11 +1361,10 @@ const Create = () => {
                                             borderRadius: "8px",
                                             fontSize: "13px",
                                         }}
-                                        className={`${
-                                            errors.stakeholder.stakeholder_id
-                                                ? "form-control is-invalid"
-                                                : ""
-                                        }`}
+                                        className={`${errors.stakeholder.stakeholder_id
+                                            ? "form-control is-invalid"
+                                            : ""
+                                            }`}
                                     />
                                     {errors.stakeholder.stakeholder_id && (
                                         <div
@@ -1627,14 +1619,14 @@ const Create = () => {
                                         values={
                                             form.lembagaPenerimaBantuan
                                                 .lembaga_penerima_bantuan &&
-                                            form.lembagaPenerimaBantuan
-                                                .lembaga_penerima_bantuan[0]
-                                                ?.value
+                                                form.lembagaPenerimaBantuan
+                                                    .lembaga_penerima_bantuan[0]
+                                                    ?.value
                                                 ? [
-                                                      form
-                                                          .lembagaPenerimaBantuan
-                                                          .lembaga_penerima_bantuan[0],
-                                                  ]
+                                                    form
+                                                        .lembagaPenerimaBantuan
+                                                        .lembaga_penerima_bantuan[0],
+                                                ]
                                                 : []
                                         }
                                         onChange={(selected) => {
@@ -1671,28 +1663,27 @@ const Create = () => {
                                         }}
                                         labelField="label"
                                         valueField="value"
-                                        className={`${
-                                            errors.proposal
-                                                .lembaga_penerima_bantuan_id
-                                                ? "form-control is-invalid"
-                                                : ""
-                                        }`}
+                                        className={`${errors.proposal
+                                            .lembaga_penerima_bantuan_id
+                                            ? "form-control is-invalid"
+                                            : ""
+                                            }`}
                                     />
                                     {errors.proposal
                                         .lembaga_penerima_bantuan_id && (
-                                        <div
-                                            className="fs-10"
-                                            style={{
-                                                width: "100%",
-                                                color: "#dc3545",
-                                                marginTop: ".25rem",
-                                                fontSize: "80%",
-                                            }}
-                                        >
-                                            "Lembaga Penerima Bantuan"
-                                            dibutuhkan.
-                                        </div>
-                                    )}
+                                            <div
+                                                className="fs-10"
+                                                style={{
+                                                    width: "100%",
+                                                    color: "#dc3545",
+                                                    marginTop: ".25rem",
+                                                    fontSize: "80%",
+                                                }}
+                                            >
+                                                "Lembaga Penerima Bantuan"
+                                                dibutuhkan.
+                                            </div>
+                                        )}
                                 </div>
                             </div>
                         </div>
@@ -2084,8 +2075,9 @@ const Create = () => {
                         </div>
                         <div className="row">
                             <div className="col-6 mb-3">
-                                <FileInputForms
-                                    // value={form.proposal.dokumen_proposal}
+                                <FileInputFormsMultiple
+                                    label="Upload File Proposal"
+                                    placeholder={"Masukkan file proposal"}
                                     onChange={(files) =>
                                         handleFormChange(
                                             "proposal",
@@ -2093,13 +2085,10 @@ const Create = () => {
                                             files,
                                         )
                                     }
-                                    required={true}
+                                    acceptTypes={"both"}
                                     errorMessage={
                                         errors.proposal.dokumen_proposal
                                     }
-                                    label="Upload File Proposal"
-                                    placeholder={"Masukkan file proposal"}
-                                    acceptTypes={"both"}
                                     addClassLabel="text-primary-tjsl fs-8"
                                     addClassFile="fs-9"
                                     multiple={true}

@@ -30,12 +30,14 @@ const Index = () => {
                             label: "Assigned Task",
                             apiEndpoint: EndPointRouteTJSL.ProposalListMyTask,
                             columns: TableProposalColumns,
+                            yearFormatColumn: ["tahun"],
                         },
                         {
                             key: "alltask",
                             label: "All Task",
                             apiEndpoint: EndPointRouteTJSL.ProposalListAllTask,
                             columns: TableProposalColumns,
+                            yearFormatColumn: ["tahun"],
                         },
                     ]}
                 />

@@ -149,8 +149,8 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
         typeof value === "object" && value !== null && "address" in value
             ? value.address
             : typeof value === "string"
-            ? value
-            : "",
+                ? value
+                : "",
     );
     const [lat, setLat] = useState<number | null>(
         typeof value === "object" && value !== null && "lat" in value
@@ -406,6 +406,13 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
         alert(`Address: ${address}\nLat: ${lat}\nLng: ${lng}`);
     };
 
+    const updatedPlaceholder =
+        !placeholder || placeholder.trim() === ""
+            ? ""
+            : maxLength
+                ? `${placeholder} (max ${maxLength} characters)`
+                : placeholder;
+
     return (
         <div className="form-group m-0" style={{ position: "relative" }}>
             {label && (
@@ -424,7 +431,7 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
                 })}
                 value={address}
                 onChange={handleChange}
-                placeholder={placeholder ?? `Masukan alamat ${module}`}
+                placeholder={updatedPlaceholder ?? `Masukan alamat ${module}`}
                 readOnly={readOnly}
                 name={name}
                 id={name}

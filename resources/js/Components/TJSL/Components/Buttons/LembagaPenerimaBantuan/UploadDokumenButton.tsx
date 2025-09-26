@@ -23,12 +23,13 @@ const mimeMap: { [key: string]: string[] } = {
 const UploadDokumenButton: React.FC<UploadDokumenButtonProps> = ({
     uploadUrl,
     addClass = "",
-    onSuccess = () => {},
+    onSuccess = () => { },
     acceptTypes = defaultAcceptTypes,
 }) => {
     const [file, setFile] = useState<File[] | null>(null);
     const [error, setError] = useState("");
     const [showModal, setShowModal] = useState(false);
+    const [isUploading, setIsUploading] = useState(false); // add upload loading state
 
     // Build allowed mime types from acceptTypes
     const allowedMimeTypes = acceptTypes
@@ -71,6 +72,7 @@ const UploadDokumenButton: React.FC<UploadDokumenButtonProps> = ({
         }
 
         try {
+            setIsUploading(true);
             const response = await axios.post(uploadUrl, formData, {
                 headers: {
                     "Content-Type": "multipart/form-data",
@@ -94,6 +96,8 @@ const UploadDokumenButton: React.FC<UploadDokumenButtonProps> = ({
                 title: "Upload Gagal",
                 text: "Gagal mengupload file. Silakan coba lagi.",
             });
+        } finally {
+            setIsUploading(false);
         }
     };
 
@@ -133,12 +137,19 @@ const UploadDokumenButton: React.FC<UploadDokumenButtonProps> = ({
             <Modal
                 title={"Upload Dokumen"}
                 isOpen={showModal}
-                onClose={handleCloseModal}
+                // Prevent closing modal while uploading
+                onClose={isUploading ? () => { } : handleCloseModal}
                 addClassTitle="text-primary-tjsl"
                 addClass="modal-dialog-centered"
             >
+                {/* spinner keyframes for local animated spinner */}
+                <style>{`
+                    @keyframes cp-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+                `}</style>
+
                 <div
                     tabIndex={0}
+                    aria-busy={isUploading}
                     style={{
                         maxHeight: "70vh",
                         overflowY: "hidden",
@@ -146,6 +157,9 @@ const UploadDokumenButton: React.FC<UploadDokumenButtonProps> = ({
                         display: "flex",
                         flexDirection: "column",
                         transition: "overflow 0.2s",
+                        // disable pointer events while uploading so nothing is clickable
+                        pointerEvents: isUploading ? "none" : "auto",
+                        opacity: isUploading ? 0.7 : 1,
                     }}
                     onMouseEnter={(e) => {
                         (e.currentTarget as HTMLDivElement).style.overflowY =
@@ -201,6 +215,7 @@ const UploadDokumenButton: React.FC<UploadDokumenButtonProps> = ({
                                         minWidth: "120px",
                                         minHeight: "40px",
                                     }}
+                                    disabled={isUploading}
                                 >
                                     Batal
                                 </button>
@@ -212,14 +227,30 @@ const UploadDokumenButton: React.FC<UploadDokumenButtonProps> = ({
                                         borderRadius: "8px",
                                         minWidth: "120px",
                                         minHeight: "40px",
-                                        pointerEvents:
-                                            file && file.length > 0
-                                                ? "auto"
-                                                : "none",
                                     }}
-                                    disabled={!file || file.length === 0}
+                                    disabled={!file || file.length === 0 || isUploading}
                                 >
-                                    Kirim
+                                    {isUploading ? (
+                                        <>
+                                            <span
+                                                role="status"
+                                                aria-hidden="true"
+                                                style={{
+                                                    display: "inline-block",
+                                                    width: 16,
+                                                    height: 16,
+                                                    border: "2px solid rgba(255,255,255,0.3)",
+                                                    borderTopColor: "#ffffff",
+                                                    borderRadius: "50%",
+                                                    marginRight: 8,
+                                                    animation: "cp-spin 0.8s linear infinite",
+                                                }}
+                                            />
+                                            Mengirim...
+                                        </>
+                                    ) : (
+                                        "Kirim"
+                                    )}
                                 </button>
                             </div>
                         </div>

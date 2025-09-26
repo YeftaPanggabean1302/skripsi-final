@@ -287,24 +287,25 @@ class IndexController extends Controller
 
         $query = ProposalModels::query()
             ->select([
-                'proposal_tjsl.id',
-                'tahun',
-                'no_proposal as nomor_proposal',
-                'pl.nama',
-                'judul',
-                'u.name as nama_pic',
-                'tanggal_proposal',
-                'st.status',
-                // Add status_tanda_tangan_id if user has signature permission
-                DB::raw(
-                    $permission->contains('tjsl-proposal-signature')
-                        ? 'proposal_tjsl.status_tanda_tangan_id'
-                        : 'NULL as status_tanda_tangan_id'
-                )
+            'proposal_tjsl.id',
+            'tahun',
+            'no_proposal as nomor_proposal',
+            'pl.nama',
+            'judul',
+            'u.name as nama_pic',
+            'tanggal_proposal',
+            'st.status',
+            // Add status_tanda_tangan_id if user has signature permission
+            DB::raw(
+                $permission->contains('tjsl-proposal-signature')
+                ? 'proposal_tjsl.status_tanda_tangan_id'
+                : 'NULL as status_tanda_tangan_id'
+            )
             ])
             ->leftJoin('lembaga_penerima_bantuan_tjsl as pl', 'pl.id', '=', 'proposal_tjsl.lembaga_penerima_bantuan_id')
             ->leftJoin('users as u', 'u.id', '=', 'proposal_tjsl.users_pic_id')
-            ->leftJoin('status_tjsl as st', 'st.id', '=', 'proposal_tjsl.status_proposal_id');
+            ->leftJoin('status_tjsl as st', 'st.id', '=', 'proposal_tjsl.status_proposal_id')
+            ->where('st.status', '!=', 'Draft');
 
         // Filter by permission
         if (empty($request->input('status')) && $permission->isNotEmpty() && $permission->contains('tjsl-proposal-signature')) {

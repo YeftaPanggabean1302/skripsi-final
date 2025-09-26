@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { Link } from "@inertiajs/inertia-react";
 import { YearList } from "@/Enums/YearList";
-import { StatusListProposal } from "@/Enums/StatusList";
+import { StatusListProposal, StatusListProposalAdmin } from "@/Enums/StatusList";
 import FilterBox from "../../Inputs/FilterBox";
+import { usePage } from "@inertiajs/inertia-react";
 import Table from "./Table";
 
 interface TabConfig {
@@ -50,6 +51,9 @@ const TableTJSL = ({
     const [sortColumn, setSortColumn] = useState<string | null>(null);
     const [sortOrder, setSortOrder] = useState<"asc" | "desc" | null>(null);
     const [activeTab, setActiveTab] = useState(tabs[0]?.key ?? "");
+
+    const { props }: any = usePage();
+    const userRole = props?.user?.info?.role?.key;
 
     // Helper for tab content
     const renderTabContent = (tabIndex: number) => {
@@ -148,7 +152,7 @@ const TableTJSL = ({
                     )}
                     {showStatusFilter && (
                         <FilterBox
-                            items={StatusListProposal}
+                            items={userRole === 'super-admin' ? StatusListProposalAdmin : StatusListProposal}
                             onChange={setStatusFilter}
                             defaultValue={statusFilter}
                             placeholderOptions={"Status"}
@@ -175,11 +179,10 @@ const TableTJSL = ({
                         {tabs.map((tab) => (
                             <li className="nav-item" key={tab.key}>
                                 <a
-                                    className={`nav-link ${
-                                        activeTab === tab.key
-                                            ? "active show font-weight-bold"
-                                            : "not-active"
-                                    }`}
+                                    className={`nav-link ${activeTab === tab.key
+                                        ? "active show font-weight-bold"
+                                        : "not-active"
+                                        }`}
                                     id={`${tab.key}-tab`}
                                     type="button"
                                     role="tab"
@@ -196,9 +199,8 @@ const TableTJSL = ({
                         {tabs.map((tab, idx) => (
                             <div
                                 key={tab.key}
-                                className={`tab-pane fade ${
-                                    activeTab === tab.key ? "active show" : ""
-                                }`}
+                                className={`tab-pane fade ${activeTab === tab.key ? "active show" : ""
+                                    }`}
                                 id={tab.key}
                                 role="tabpanel"
                                 aria-labelledby={`${tab.key}-tab`}

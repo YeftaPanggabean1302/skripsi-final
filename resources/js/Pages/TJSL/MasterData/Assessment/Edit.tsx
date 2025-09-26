@@ -277,12 +277,12 @@ const Edit = ({
     // Filtered options if memo_penyaluran is false
     const filteredMemoPenyaluranOptions =
         !memo_penyaluran &&
-        Array.isArray(penyaluran_done) &&
-        penyaluran_done.length > 0
+            Array.isArray(penyaluran_done) &&
+            penyaluran_done.length > 0
             ? allMemoPenyaluranOptions.filter(
-                  (opt) =>
-                      !penyaluran_done.map(Number).includes(Number(opt.value)),
-              )
+                (opt) =>
+                    !penyaluran_done.map(Number).includes(Number(opt.value)),
+            )
             : allMemoPenyaluranOptions;
 
     const handleBlurJumlahDisetujui = () => {
@@ -425,7 +425,7 @@ const Edit = ({
     return (
         <MainTJSL
             header="Assessment"
-            title="Edit Assessment"
+            title="Daftar Assessment"
             secondTitle={["Lihat Detil Assessment", "Edit Assessment"]}
             titleLinks={[
                 RouteTJSL.Assessment,
@@ -877,10 +877,10 @@ const Edit = ({
                             placeholder={"Masukan File Assessment"}
                             value={details.dokument}
                             onChange={handleFileChange}
-                            acceptTypes={"both"}
+                            acceptTypes={"pdf"}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
-                            multiple={true}
+                            multiple={false}
                             maxSize={10}
                             required={true}
                             errorMessage={errors.dokument}
@@ -907,8 +907,7 @@ const Edit = ({
                                     "memo_penyaluran_ke",
                                     "dokument",
                                     "sdgs",
-                                    "nama_file_assessment",
-                                    "tahun_penyaluran", // <-- add tahun_penyaluran
+                                    "nama_file_assessment" // <-- add tahun_penyaluran
                                 ]}
                                 url={EndPointRouteTJSL.AssessmentUpdate}
                                 setFieldError={setFieldError}
@@ -946,7 +945,7 @@ const Edit = ({
                                         setFieldError(
                                             "jumlah_bantuan_disetujui",
                                             anggaranError ||
-                                                "Sisa anggaran tidak mencukupi.",
+                                            "Sisa anggaran tidak mencukupi.",
                                         );
                                         return false;
                                     }
