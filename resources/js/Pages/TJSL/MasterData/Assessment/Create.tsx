@@ -227,11 +227,11 @@ const Create = () => {
 
             const sektorId =
                 data.tema &&
-                sektorList.find((s) => String(s.id) === String(data.tema))
+                    sektorList.find((s) => String(s.id) === String(data.tema))
                     ? data.tema
                     : proposal?.sektor_tjsl ||
-                      proposal?.sektor_tjsl_id ||
-                      proposal?.tema;
+                    proposal?.sektor_tjsl_id ||
+                    proposal?.tema;
 
             // Selected Year for Tahun Penyaluran
             const selectTahunPenyaluran = tahunPenyaluran.find(
@@ -458,9 +458,9 @@ const Create = () => {
     const filteredMemoPenyaluranOptions =
         penyaluranDone.length > 0
             ? allMemoPenyaluranOptions.filter(
-                  (opt) =>
-                      !penyaluranDone.includes(Number(opt.memo_penyaluran_ke)),
-              )
+                (opt) =>
+                    !penyaluranDone.includes(Number(opt.memo_penyaluran_ke)),
+            )
             : allMemoPenyaluranOptions;
 
     return (
@@ -531,11 +531,10 @@ const Create = () => {
                                             borderRadius: "8px",
                                             fontSize: "0.9rem",
                                         }}
-                                        className={`${
-                                            errors.tema
-                                                ? "form-control is-invalid"
-                                                : ""
-                                        }`}
+                                        className={`${errors.tema
+                                            ? "form-control is-invalid"
+                                            : ""
+                                            }`}
                                     />
                                     {errors.tahun_penyaluran && (
                                         <div
@@ -566,14 +565,14 @@ const Create = () => {
                                     values={
                                         formAssessment.proposal_id
                                             ? [
-                                                  proposalList.find(
-                                                      (p) =>
-                                                          String(p.id) ===
-                                                          String(
-                                                              formAssessment.proposal_id,
-                                                          ),
-                                                  ) || {},
-                                              ]
+                                                proposalList.find(
+                                                    (p) =>
+                                                        String(p.id) ===
+                                                        String(
+                                                            formAssessment.proposal_id,
+                                                        ),
+                                                ) || {},
+                                            ]
                                             : []
                                     }
                                     onChange={(selected) => {
@@ -594,11 +593,10 @@ const Create = () => {
                                     valueField="id"
                                     searchable={true}
                                     searchBy="no_proposal"
-                                    className={`${
-                                        errors.no_proposal
-                                            ? "form-control is-invalid"
-                                            : ""
-                                    }`}
+                                    className={`${errors.no_proposal
+                                        ? "form-control is-invalid"
+                                        : ""
+                                        }`}
                                 />
                                 {errors.no_proposal && (
                                     <div
@@ -701,9 +699,8 @@ const Create = () => {
                                     borderRadius: "8px",
                                     fontSize: "0.9rem",
                                 }}
-                                className={`${
-                                    errors.tema ? "form-control is-invalid" : ""
-                                }`}
+                                className={`${errors.tema ? "form-control is-invalid" : ""
+                                    }`}
                             />
                             {errors.tema && (
                                 <div
@@ -785,20 +782,20 @@ const Create = () => {
                                 values={
                                     formAssessment.termin_pencairan
                                         ? [
-                                              {
-                                                  id: formAssessment.termin_pencairan,
-                                                  termin_pencairan:
-                                                      formAssessment.termin_pencairan,
-                                              },
-                                          ]
+                                            {
+                                                id: formAssessment.termin_pencairan,
+                                                termin_pencairan:
+                                                    formAssessment.termin_pencairan,
+                                            },
+                                        ]
                                         : []
                                 }
                                 onChange={(selected) => {
                                     handleAssessmentChange("termin_pencairan")(
                                         selected[0]
                                             ? Number(
-                                                  selected[0].termin_pencairan,
-                                              )
+                                                selected[0].termin_pencairan,
+                                            )
                                             : null,
                                     );
                                 }}
@@ -832,11 +829,10 @@ const Create = () => {
                                     borderRadius: "8px",
                                     fontSize: "0.9rem",
                                 }}
-                                className={`${
-                                    errors.termin_pencairan
-                                        ? "form-control is-invalid"
-                                        : ""
-                                }`}
+                                className={`${errors.termin_pencairan
+                                    ? "form-control is-invalid"
+                                    : ""
+                                    }`}
                             />
                             {errors.termin_pencairan && (
                                 <div
@@ -888,12 +884,12 @@ const Create = () => {
                                 values={
                                     formAssessment.memo_penyaluran_ke
                                         ? [
-                                              {
-                                                  id: formAssessment.memo_penyaluran_ke,
-                                                  memo_penyaluran_ke:
-                                                      formAssessment.memo_penyaluran_ke,
-                                              },
-                                          ]
+                                            {
+                                                id: formAssessment.memo_penyaluran_ke,
+                                                memo_penyaluran_ke:
+                                                    formAssessment.memo_penyaluran_ke,
+                                            },
+                                        ]
                                         : []
                                 }
                                 onChange={(selected) => {
@@ -914,11 +910,10 @@ const Create = () => {
                                     borderRadius: "8px",
                                     fontSize: "0.9rem",
                                 }}
-                                className={`${
-                                    errors.memo_penyaluran_ke
-                                        ? "form-control is-invalid"
-                                        : ""
-                                }`}
+                                className={`${errors.memo_penyaluran_ke
+                                    ? "form-control is-invalid"
+                                    : ""
+                                    }`}
                             />
                             {errors.memo_penyaluran_ke && (
                                 <div
@@ -953,9 +948,9 @@ const Create = () => {
                                 onChange={(files) =>
                                     handleAssessmentChange("dokument")(files)
                                 }
-                                acceptTypes={"both"}
+                                acceptTypes={"pdf"}
                                 required={true}
-                                multiple={true}
+                                multiple={false}
                                 maxSize={10}
                                 errorMessage={errors.dokument}
                             />
@@ -1005,7 +1000,7 @@ const Create = () => {
                                     beforeSubmit={() => {
                                         const disetujui = parseNumber(
                                             formAssessment.jumlah_bantuan_disetujui ||
-                                                0,
+                                            0,
                                         );
                                         const diajukan = parseNumber(
                                             formAssessment.jumlah_bantuan || 0,
@@ -1021,7 +1016,7 @@ const Create = () => {
                                             setFieldError(
                                                 "jumlah_bantuan_disetujui",
                                                 anggaranError ||
-                                                    "Sisa anggaran tidak mencukupi.",
+                                                "Sisa anggaran tidak mencukupi.",
                                             );
                                             return false;
                                         }

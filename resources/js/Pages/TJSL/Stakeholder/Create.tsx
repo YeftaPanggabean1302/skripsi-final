@@ -45,7 +45,7 @@ const Create = ({
         if ([4, 6, 7].includes(Number(stakeholder.jenis_stakeholder_id))) {
             initial.nama_lembaga =
                 stakeholder.nama_lembaga &&
-                typeof stakeholder.nama_lembaga === "object"
+                    typeof stakeholder.nama_lembaga === "object"
                     ? stakeholder.nama_lembaga
                     : { id: 0, value: stakeholder.nama_lembaga || "" };
         }
@@ -567,6 +567,15 @@ const Create = ({
         setFieldErrors((prev) => ({ ...prev, [field]: message }));
     };
 
+    // Compute required fields for submit:
+    // - if a stakeholder type is selected, use its required fields
+    // - if that type has no entry, fall back to 'lainnya'
+    // - if none selected, use an empty array
+    const requiredForSubmit: string[] = selectedStakeholder
+        ? (requiredFieldsMap[String(selectedStakeholder)] ||
+            requiredFieldsMap.lainnya)
+        : [];
+
     return (
         <MainTJSL
             header="Stakeholder"
@@ -619,9 +628,7 @@ const Create = ({
                             jenisStakeholder: selectedStakeholder,
                         }}
                         url={EndPointRouteTJSL.StakeholderStore}
-                        requiredFields={
-                            requiredFieldsMap[String(selectedStakeholder)] || []
-                        }
+                        requiredFields={requiredForSubmit}
                         setFieldError={setFieldError}
                         disabled={!selectedStakeholder}
                     />

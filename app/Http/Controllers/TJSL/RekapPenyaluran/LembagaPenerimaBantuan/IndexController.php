@@ -48,6 +48,7 @@ class IndexController extends Controller
             ->leftJoin('proposal_tjsl', 'lembaga_penerima_bantuan_tjsl.id', '=', 'proposal_tjsl.lembaga_penerima_bantuan_id')
             ->leftJoin('assessment_tjsl as at', 'proposal_tjsl.id', '=', 'at.proposal_id')
             ->leftJoin('status_tjsl as st', 'lembaga_penerima_bantuan_tjsl.status_id', '=', 'st.id')
+            ->where('st.status', '!=', 'Diproses')
             ->groupBy(
                 'lembaga_penerima_bantuan_tjsl.id',
                 'lembaga_penerima_bantuan_tjsl.nama',
@@ -132,7 +133,8 @@ class IndexController extends Controller
             ->leftJoin('tema_tjsl as sektor_tsjl', 'proposal_tjsl.tema_id', '=', 'sektor_tsjl.id')
             ->leftJoin('wilayah_tjsl', 'proposal_tjsl.wilayah_id', '=', 'wilayah_tjsl.id')
             ->leftJoin('status_tjsl as st', 'proposal_tjsl.status_proposal_id', '=', 'st.id')
-            ->where('proposal_tjsl.lembaga_penerima_bantuan_id', $id);
+            ->where('proposal_tjsl.lembaga_penerima_bantuan_id', $id)
+            ->where('st.status', '!=', 'Draft');
 
         // Optional: Sort
         if ($request->has('sortColumn') && $request->has('sortOrder')) {
@@ -428,8 +430,8 @@ class IndexController extends Controller
                     'updated_at' => $proposal->suratPernyataan ? $proposal->suratPernyataan->updated_at : null,
                     'status_dokument' => (
                         $proposal->suratPernyataan?->perjanjianKerjaSama
-                            ? $proposal->suratPernyataan->perjanjianKerjaSama->status->status . " PKS"
-                            : ($proposal->suratPernyataan?->pks == 0 ? 'Tanpa PKS' : 'Draft PKS')
+                        ? $proposal->suratPernyataan->perjanjianKerjaSama->status->status . " PKS"
+                        : ($proposal->suratPernyataan?->pks == 0 ? 'Tanpa PKS' : 'Draft PKS')
                     ),
                 ],
                 'fpkk' => [

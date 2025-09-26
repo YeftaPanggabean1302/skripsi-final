@@ -25,6 +25,7 @@ interface DetailProps {
         jumlah_bantuan_disetujui: string | number;
         nama_file: string;
         dokument: string;
+        tahun: string;
         users: {
             name: string;
         };
@@ -229,6 +230,10 @@ const Detail = () => {
                                         key: "tahun",
                                     },
                                     {
+                                        label: "Tahun Penyaluran",
+                                        key: "tahun_penyaluran",
+                                    },
+                                    {
                                         label: "Nomor Proposal",
                                         key: "no_proposal",
                                     },
@@ -278,6 +283,7 @@ const Detail = () => {
                                 ]}
                                 data={{
                                     tahun: details.proposal?.tahun || "-",
+                                    tahun_penyaluran: details.tahun || "-",
                                     no_proposal:
                                         details.proposal?.no_proposal || "-",
                                     nama_lembaga:

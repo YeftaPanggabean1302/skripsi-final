@@ -13,6 +13,14 @@ export const StatusListProposal = [
     { value: "10", label: "Sudah Di Tanda Tangan" },
 ];
 
+export const StatusListProposalAdmin = [
+    { value: "1", label: "Baru" },
+    { value: "2", label: "Draft" },
+    { value: "3", label: "Diproses" },
+    { value: "5", label: "Disetujui" },
+    { value: "6", label: "Ditolak" }
+];
+
 export const StatusListNotifikasi = [
     { value: "1", label: "Aktif" },
     { value: "2", label: "Non-Aktif" },

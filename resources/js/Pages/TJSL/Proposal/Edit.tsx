@@ -16,6 +16,7 @@ import Select from "react-dropdown-select";
 import axios from "axios";
 import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputForms";
 import SearchEmail from "@/Components/TJSL/Components/MaxFlow/SearchEmail";
+import FileInputFormsMultiple from "@/Components/TJSL/Components/Forms/FileInputFormsMultiple";
 
 // Dynamically build section map from stakeholderOptions
 const getStakeholderSectionMap = (options: any[]) => {
@@ -2171,8 +2172,10 @@ const Edit = () => {
                         </div>
                         <div className="row">
                             <div className="col-6 mb-3">
-                                <FileInputForms
+                                <FileInputFormsMultiple
                                     value={form.proposal.dokumen_proposal}
+                                    label="Upload File Proposal"
+                                    placeholder={"Masukkan file proposal"}
                                     onChange={(files) =>
                                         handleFormChange(
                                             "proposal",
@@ -2180,13 +2183,10 @@ const Edit = () => {
                                             files,
                                         )
                                     }
-                                    required={true}
+                                    acceptTypes={"both"}
                                     errorMessage={
                                         errors.proposal.dokumen_proposal
                                     }
-                                    label="Upload File Proposal"
-                                    placeholder={"Masukkan file proposal"}
-                                    acceptTypes={"both"}
                                     addClassLabel="text-primary-tjsl fs-8"
                                     addClassFile="fs-9"
                                     multiple={true}
