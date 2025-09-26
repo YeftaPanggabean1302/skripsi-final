@@ -466,9 +466,9 @@ const TableReminderCovenantTJSL = ({
     const stickyHeaderStyle: React.CSSProperties = {
         position: "sticky",
         top: 0,
-        // FIX: lowered zIndex so SweetAlert (overlay ~1060) stays on top.
-        // Previously 1199 caused header to appear above Swal dialogs.
-        zIndex: 1,
+        // Updated: raise above body cells to prevent action button overlapping,
+        // still far below SweetAlert overlay (≈1060).
+        zIndex: 50,
         background: headerBg,
         borderBottom: "1px solid #E5E7EB",
     };
@@ -497,8 +497,8 @@ const TableReminderCovenantTJSL = ({
                     style={{
                         background: headerBg,
                         position: "relative",
-                        // FIX: reduce to 0 (was 1100) so Swal overlay covers it.
-                        zIndex: 0,
+                        // Match lower than th but above tbody content.
+                        zIndex: 40,
                     }}
                 >
                     <tr>

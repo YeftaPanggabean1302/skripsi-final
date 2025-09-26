@@ -477,7 +477,7 @@ const Create = () => {
                         <InputForm
                             type="text"
                             label="Nama Lembaga Penerima"
-                            placeholder="Nama Lembaga Penerima"
+                            placeholder=""
                             name="nama_lembaga_penerima"
                             value={formState.nama_lembaga_penerima}
                             required={true}
@@ -492,8 +492,8 @@ const Create = () => {
                     <div className="col-6">
                         <InputForm
                             type="text"
-                            label="Sektor Penyaluran"
-                            placeholder="Sektor Penyaluran"
+                            label="Sektor TJSL"
+                            placeholder=""
                             name="sektor_penyaluran"
                             value={formState.sektor_penyaluran}
                             readOnly={true}
@@ -508,7 +508,7 @@ const Create = () => {
                             <InputForm
                                 type="text"
                                 label="Nomor PKS / Surat Pernyataan"
-                                placeholder="Nomor PKS / Surat Pernyataan"
+                                placeholder=""
                                 name="nomor_pks"
                                 value={formState.nomor_pks}
                                 readOnly={true}
@@ -526,7 +526,7 @@ const Create = () => {
                             <InputForm
                                 type="text"
                                 label="Tahun Penyaluran"
-                                placeholder="Tahun Penyaluran"
+                                placeholder=""
                                 name="tahun_penyaluran"
                                 value={formState.tahun_penyaluran}
                                 readOnly={true}
@@ -542,7 +542,7 @@ const Create = () => {
                             <InputForm
                                 type="text"
                                 label="Tanggal PKS"
-                                placeholder="Tanggal PKS"
+                                placeholder=""
                                 name="tanggal_pks"
                                 value={formState.tanggal_pks}
                                 readOnly={true}
