@@ -135,7 +135,7 @@ const Create = () => {
         ],
     });
 
-    const setFieldError = (field: string, message: string) => {
+    const setFieldError = (field: string, message: string | null) => {
         if (field.includes("rows")) {
             const match = field.match(/rows\[(\d+)\]\.(\w+)/);
             if (match) {
@@ -221,6 +221,8 @@ const Create = () => {
                 ...prevState,
                 [field]: value,
             }));
+            // Clear row-specific error for this field when user edits it
+            setFieldError(`rows[${index}].${field}`, null);
         },
         [rows],
     );
@@ -276,6 +278,9 @@ const Create = () => {
     };
 
     const handleChange = (key: keyof FormState) => (value: any) => {
+        // Clear error for this field when user edits it so UI and validation stay in sync
+        setFieldError(String(key), null);
+
         if (key === "nama_covenant") {
             setFormState((prevState) => ({
                 ...prevState,
@@ -289,6 +294,7 @@ const Create = () => {
                     ["nama_dokumen"]: value,
                 })),
             );
+            setFieldError("nama_dokumen", null);
         } else if (key === "nama_covenant_lainnya") {
             // keep custom covenant name in sync with nama_dokumen and rows
             setFormState((prevState) => ({
@@ -303,6 +309,7 @@ const Create = () => {
                     nama_dokumen: value,
                 })),
             );
+            setFieldError("nama_dokumen", null);
         } else if (key === "periode") {
             setState((prevState) => ({
                 ...prevState,
@@ -328,6 +335,10 @@ const Create = () => {
                     batas_waktu: "",
                 },
             ]);
+            // clear related date & reminder errors when periode changes
+            setFieldError("tanggal_mulai", null);
+            setFieldError("tanggal_akhir", null);
+            setFieldError("nama_dokumen", null);
 
             if (value === "Custom") {
                 setRequiredState((prevState) => ({
@@ -374,6 +385,17 @@ const Create = () => {
                     .add(1, "days")
                     .format("YYYY-MM-DD"),
             }));
+            // clear date errors when user edits start date
+            setFieldError("tanggal_mulai", null);
+            setFieldError("tanggal_akhir", null);
+        } else if (key === "tanggal_akhir") {
+            // update end date and clear start-date related errors so previous validation messages disappear
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+            }));
+            setFieldError("tanggal_mulai", null);
+            setFieldError("tanggal_akhir", null);
         } else if (key === "nama_proposal") {
             fetchProposalInfo(value);
         } else {

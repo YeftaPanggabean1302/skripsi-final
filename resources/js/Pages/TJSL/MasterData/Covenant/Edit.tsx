@@ -104,7 +104,7 @@ const Edit = () => {
         ],
     });
 
-    const setFieldError = (field: string, message: string) => {
+    const setFieldError = (field: string, message: string | null) => {
         if (field.includes("rows")) {
             const match = field.match(/rows\[(\d+)\]\.(\w+)/);
             if (match) {
@@ -450,6 +450,17 @@ const Edit = () => {
                     .add(1, "days")
                     .format("YYYY-MM-DD"),
             }));
+            // clear errors when start date edited
+            setFieldError("tanggal_mulai", null);
+            setFieldError("tanggal_akhir", null);
+        } else if (key === "tanggal_akhir") {
+            // update end date and clear start-date related errors so previous validation messages disappear
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+            }));
+            setFieldError("tanggal_mulai", null);
+            setFieldError("tanggal_akhir", null);
         } else if (key === "nama_proposal") {
             fetchProposalInfo(value);
         } else {
@@ -786,7 +797,7 @@ const Edit = () => {
                             <SubmitCovenantButton
                                 data={{
                                     form: formState,
-                                    status: props?.detail?.status,
+                                    status: "selesai",
                                     rows: rows,
                                 }}
                                 url={`${EndPointRouteTJSL.CovenantUpdate}/${props?.detail?.id}`} // ensure posting to /update/{id}

@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Domain\TJSL\MasterData\Models\Covenant;
+use App\Services\TJSL\CovenantDueReminderService;
 use Illuminate\Console\Command;
 
 class ReminderCovenantJatuhTempoTjsl extends Command
@@ -12,7 +13,7 @@ class ReminderCovenantJatuhTempoTjsl extends Command
      *
      * @var string
      */
-    protected $signature = 'reminder:covenant-jatuh-tempo-tjsl';
+    protected $signature = 'covenant:covenant-jatuh-tempo-tjsl';
 
     /**
      * The console command description.
@@ -26,8 +27,9 @@ class ReminderCovenantJatuhTempoTjsl extends Command
      *
      * @return void
      */
-    public function __construct()
-    {
+    public function __construct(
+        protected CovenantDueReminderService $covenantDueReminderService
+    ) {
         parent::__construct();
     }
 
@@ -44,11 +46,9 @@ class ReminderCovenantJatuhTempoTjsl extends Command
 
         $currentYear = date('Y');
 
-        $covenantList = Covenant::with(['covenantDetails', 'proposal'])
-            ->whereHas('proposal', function ($query) use ($currentYear) {
-                $query->whereHas('assessment', function ($q) use ($currentYear) {
-                    $q->where('tahun_penyaluran', $currentYear);
-                });
+        $covenantList = Covenant::with(['covenantDetails', 'proposal.assessment'])
+            ->whereHas('proposal.assessment', function ($q) use ($currentYear) {
+                $q->where('tahun_penyaluran', $currentYear);
             })
             ->get();
 
@@ -58,7 +58,7 @@ class ReminderCovenantJatuhTempoTjsl extends Command
             if (!is_dir($logDir)) {
                 mkdir($logDir, 0777, true);
             }
-            $logFile = $logDir . '/' . date('Ymd') . '-error-backupanggaran.log';
+            $logFile = $logDir . '/' . date('Ymd') . '-error-covenant.log';
             file_put_contents(
                 $logFile,
                 '[' . date('Y-m-d H:i:s') . '] ' . $covenantList->count() . ' covenants found.' . PHP_EOL,
@@ -70,11 +70,14 @@ class ReminderCovenantJatuhTempoTjsl extends Command
         foreach ($covenantList as $covenant) {
             foreach ($covenant->covenantDetails as $detail) {
                 $dueDate = $detail->tanggal_jatuh_tempo;
+                if (!$dueDate) {
+                    continue;
+                }
                 $daysRemaining = (strtotime($dueDate) - strtotime(date('Y-m-d'))) / 86400;
-                if (in_array($daysRemaining, [1, 2, 3])) {
-                    // Send email to the responsible person
-                    // Assuming there's a method sendReminderEmail in the Covenant model
-                    $covenant->sendReminderEmail($detail, $daysRemaining);
+
+                // Only send on the exact due date; change to in_array($daysRemaining,[0,1,2,3]) if needed.
+                if (in_array($daysRemaining, [0, 1, 2, 3])) {
+                    $this->covenantDueReminderService->sendDueReminder($covenant, $detail, $daysRemaining);
                 }
             }
         };

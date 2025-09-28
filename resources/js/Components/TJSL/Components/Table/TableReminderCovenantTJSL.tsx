@@ -14,6 +14,7 @@ interface TableProps {
     covenantId: number;
     approveSection?: boolean;
     showsActionMenu?: boolean; // NEW: to control action menu visibility
+    onAfterAction?: () => void; // NEW: trigger page refresh
 }
 
 const TableReminderCovenantTJSL = ({
@@ -22,6 +23,7 @@ const TableReminderCovenantTJSL = ({
     covenantId = 0,
     approveSection = false,
     showsActionMenu = true,
+    onAfterAction, // NEW
 }: TableProps) => {
     const [rows, setRows] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
@@ -234,6 +236,7 @@ const TableReminderCovenantTJSL = ({
             await fetchRows();
             setUploadModalOpen(false);
             uploadForRow.current = null;
+            onAfterAction && onAfterAction(); // NEW
         } catch (err) {
             console.error("Upload error", err);
         } finally {
@@ -277,8 +280,8 @@ const TableReminderCovenantTJSL = ({
 
             await axios.post(deleteUrl, { withCredentials: true });
             Swal.close();
-
             await fetchRows();
+            onAfterAction && onAfterAction(); // NEW
             await Swal.fire({
                 icon: "success",
                 title: "Berhasil",
@@ -345,6 +348,7 @@ const TableReminderCovenantTJSL = ({
 
             if (success) {
                 await fetchRows();
+                onAfterAction && onAfterAction(); // NEW
                 await Swal.fire({
                     icon: "success",
                     title: "Berhasil",
@@ -408,6 +412,7 @@ const TableReminderCovenantTJSL = ({
             setRejectModalOpen(false);
             rejectForRow.current = null;
             setAlasan("");
+            onAfterAction && onAfterAction(); // NEW
         } catch (err) {
             console.error("Reject error", err);
         } finally {
@@ -647,8 +652,18 @@ const TableReminderCovenantTJSL = ({
                                         className="align-middle"
                                         style={{ position: "relative" }}
                                     >
-                                        {r.status === "Menunggu Persetujuan" &&
-                                            approveSection && (
+                                        {(() => {
+                                            // UPDATED: approveSection now only allows Menunggu Persetujuan (Ditolak removed)
+                                            const canShowButton = approveSection
+                                                ? r.status ===
+                                                  "Menunggu Persetujuan"
+                                                : [
+                                                      "Belum Jatuh Tempo",
+                                                      "Jatuh Tempo",
+                                                      "Ditolak",
+                                                  ].includes(r.status);
+                                            if (!canShowButton) return null;
+                                            return (
                                                 <button
                                                     type="button"
                                                     className="tjsl-action-btn"
@@ -693,54 +708,8 @@ const TableReminderCovenantTJSL = ({
                                                         />
                                                     </svg>
                                                 </button>
-                                            )}
-
-                                        {[
-                                            "Belum Jatuh Tempo",
-                                            "Jatuh Tempo",
-                                            "Ditolak",
-                                        ].includes(r.status) && (
-                                            <button
-                                                type="button"
-                                                className="tjsl-action-btn"
-                                                onClick={(e) =>
-                                                    onActionButtonClick(e, r.id)
-                                                }
-                                                style={{
-                                                    border: "none",
-                                                    background: "transparent",
-                                                    cursor: "pointer",
-                                                    padding: 6,
-                                                }}
-                                                aria-haspopup
-                                            >
-                                                <svg
-                                                    width="18"
-                                                    height="18"
-                                                    viewBox="0 0 24 24"
-                                                    fill="none"
-                                                >
-                                                    <circle
-                                                        cx="5"
-                                                        cy="12"
-                                                        r="1.8"
-                                                        fill="#374151"
-                                                    />
-                                                    <circle
-                                                        cx="12"
-                                                        cy="12"
-                                                        r="1.8"
-                                                        fill="#374151"
-                                                    />
-                                                    <circle
-                                                        cx="19"
-                                                        cy="12"
-                                                        r="1.8"
-                                                        fill="#374151"
-                                                    />
-                                                </svg>
-                                            </button>
-                                        )}
+                                            );
+                                        })()}
                                     </td>
                                 )}
                             </tr>
@@ -752,8 +721,33 @@ const TableReminderCovenantTJSL = ({
             {openMenuId !== null &&
                 (() => {
                     const r = rows.find((x) => x.id === openMenuId);
-
                     if (!r) return null;
+
+                    // UPDATED: approveSection menu only for Menunggu Persetujuan (Ditolak removed)
+                    const status = r.status || "";
+                    const canShowMenu = approveSection
+                        ? status === "Menunggu Persetujuan"
+                        : [
+                              "Belum Jatuh Tempo",
+                              "Jatuh Tempo",
+                              "Ditolak",
+                          ].includes(status);
+                    if (!canShowMenu) return null;
+
+                    // UPDATED: approval actions only for Menunggu Persetujuan
+                    const showApproveReject =
+                        approveSection && status === "Menunggu Persetujuan";
+                    const showUpload =
+                        !approveSection &&
+                        [
+                            "Belum Jatuh Tempo",
+                            "Jatuh Tempo",
+                            "Ditolak",
+                        ].includes(status);
+                    const showDelete =
+                        !approveSection &&
+                        ["Belum Jatuh Tempo", "Jatuh Tempo"].includes(status);
+
                     return createPortal(
                         <div
                             ref={menuRef}
@@ -763,7 +757,7 @@ const TableReminderCovenantTJSL = ({
                                 top: menuPos.top,
                                 left: menuPos.left,
                                 minWidth: 180,
-                                maxHeight: "calc(100vh - 64px)", // keep it inside viewport
+                                maxHeight: "calc(100vh - 64px)",
                                 overflowY: "auto",
                                 background: "#fff",
                                 boxShadow: "0 6px 18px rgba(0,0,0,0.12)",
@@ -774,7 +768,7 @@ const TableReminderCovenantTJSL = ({
                             onClick={(e) => e.stopPropagation()}
                             x-placement="right-start"
                         >
-                            {!approveSection && (
+                            {showUpload && (
                                 <button
                                     onClick={() => onClickUpload(r.id)}
                                     style={{
@@ -804,9 +798,28 @@ const TableReminderCovenantTJSL = ({
                                 </button>
                             )}
 
-                            <hr style={{ margin: 0, borderColor: "#f3f4f6" }} />
+                            {/* Non-approve: Delete only for Belum Jatuh Tempo / Jatuh Tempo */}
+                            {showDelete && (
+                                <button
+                                    onClick={() => onDeleteRow(r.id)}
+                                    style={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        width: "100%",
+                                        background: "transparent",
+                                        border: "none",
+                                        padding: "10px 14px",
+                                        cursor: "pointer",
+                                        textAlign: "left",
+                                    }}
+                                >
+                                    {DefaultDeleteIcon}
+                                    Hapus data
+                                </button>
+                            )}
 
-                            {approveSection && r.dokumen != "-" && (
+                            {/* Approve section: Approve + Reject (Menunggu Persetujuan / Ditolak) */}
+                            {showApproveReject && (
                                 <>
                                     <button
                                         onClick={() => onApprove(r.id)}
@@ -824,7 +837,6 @@ const TableReminderCovenantTJSL = ({
                                         {DefaultApproveIcon}
                                         Setuju
                                     </button>
-
                                     <button
                                         onClick={() => onReject(r.id)}
                                         style={{
@@ -842,27 +854,6 @@ const TableReminderCovenantTJSL = ({
                                         Tolak
                                     </button>
                                 </>
-                            )}
-
-                            <hr style={{ margin: 0, borderColor: "#f3f4f6" }} />
-
-                            {r.dokumen == "-" && !approveSection && (
-                                <button
-                                    onClick={() => onDeleteRow(r.id)}
-                                    style={{
-                                        display: "flex",
-                                        alignItems: "center",
-                                        width: "100%",
-                                        background: "transparent",
-                                        border: "none",
-                                        padding: "10px 14px",
-                                        cursor: "pointer",
-                                        textAlign: "left",
-                                    }}
-                                >
-                                    {DefaultDeleteIcon}
-                                    Hapus data
-                                </button>
                             )}
                         </div>,
                         document.body,

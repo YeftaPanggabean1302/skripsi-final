@@ -62,6 +62,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('backup:anggaran-tjsl')->lastDayOfMonth()->at('22:00');
         $schedule->command('sektor-penyaluran:regulator-progress-bar-calculation')->hourly();
         $schedule->command('sektor:penyaluran-regulator-donut-chart-calculation')->hourly();
+        $schedule->command('covenant:covenant-jatuh-tempo-tjsl')->dailyAt('08:00');
+        $schedule->command('covenantdetail:checkstatus')->dailyAt('07:00');
     }
 
     /**

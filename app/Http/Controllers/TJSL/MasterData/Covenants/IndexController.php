@@ -14,9 +14,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
+use App\Services\TJSL\CovenantNotificationService;
+use App\Services\TJSL\NewCovenantNotificationService;
+use App\Services\TJSL\CovenantDocumentApprovalNotificationService;
 
 class IndexController extends Controller
 {
@@ -236,6 +238,16 @@ class IndexController extends Controller
 
             DB::commit();
 
+            // Send notification to approvers (non-blocking if fails)
+            try {
+                app(NewCovenantNotificationService::class)->send($covenant->fresh([
+                    'proposal.lembagaPenerimaBantuan',
+                    'proposal.assessment',
+                ]));
+            } catch (\Throwable $mailErr) {
+                Log::warning('New covenant notification failed: ' . $mailErr->getMessage());
+            }
+
             return redirect()->route('tjsl.covenant.index')->with('success', 'Data saved successfully!!');
         } catch (\Throwable $th) {
             DB::rollBack();
@@ -418,6 +430,19 @@ class IndexController extends Controller
             $this->saveLog('covenant_tjsl', $covenant->id, "upload dokumen reminder : " . $fileName, Auth::id());
 
             DB::commit();
+
+            // Send approval notification email (non-blocking)
+            try {
+                app(CovenantDocumentApprovalNotificationService::class)
+                    ->send(
+                        $covenant->fresh(['proposal']),
+                        $detail->fresh(),
+                        Auth::user()
+                    );
+            } catch (\Throwable $mailErr) {
+                Log::warning('Covenant approval email failed: ' . $mailErr->getMessage());
+            }
+
             return response()->json(['success' => true]);
         } catch (\Throwable $th) {
             DB::rollBack();
@@ -433,7 +458,6 @@ class IndexController extends Controller
 
         $statusId = getStatusIdByNameTjsl('Terpenuhi') ?? $detail->status_id;
 
-        // Change covenant parent status to "Selesai" if all details are "Terpenuhi"
         $allTerpenuhi = $covenant->covenantDetails()->whereHas('status', function ($q) {
             $q->where('status', 'Terpenuhi');
         })->count() === $covenant->covenantDetails()->count();
@@ -465,6 +489,20 @@ class IndexController extends Controller
             $this->saveLog('covenant_tjsl', $covenant->id, "Setujui reminder {$detail->nama_dokumen}", Auth::id());
 
             DB::commit();
+
+            // NEW: send notification email (approve)
+            try {
+                app(CovenantNotificationService::class)
+                    ->sendReminderStatusEmail(
+                        $covenant->fresh(['status']),
+                        $detail->fresh('status'),
+                        'approved',
+                        null
+                    );
+            } catch (\Throwable $e) {
+                Log::warning('Approve reminder email failed: ' . $e->getMessage());
+            }
+
             return response()->json(['success' => true]);
         } catch (\Throwable $th) {
             DB::rollBack();
@@ -506,6 +544,20 @@ class IndexController extends Controller
             $this->saveLog('covenant_tjsl', $covenant->id, "Ditolak reminder #{$detail->nama_dokumen} alasan: {$alasan}", Auth::id());
 
             DB::commit();
+
+            // NEW: send notification email (reject)
+            try {
+                app(CovenantNotificationService::class)
+                    ->sendReminderStatusEmail(
+                        $covenant->fresh(['status']),
+                        $detail->fresh('status'),
+                        'rejected',
+                        $alasan
+                    );
+            } catch (\Throwable $e) {
+                Log::warning('Reject reminder email failed: ' . $e->getMessage());
+            }
+
             return response()->json(['success' => true]);
         } catch (\Throwable $th) {
             DB::rollBack();

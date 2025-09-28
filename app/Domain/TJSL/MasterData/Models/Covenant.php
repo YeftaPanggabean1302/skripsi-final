@@ -2,6 +2,7 @@
 
 namespace App\Domain\TJSL\MasterData\Models;
 
+use App\Domain\IAM\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -28,5 +29,11 @@ class Covenant extends Model
     public function covenantDetails()
     {
         return $this->hasMany(CovenantDetails::class, 'covenant_id', 'id');
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by', 'id');
+
     }
 }
