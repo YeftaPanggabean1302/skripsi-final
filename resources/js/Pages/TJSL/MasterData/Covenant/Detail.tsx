@@ -92,6 +92,7 @@ const Detail = ({ detail, can_be_deleted }: DetailProps) => {
                         {PermissionCheck([
                             PermissionTJSL.tjslCovenantsDelete.toString(),
                         ]) &&
+                            detail.status != "Selesai" &&
                             !can_be_deleted && (
                                 <DeleteButton
                                     addClass="ml-2"
@@ -186,6 +187,7 @@ const Detail = ({ detail, can_be_deleted }: DetailProps) => {
                                 approveSection={PermissionCheck([
                                     PermissionTJSL.tjslCovenantsApprove.toString(),
                                 ])}
+                                onAfterAction={() => window.location.reload()}
                             />
                         </CardNested>
                     </div>

@@ -10,7 +10,7 @@ interface SubmitCovenantButtonProps {
     onSuccess?: (response: any) => void;
     requiredFields?: string[]; // New prop for required fields
     redirectUrl?: string;
-    setFieldError?: (field: string, message: string) => void; // Optional error handler
+    setFieldError?: (field: string, message: string | null) => void; // Optional error handler (allow null to clear)
     onClick?: () => void;
 }
 
@@ -29,7 +29,28 @@ export const SubmitCovenantButton = ({
         let errorFound = false;
         // Clear previous errors if setFieldError is provided
         if (setFieldError) {
-            requiredFields.forEach((field) => setFieldError(field, null)); // Clear previous errors
+            // Don't clear date-related or row-specific errors here because
+            // generateReminders / timedReminders may set them again.
+            requiredFields.forEach((field) => {
+                if (
+                    field === "tanggal_mulai" ||
+                    field === "tanggal_akhir" ||
+                    /^rows/.test(field)
+                ) {
+                    // skip clearing date and rows here
+                    return;
+                }
+                setFieldError(field, null); // Clear previous errors for other fields
+            });
+
+            // Ensure any existing row errors are cleared explicitly (controlled)
+            // so we don't accidentally suppress them when generator runs.
+            if (data && Array.isArray(data.rows)) {
+                data.rows.forEach((_, idx) => {
+                    setFieldError(`rows[${idx}].nama_dokumen`, null);
+                    setFieldError(`rows[${idx}].batas_waktu`, null);
+                });
+            }
         }
 
         for (const field of requiredFields) {
@@ -212,6 +233,7 @@ export const SubmitCovenantButton = ({
             data["form"]["nama_covenant_lainnya"] != ""
                 ? data["form"]["nama_covenant_lainnya"]
                 : data["form"]["nama_covenant"];
+
         const start = moment(data["form"]["tanggal_mulai"]);
         const end = moment(data["form"]["tanggal_akhir"]);
 
@@ -236,11 +258,14 @@ export const SubmitCovenantButton = ({
         }
 
         const subEndOfMonth = isEndOfMonth(end) ? 0 : 1; // calculate period without end of month
+
         const monthDiff =
             end.month() - start.month() - 1 + 12 * (end.year() - start.year());
 
         let errorMessage = null;
         if (monthDiff < minimum) {
+            console.log("asdasdasd");
+
             errorMessage = "Rentan waktu yang dipilih kurang dari periode";
             setFieldError("tanggal_mulai", errorMessage);
             setFieldError("tanggal_akhir", errorMessage);
@@ -298,10 +323,12 @@ export const SubmitCovenantButton = ({
     const customReminders = () => {
         data.rows.map((element: any) => {
             const dueDate = moment(element.batas_waktu, "YYYY-MM-DD");
-            const name =
-                data["form"]["nama_covenant"] +
-                " - " +
-                dueDate.format("DD MMMM YYYY");
+            const anotherName =
+                data["form"]["nama_covenant_lainnya"] != ""
+                    ? data["form"]["nama_covenant_lainnya"]
+                    : data["form"]["nama_covenant"];
+
+            const name = anotherName + " - " + dueDate.format("DD MMMM YYYY");
             data["form"]["reminders"].push({
                 name: name,
                 dueDate: element.batas_waktu,
@@ -326,8 +353,6 @@ export const SubmitCovenantButton = ({
     const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
         // Validate the form data
         const isValid = validateData();
-
-        console.log(data);
 
         // const isValidationReminders = validateReminders();
 
