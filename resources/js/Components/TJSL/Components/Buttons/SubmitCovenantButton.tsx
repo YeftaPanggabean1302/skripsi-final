@@ -264,8 +264,6 @@ export const SubmitCovenantButton = ({
 
         let errorMessage = null;
         if (monthDiff < minimum) {
-            console.log("asdasdasd");
-
             errorMessage = "Rentan waktu yang dipilih kurang dari periode";
             setFieldError("tanggal_mulai", errorMessage);
             setFieldError("tanggal_akhir", errorMessage);
