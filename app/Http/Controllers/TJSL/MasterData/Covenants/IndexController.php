@@ -630,7 +630,7 @@ class IndexController extends Controller
             'status',
         ])->find($id);
 
-        $changePeriode = true;
+        $canUpdate = true;
 
         if (!$covenant) {
             return redirect()->route('tjsl.covenant.index')->with('error', 'Covenant not found');
@@ -651,7 +651,7 @@ class IndexController extends Controller
 
         // Check if reminder already fulfilled (has dokumen), if so, disable changing periode
         if ($covenant->covenantDetails()->whereNotNull('dokumen')->exists()) {
-            $changePeriode = false;
+            $canUpdate = false;
         }
 
         $detail = [
@@ -671,7 +671,7 @@ class IndexController extends Controller
             'tanggal_mulai' => $covenant->tanggal_mulai ? Carbon::parse($covenant->tanggal_mulai)->format('Y-m-d') : "",
             'tanggal_akhir' => $covenant->tanggal_akhir ? Carbon::parse($covenant->tanggal_akhir)->format('Y-m-d') : "",
             'status' => $covenant->status ? $covenant->status->status : null,
-            'change_periode' => $changePeriode,
+            'canUpdate' => $canUpdate,
         ];
 
         return Inertia::render("TJSL/MasterData/Covenant/Edit", [
@@ -692,6 +692,7 @@ class IndexController extends Controller
         $status   = $request->input('status', null);
         $newReminders = $request->input('form.reminders', []);
         $curUser  = Auth::user();
+        $canUpdate = $request->input('canUpdate', true);
 
         // Capture old periode BEFORE updating, and prepare incoming periode safely
         $originalPeriode = $covenant->periode;
@@ -716,9 +717,7 @@ class IndexController extends Controller
         try {
             $covenant->update($updateData);
 
-            // Compare incoming vs original (not the already-updated model)
-            if (($incomingPeriode != $originalPeriode) && count($newReminders) > 0):
-                // Delete approvals for each detail
+            if ($canUpdate) {
                 foreach ($covenant->covenantDetails as $detail) {
                     if (method_exists($detail, 'approvals')) {
                         $detail->approvals()->delete();
@@ -755,7 +754,7 @@ class IndexController extends Controller
                         ]);
                     }
                 };
-            endif;
+            }
 
             $this->saveLog('covenant_tjsl', $covenant->id, 'update record status : ' . ($status ?? '-'),  Auth::id());
 

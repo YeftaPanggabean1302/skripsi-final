@@ -75,7 +75,13 @@ const Edit = () => {
     });
 
     const [requiredState, setRequiredState] = useState<RequiredState>({
-        fields: ["pasal", "jenis_dokumen", "periode"],
+        fields: [
+            "pasal",
+            "jenis_dokumen",
+            "periode",
+            "tanggal_mulai",
+            "tanggal_akhir",
+        ],
     });
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
@@ -516,6 +522,7 @@ const Edit = () => {
                                     errorMessage={errors.nama_covenant_lainnya}
                                     addClassLabel="text-primary-tjsl fs-8"
                                     className="fs-9"
+                                    readOnly={!props?.detail?.canUpdate}
                                     onChange={handleChange(
                                         "nama_covenant_lainnya",
                                     )}
@@ -655,7 +662,7 @@ const Edit = () => {
                                 errorMessage={errors.periode}
                                 addClassLabel="text-primary-tjsl fs-8"
                                 addClassSelect="fs-9"
-                                disabled={!props?.detail?.change_periode}
+                                disabled={!props?.detail?.canUpdate}
                             />
                         </div>
                     </div>
@@ -704,9 +711,7 @@ const Edit = () => {
                                             errorMessage={errors.tanggal_mulai}
                                             addClassLabel="text-primary-tjsl fs-8"
                                             className="fs-9"
-                                            readOnly={
-                                                !props?.detail?.change_periode
-                                            }
+                                            readOnly={!props?.detail?.canUpdate}
                                         />
                                     </div>
                                 </div>
@@ -726,9 +731,7 @@ const Edit = () => {
                                             addClassLabel="text-primary-tjsl fs-8"
                                             className="fs-9"
                                             min={formState.tanggal_akhir_min}
-                                            readOnly={
-                                                !props?.detail?.change_periode
-                                            }
+                                            readOnly={!props?.detail?.canUpdate}
                                         />
                                     </div>
                                 </div>
@@ -779,8 +782,7 @@ const Edit = () => {
                                                 addClassLabel="text-primary-tjsl fs-8"
                                                 className="fs-9"
                                                 readOnly={
-                                                    !props?.detail
-                                                        ?.change_periode
+                                                    !props?.detail?.canUpdate
                                                 }
                                             />
                                         </div>
@@ -797,8 +799,9 @@ const Edit = () => {
                             <SubmitCovenantButton
                                 data={{
                                     form: formState,
-                                    status: "selesai",
+                                    status: "diproses",
                                     rows: rows,
+                                    update: props?.detail?.canUpdate,
                                 }}
                                 url={`${EndPointRouteTJSL.CovenantUpdate}/${props?.detail?.id}`} // ensure posting to /update/{id}
                                 addClass="ml-2 fs-8"

@@ -504,6 +504,9 @@ const Detail = () => {
                                                 toCurrencyColumn={[
                                                     "nominal_bantuan_disetujui",
                                                 ]}
+                                                yearFormatColumn={[
+                                                    "tahun_penyaluran",
+                                                ]}
                                                 showRangedDateFilter={false}
                                                 showLembagaFilter={false}
                                                 showAllLembagaFilter={false}
