@@ -67,3 +67,9 @@ export const StatusSpmPum = [
     { value: "draft", label: "Draft" },
     { value: "diproses", label: "Diproses" },
 ];
+
+export const StatusViewProposal = [
+    { value: "disetujui", label: "Disetujui" },
+    { value: "ditolak", label: "Ditolak" },
+    { value: "diproses", label: "Diproses" },
+];
