@@ -1,22 +1,13 @@
-import DeleteButton from "@/Components/PUMK/Components/Buttons/DeleteButton";
-import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
-import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
-import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
 import VerticalTableTJSL from "@/Components/TJSL/Components/Table/VerticalTableTJSL";
-import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import DetailPUMK from "@/Layouts/Components/DetailPUMK";
 import MainTJSL from "@/Layouts/MainTJSL";
-import { PermissionCheck } from "@/Utils/PermissionCheck";
 import React, { useState } from "react";
 import { usePage } from "@inertiajs/inertia-react";
 import TableTJSL from "@/Components/TJSL/Components/Table/TableTJSL"; // Import TableTJSL
 import { TableRekapPenyaluranViewColumns } from "@/Modules/TJSL/Data/Table";
 import CardSideMenu from "@/Components/TJSL/Components/Cards/CardSideMenu";
 import { CardFormWithSubTitle } from "@/Components/TJSL/Components/Cards/CardFormWithSubTitle";
-import TableDetailView from "@/Components/TJSL/Components/Table/LembagaPenerimaBantuan/TableDetailView";
-import { TableDetail } from "@/Components/TJSL/Components/Table/SPM_PUM/TableDetail";
-
 
 interface Field {
     label: string;
@@ -28,7 +19,7 @@ interface DetailProps {
     fields: Field[];
     canDelete?: boolean;
     details: {
-        id : number;
+        id: number;
         jenis: string;
         partai: string;
         komisi: string;
@@ -40,16 +31,14 @@ interface DetailProps {
         nama_lembaga: string;
         nama_pengusul: string;
         nama_pemda: string;
-    }
+    };
 }
 
-
-const Detail = ({ data, fields = [], canDelete = true, }: DetailProps) => {
+const Detail = ({ data, fields = [], canDelete = true }: DetailProps) => {
     const { details: initialDetails } = usePage().props as any as {
-            details: DetailProps["details"];
-    // Helper to get display value, especially for partai_id/nama_partai
+        details: DetailProps["details"];
+        // Helper to get display value, especially for partai_id/nama_partai
     };
-
 
     const [details, setDetails] = React.useState(initialDetails);
     const [activeMenu, setActiveMenu] = React.useState(0);
@@ -67,7 +56,7 @@ const Detail = ({ data, fields = [], canDelete = true, }: DetailProps) => {
         },
     ];
 
-   return (
+    return (
         <MainTJSL
             header="Stakeholder"
             title="Daftar Stakeholder"
@@ -88,24 +77,38 @@ const Detail = ({ data, fields = [], canDelete = true, }: DetailProps) => {
                                 <CardFormWithSubTitle
                                     formTitle="Stakeholder"
                                     subTitle="Informasi mengenai data dari stakeholder"
-                                    style={{ margin: '5px', boxShadow: "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 8px 24px", }}>
-
+                                    style={{
+                                        margin: "5px",
+                                        boxShadow:
+                                            "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 8px 24px",
+                                    }}
+                                >
                                     <VerticalTableTJSL
-                                        labels={fields} data={data}
+                                        labels={fields}
+                                        data={data}
                                     />
-
                                 </CardFormWithSubTitle>
                             )}
                             {activeMenu === 1 && (
-                                <div style={{ position: "relative", width: "100%", minHeight: "1200px", overflow: "hidden" }}>
+                                <div
+                                    style={{
+                                        position: "relative",
+                                        width: "100%",
+                                        minHeight: "1200px",
+                                        overflow: "hidden",
+                                    }}
+                                >
                                     <div
                                         style={{
                                             position: "absolute",
                                             top: 0,
                                             left: 0,
                                             width: "100%",
-                                            transition: "transform 0.4s cubic-bezier(.4,0,.2,1), opacity 0.4s",
-                                            transform: showDetailCard ? "translateX(-100%)" : "translateX(0)",
+                                            transition:
+                                                "transform 0.4s cubic-bezier(.4,0,.2,1), opacity 0.4s",
+                                            transform: showDetailCard
+                                                ? "translateX(-100%)"
+                                                : "translateX(0)",
                                             opacity: showDetailCard ? 0 : 1,
                                             zIndex: 1,
                                         }}
@@ -113,19 +116,28 @@ const Detail = ({ data, fields = [], canDelete = true, }: DetailProps) => {
                                         <CardFormWithSubTitle
                                             formTitle="Riwayat Penyaluran"
                                             subTitle="Informasi mengenai data dari riwayat penyaluran"
-                                            style={{ margin: '5px', boxShadow: "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 0px 7px" }}
+                                            style={{
+                                                margin: "5px",
+                                                boxShadow:
+                                                    "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 0px 7px",
+                                            }}
                                         >
-                                        <TableTJSL
-                                            linkAdd={`${RouteTJSL.CreateStakeholder}`}
-                                            linkDetail={`${RouteTJSL.DetailViewStakeholder}`} // kirim id dari detail, stakeholder.id
-                                            columns={TableRekapPenyaluranViewColumns}
-                                            apiEndpoint={`${EndPointRouteTJSL.StakeholderDetailView}/${data.id}`}
-                                            toCurrencyColumn={["nominal_bantuan_disetujui"]}
-                                            showButtonAdd={false}
-                                            showSearch={false}
-                                            showStatusFilter={false}
-                                            showYearFilter={false}
-                                        />
+                                            <TableTJSL
+                                                linkAdd={`${RouteTJSL.CreateStakeholder}`}
+                                                linkDetail={`${RouteTJSL.DetailViewStakeholder}`} // kirim id dari detail, stakeholder.id
+                                                columns={
+                                                    TableRekapPenyaluranViewColumns
+                                                }
+                                                apiEndpoint={`${EndPointRouteTJSL.StakeholderDetailView}/${data.id}`}
+                                                toCurrencyColumn={[
+                                                    "nominal_bantuan_disetujui",
+                                                ]}
+                                                filterShown={false}
+                                                showButtonAdd={false}
+                                                showSearch={false}
+                                                showStatusFilter={false}
+                                                showYearFilter={false}
+                                            />
                                         </CardFormWithSubTitle>
                                     </div>
                                     <div
@@ -134,21 +146,22 @@ const Detail = ({ data, fields = [], canDelete = true, }: DetailProps) => {
                                             top: 0,
                                             left: 0,
                                         }}
-                                    >
-                                    </div>
+                                    ></div>
                                     <div
                                         style={{
                                             position: "absolute",
                                             top: 0,
                                             left: 0,
                                             width: "100%",
-                                            transition: "transform 0.4s cubic-bezier(.4,0,.2,1), opacity 0.4s",
-                                            transform: showDetailCard ? "translateX(0)" : "translateX(100%)",
+                                            transition:
+                                                "transform 0.4s cubic-bezier(.4,0,.2,1), opacity 0.4s",
+                                            transform: showDetailCard
+                                                ? "translateX(0)"
+                                                : "translateX(100%)",
                                             opacity: showDetailCard ? 1 : 0,
                                             zIndex: 2,
                                         }}
-                                    >
-                                    </div>
+                                    ></div>
                                 </div>
                             )}
                         </div>
