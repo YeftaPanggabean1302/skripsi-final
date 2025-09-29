@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Domain\PUMK\MasterData\Models\MitraBinaanModels;
 use App\Domain\TJSL\MasterData\Models\AnggaranTjsl;
+use App\Domain\TJSL\MasterData\Models\Wilayah;
 use App\Domain\TJSL\SektorPenyaluran\Regulator\Progress;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -16,15 +17,7 @@ class DashboardController extends Controller
 
     public function index()
     {
-        // $listRegion = MitraBinaanModels::where("mitra_binaan_pumk.status", "selesai")
-        //     ->leftJoin("lembaga_penyaluran_details_pumk", "mitra_binaan_pumk.id_lembaga_penyalur_details", "=", "lembaga_penyaluran_details_pumk.id")
-        //     ->leftJoin("lembaga_penyaluran_pumk", "lembaga_penyaluran_pumk.id", "=", "lembaga_penyaluran_details_pumk.lembaga_penyaluran_pumk_id")
-        //     ->leftJoin("lembaga_penyaluran_details_pumk_locations", "lembaga_penyaluran_details_pumk_locations.lembaga_penyaluran_details_pumk_id", "=", "lembaga_penyaluran_details_pumk.id")
-        //     ->leftJoin("locations", 'lembaga_penyaluran_details_pumk_locations.locations_id', '=', 'locations.id')
-        //     ->select([
-        //         DB::raw('DISTINCT province as name')
-        //     ])->get()->toArray();
-
+        $listRegion = Wilayah::select('nama as name')->get()->toArray();
         // Get data settings
         $settingsMaps = DB::table('settings_pumk')->whereIn('name', ['google_maps_api_key', 'google_maps_api_id'])->get()->keyBy('name');
 
@@ -32,7 +25,7 @@ class DashboardController extends Controller
         $mapsId = $settingsMaps->get('google_maps_api_id')->value ?? '';
 
         return Inertia::render('TJSL/Dashboard/Index', [
-            'active' => $listRegion ?? [],
+            'active' => $listRegion,
             'mapsKey' => $mapsKey,
             'mapsId' => $mapsId,
         ]);
