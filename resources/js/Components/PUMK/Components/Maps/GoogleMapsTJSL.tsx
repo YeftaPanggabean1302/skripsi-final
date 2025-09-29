@@ -96,8 +96,8 @@ const GoogleMapsTJSL: React.FC<GoogleMapsTJSLProps> = ({
                             onClick={() => handleMarkerClick(index, value.name)}
                         >
                             <Pin
-                                background="var(--primary-pumk)"
-                                borderColor="var(--primary-pumk)"
+                                background="var(--primary-tjsl)"
+                                borderColor="var(--primary-tjsl)"
                                 glyphColor="var(--white)"
                             />
 
