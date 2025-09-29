@@ -190,6 +190,26 @@ const Maps = ({ existData }: MapsProps) => {
             coordinates: [119.0, -2.5],
             status: "-",
         },
+        {
+            name: "Sumatra",
+            coordinates: [101.0, 0.0],
+            status: "-",
+        },
+        {
+            name: "Jawa dan Bali",
+            coordinates: [(110.0 + 115.2) / 2, (-7.5 + -8.34) / 2],
+            status: "-",
+        },
+        {
+            name: "Jabodetabek",
+            coordinates: [(106.5 + 107.0) / 2, (-6.3 + -6.5) / 2],
+            status: "-",
+        },
+        {
+            name: "Indonesia Tengah & Timur",
+            coordinates: [(119.0 + 138.0) / 2, (-3.0 + -2.0) / 2],
+            status: "-",
+        }
     ];
 
     // Extract the names from the update array
