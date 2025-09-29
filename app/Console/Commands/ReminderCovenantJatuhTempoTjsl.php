@@ -76,7 +76,7 @@ class ReminderCovenantJatuhTempoTjsl extends Command
                 $daysRemaining = (strtotime($dueDate) - strtotime(date('Y-m-d'))) / 86400;
 
                 // Only send on the exact due date; change to in_array($daysRemaining,[0,1,2,3]) if needed.
-                if (in_array($daysRemaining, [0, 1, 2, 3])) {
+                if (in_array($daysRemaining, [0])) {
                     $this->covenantDueReminderService->sendDueReminder($covenant, $detail, $daysRemaining);
                 }
             }

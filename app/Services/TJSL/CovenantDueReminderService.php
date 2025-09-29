@@ -12,8 +12,6 @@ class CovenantDueReminderService
     public function sendDueReminder(Covenant $covenant, $detail, $daysRemaining = null): void
     {
         $proposal     = $covenant->proposal;
-        $assessment   = $proposal?->assessment;
-        $proposalNumber = $proposal->nomor_proposal ?? $proposal->number ?? '-';
         $namaDokumen  = $detail->nama_dokumen ?? $detail->name ?? 'Dokumen Covenant';
         $user         = User::find($covenant->created_by);
 
@@ -23,7 +21,7 @@ class CovenantDueReminderService
         $data = [
             'header'         => 'Dokumen Covenant Jatuh Tempo',
             'adminUserName'  => $user->name,
-            'proposalNumber' => $proposalNumber,
+            'proposalNumber' => $proposal->no_proposal ?? "-",
             'namaDokumen'    => $namaDokumen,
             'daysRemaining'  => $daysRemainingNormalized,
         ];

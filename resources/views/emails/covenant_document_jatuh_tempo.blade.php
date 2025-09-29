@@ -23,7 +23,7 @@
     <ul>
         <li><strong>Nomor Proposal:</strong> {{ $proposalNumber ?? '-' }}</li>
         <li><strong>Nama Dokumen Covenant:</strong> {{ $namaDokumen ?? '-' }}</li>
-        <li><strong>Sisa Hari Jatuh Tempo:</strong>
+        {{-- <li><strong>Sisa Hari Jatuh Tempo:</strong>
             @if(isset($daysRemaining))
                 @if($daysRemaining == 0)
                     Dokumen ini sudah jatuh tempo
@@ -33,7 +33,7 @@
             @else
                 -
             @endif
-        </li>
+        </li> --}}
     </ul>
     <p>Silakan cek sistem untuk tindak lanjut.</p>
 
