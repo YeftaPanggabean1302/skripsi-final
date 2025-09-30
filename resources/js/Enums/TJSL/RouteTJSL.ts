@@ -381,5 +381,6 @@ export const EndPointRouteTJSL = {
     DashboardProgressBar: "/tjsl/dashboard/get-progress-bar",
     DashboardDonutChart: "/tjsl/dashboard/get-donut-chart",
     DashboardBarChart: "/tjsl/dashboard/get-bar-chart",
+    DashboardPetaDetail: "/tjsl/dashboard/peta-detail",
 
 };

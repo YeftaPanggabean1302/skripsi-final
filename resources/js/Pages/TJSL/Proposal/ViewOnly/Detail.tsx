@@ -175,6 +175,11 @@ const Detail = ({ proposal }: DetailProps) => {
                             </button>
                         )}
                     </div>
+                    <div className="col-6 d-flex justify-content-end">
+                        <DownloadButton
+                            url={`${EndPointRouteTJSL.ProposalDownload}/${proposal.id}`}
+                        />
+                    </div>
                     <div
                         className="col-12 mt-3"
                         style={{

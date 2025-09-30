@@ -305,7 +305,7 @@ class IndexController extends Controller
             ->leftJoin('lembaga_penerima_bantuan_tjsl as pl', 'pl.id', '=', 'proposal_tjsl.lembaga_penerima_bantuan_id')
             ->leftJoin('users as u', 'u.id', '=', 'proposal_tjsl.users_pic_id')
             ->leftJoin('status_tjsl as st', 'st.id', '=', 'proposal_tjsl.status_proposal_id')
-            ->where('st.status', '!=', 'Draft');
+            ->whereIn('st.status', ['Disetujui', 'Ditolak', 'Diproses']);
 
         // Filter by permission
         if (empty($request->input('status')) && $permission->isNotEmpty() && $permission->contains('tjsl-proposal-signature')) {
@@ -340,6 +340,14 @@ class IndexController extends Controller
             $query->where('tahun', $request->input('year'));
         }
 
+        if ($request->has('custom') && !empty($request->input('custom'))) {
+            // Allow filtering by status name (case-insensitive)
+            $statusInput = $request->input('custom');
+            $query->whereHas('Status', function ($q) use ($statusInput) {
+                $q->whereRaw('LOWER(status) LIKE ?', ['%' . strtolower($statusInput) . '%']);
+            });
+        }
+
         // Filter by status if provided (override only if no permission filter above)
         if ($request->has('status') && !empty($request->input('status'))) {
 
@@ -372,28 +380,6 @@ class IndexController extends Controller
         endif;
 
         $data = $query->paginate($request->get('per_page', 10));
-
-        // Change status value if needed
-        if ($permission->contains('tjsl-proposal-approve')) {
-            $data->getCollection()->transform(function ($item) {
-                if ($item->status === 'Diproses') {
-                    $item->status = 'Menunggu Persetujuan';
-                }
-                return $item;
-            });
-        }
-
-        // For signature permission, adjust status if status_tanda_tangan_id == 0
-        if ($permission->contains('tjsl-proposal-signature')) {
-            $data->getCollection()->transform(function ($item) {
-                if (isset($item->status_tanda_tangan_id) && $item->status_tanda_tangan_id == 0) {
-                    $item->status = 'Menunggu Tanda Tangan';
-                } else {
-                    $item->status = 'Sudah Di Tanda Tangan';
-                }
-                return $item;
-            });
-        }
 
         return [
             'data' => $data

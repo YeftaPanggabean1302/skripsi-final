@@ -7,9 +7,10 @@ import {
     InfoWindow,
 } from "@vis.gl/react-google-maps";
 import Axios from "axios";
-import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+// import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import { markers } from "./Markers";
 import "../../../../../../public/pumk_resource/maps/GoogleMaps.css";
+import { EndPointRouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 
 interface GoogleMapsTJSLProps {
     googleMapsApiKey: string;
@@ -60,7 +61,7 @@ const GoogleMapsTJSL: React.FC<GoogleMapsTJSLProps> = ({
             const fetchinfoWindowData = async (name: string) => {
                 try {
                     const response = await Axios.get(
-                        `${EndPointRoutePumk.DasboardData}/${name}`,
+                        `${EndPointRouteTJSL.DashboardPetaDetail}/${name}`,
                     );
                     if (isMounted) setInfoWindowData(response.data);
                 } catch (error) {
@@ -123,7 +124,6 @@ const GoogleMapsTJSL: React.FC<GoogleMapsTJSLProps> = ({
                                                     }}
                                                 >
                                                     Total Kota / Kabupaten
-                                                    Tersalurkan
                                                 </p>
                                                 <span
                                                     className="fs-5"
@@ -132,7 +132,7 @@ const GoogleMapsTJSL: React.FC<GoogleMapsTJSLProps> = ({
                                                         paddingBottom: "16px",
                                                     }}
                                                 >
-                                                    {infoWindowData.totalKota ||
+                                                    {infoWindowData.totalKabupatenKota ||
                                                         "0"}{" "}
                                                     Kabupaten / Kota
                                                 </span>
@@ -142,7 +142,7 @@ const GoogleMapsTJSL: React.FC<GoogleMapsTJSLProps> = ({
                                                         marginTop: "0.6em",
                                                     }}
                                                 >
-                                                    Total Mitra Binaan
+                                                    Total Lembaga Penerima Bantuan
                                                 </p>
                                                 <span
                                                     className="fs-5"
@@ -151,9 +151,9 @@ const GoogleMapsTJSL: React.FC<GoogleMapsTJSLProps> = ({
                                                         paddingBottom: "16px",
                                                     }}
                                                 >
-                                                    {infoWindowData.totalMitra ||
+                                                    {infoWindowData.totalLembaga ||
                                                         "0"}{" "}
-                                                    Mitra Binaan
+                                                    Lembaga Penerima Bantuan
                                                 </span>
                                                 <p
                                                     style={{
@@ -161,7 +161,7 @@ const GoogleMapsTJSL: React.FC<GoogleMapsTJSLProps> = ({
                                                         marginTop: "0.6em",
                                                     }}
                                                 >
-                                                    Jumlah Dana Tersalur
+                                                    Total Dana Bantuan
                                                 </p>
                                                 <span
                                                     className="fs-5"
