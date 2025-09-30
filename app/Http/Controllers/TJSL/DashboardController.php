@@ -153,4 +153,30 @@ class DashboardController extends Controller
             'series' => $series,
         ]);
     }
+
+    public function getPetaDetail($names)
+    {
+        // Initialize totals
+        $show = [
+            "totalKota" => 0,
+            "totalMitra" => 0,
+            "jumlahDana" => 0,
+        ];
+
+        $datas = Wilayah::with('lembagaPenerimaBantuan')->where('nama', $names)->first();
+        $lembagaPenerimaBantuan = $datas->lembagaPenerimaBantuan->count() ?? 0;
+        $idsLembaga = $datas->lembagaPenerimaBantuan->pluck('id');
+        $lokasiLembaga = $datas->lembagaPenerimaBantuan->pluck('locations_id');
+        $totalKabupatenKota = DB::table('locations')->whereIn('id', $lokasiLembaga)->groupBy('city')->count() ?? 0;
+        $totalDanaBantuan = DB::table('proposal_tjsl')->whereIn('lembaga_penerima_bantuan_id', $idsLembaga)->groupBy('lembaga_penerima_bantuan_id')->sum('jumlah_bantuan') ?? 0;
+
+        return [
+            "totalKabupatenKota" => $totalKabupatenKota,
+            "totalLembaga" => $lembagaPenerimaBantuan,
+            "jumlahDana" => number_format($totalDanaBantuan, 0, ',', '.')
+        ];
+        //- Expand Sektor Bantuan dan Program Kegiatan"
+        // tampilannya belum sesuai
+    }
 }
+

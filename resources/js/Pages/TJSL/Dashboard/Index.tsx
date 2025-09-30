@@ -91,14 +91,14 @@ const Index = () => {
                     </div>
                 </div>
                 <CardNoHeader addClassCard="mt-3">
-                    <div style={{ borderRadius: "1em", overflow: "hidden" }}>
+                    <div style={{ borderRadius: "1em" }}>
                         <GoogleMapsTJSL
                             googleMapsApiKey={props.mapsKey as string}
                             googleMapsId={props.mapsId as string}
                             activeMarker={props.active as { name: string }[]}
                             customStyle={{
                                 width: "100%",
-                                height: "300px"
+                                height: "500px"
                             }}
                         />
                     </div>
