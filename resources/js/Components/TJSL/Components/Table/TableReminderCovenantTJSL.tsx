@@ -1078,6 +1078,7 @@ const TableReminderCovenantTJSL = ({
                                     placeholder="Masukan alasan penolakan"
                                     required
                                     rows={5}
+                                    maxLength={150}
                                     value={alasan}
                                     errorMessage={rejectError || undefined}
                                     onChange={(val) => {
