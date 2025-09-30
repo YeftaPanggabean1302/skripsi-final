@@ -692,7 +692,7 @@ class IndexController extends Controller
         $status   = $request->input('status', null);
         $newReminders = $request->input('form.reminders', []);
         $curUser  = Auth::user();
-        $canUpdate = $request->input('canUpdate', true);
+        $canUpdate = $request->input('update', true);
 
         // Capture old periode BEFORE updating, and prepare incoming periode safely
         $originalPeriode = $covenant->periode;

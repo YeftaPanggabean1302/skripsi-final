@@ -138,7 +138,7 @@ const Detail = ({ detail, can_be_deleted }: DetailProps) => {
                                         key: "nomor_pks_surat_pernyataan",
                                     },
                                     {
-                                        label: "Sektor Penyaluran",
+                                        label: "Sektor TJSL",
                                         key: "sektor_penyaluran",
                                     },
                                     {

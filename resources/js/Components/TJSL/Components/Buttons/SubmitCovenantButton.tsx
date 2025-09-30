@@ -27,6 +27,10 @@ export const SubmitCovenantButton = ({
     const [isSubmitting, setIsSubmitting] = useState(false);
     const validateData = () => {
         let errorFound = false;
+
+        const isCustom =
+            data && data["form"] && data["form"]["periode"] === "Custom";
+
         // Clear previous errors if setFieldError is provided
         if (setFieldError) {
             // Don't clear date-related or row-specific errors here because
@@ -54,6 +58,20 @@ export const SubmitCovenantButton = ({
         }
 
         for (const field of requiredFields) {
+            // Skip any row-specific requiredFields in this generic loop.
+            // Row fields are validated in the rows validation block below (only for Custom periode).
+            if (/^rows/.test(field)) {
+                continue;
+            }
+
+            // If periode is Custom, tanggal_mulai / tanggal_akhir are not required here.
+            if (
+                isCustom &&
+                (field === "tanggal_mulai" || field === "tanggal_akhir")
+            ) {
+                continue;
+            }
+
             const fieldValue = data["form"][field];
 
             let errorMessage = null;
@@ -132,7 +150,7 @@ export const SubmitCovenantButton = ({
         }
 
         // Validate rows
-        if (data["form"]["periode"] === "Custom") {
+        if (isCustom) {
             data["rows"].forEach((row, index) => {
                 for (const field in row) {
                     const fieldValue = row[field];
