@@ -7,6 +7,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Domain\PUMK\MasterData\Models\MitraBinaanModels;
 use App\Domain\TJSL\MasterData\Models\AnggaranTjsl;
+use App\Domain\TJSL\MasterData\Models\AssessmentTJSL;
+use App\Domain\TJSL\MasterData\Models\Proposal;
 use App\Domain\TJSL\MasterData\Models\Wilayah;
 use App\Domain\TJSL\SektorPenyaluran\Regulator\Progress;
 use Illuminate\Support\Facades\DB;
@@ -44,7 +46,10 @@ class DashboardController extends Controller
             ->where('month_year', $monthYear)
             ->first();
 
-        $data = null;
+        $data = [
+            'year' => $year,
+        ];
+
         if ($anggaran) {
             $totalAnggaran = (int)$anggaran->total_alokasi;
             $totalRealisasi = (int)$anggaran->total_realisasi;
@@ -82,27 +87,37 @@ class DashboardController extends Controller
                     'name' => $detail->tema?->tema ?? '',
                     'total' => round($percentageAlokasi, 2),
                     'total_nominal' => (int)$detail->alokasi,
-                    'count' => 1,
+                    'count' => null,
                 ];
             }
 
             if ($detail->realisasi > 0) {
                 $percentageRealisasi = $dataAnggaran->anggaranDetails->sum('realisasi') > 0 ? ($detail->realisasi / $dataAnggaran->anggaranDetails->sum('realisasi')) * 100 : 0;
+                $jumlahKegiatan = Proposal::with('fpkk.termins')->where('tahun', $year)
+                    ->where('tema_id', $detail->tema_id)
+                    ->whereHas('fpkk.termins', function ($query) {
+                        $query->whereNotNull('kwitansi');
+                    })
+                    ->count();
                 $realisasi[] = [
                     'name' => $detail->tema?->tema ?? '',
                     'total' => round($percentageRealisasi, 2),
                     'total_nominal' => (int)$detail->realisasi,
-                    'count' => 1,
+                    'count' => $jumlahKegiatan,
                 ];
             }
 
             if ($detail->komitmen > 0) {
                 $percentageKomitmen = $dataAnggaran->anggaranDetails->sum('komitmen') > 0 ? ($detail->komitmen / $dataAnggaran->anggaranDetails->sum('komitmen')) * 100 : 0;
+                $jumlahKegiatan = AssessmentTJSL::where('tahun_penyaluran', $year)
+                    ->where('tema_id', $detail->tema_id)
+                    ->count();
+
                 $komitmen[] = [
                     'name' => $detail->tema?->tema ?? '',
                     'total' => round($percentageKomitmen, 2),
                     'total_nominal' => (int)$detail->komitmen,
-                    'count' => 1,
+                    'count' => $jumlahKegiatan,
                 ];
             }
         }
@@ -154,29 +169,69 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function getPetaDetail($names)
+    public function getPetaDetail(Request $request)
     {
-        // Initialize totals
-        $show = [
-            "totalKota" => 0,
-            "totalMitra" => 0,
-            "jumlahDana" => 0,
-        ];
+        $names = $request->input('name');
+        $year = $request->input('year');
 
         $datas = Wilayah::with('lembagaPenerimaBantuan')->where('nama', $names)->first();
         $lembagaPenerimaBantuan = $datas->lembagaPenerimaBantuan->count() ?? 0;
         $idsLembaga = $datas->lembagaPenerimaBantuan->pluck('id');
         $lokasiLembaga = $datas->lembagaPenerimaBantuan->pluck('locations_id');
         $totalKabupatenKota = DB::table('locations')->whereIn('id', $lokasiLembaga)->groupBy('city')->count() ?? 0;
-        $totalDanaBantuan = DB::table('proposal_tjsl')->whereIn('lembaga_penerima_bantuan_id', $idsLembaga)->groupBy('lembaga_penerima_bantuan_id')->sum('jumlah_bantuan') ?? 0;
+        $totalDanaBantuan = Proposal::with(['spmPum', 'fpkk.termins'])
+            ->whereIn('lembaga_penerima_bantuan_id', $idsLembaga)
+            ->where('tahun', $year)
+            ->whereHas('spmPum')
+            ->get()
+            ->sum(function ($item) {
+                // Hanya hitung jika memiliki spmPum
+                if ($item->spmPum) {
+                    return $item->fpkk && $item->fpkk->termins
+                        ? $item->fpkk->termins->whereNotNull('kwitansi')->sum('nominal')
+                        : 0;
+                }
+                return 0;
+            });
 
         return [
+            "wilayah" => $names,
+            "wilayahId" => $datas->id,
             "totalKabupatenKota" => $totalKabupatenKota,
             "totalLembaga" => $lembagaPenerimaBantuan,
             "jumlahDana" => number_format($totalDanaBantuan, 0, ',', '.')
         ];
-        //- Expand Sektor Bantuan dan Program Kegiatan"
-        // tampilannya belum sesuai
+    }
+
+    public function getPetaDetailTable(Request $request)
+    {
+        $wilayahId = $request->input('wilayah');
+        $year = $request->input('year');
+
+        $query = Proposal::query()
+            ->join('assessment_tjsl', 'proposal_tjsl.id', '=', 'assessment_tjsl.proposal_id')
+            ->join('stakeholder_tjsl', 'proposal_tjsl.stakeholder_id', '=', 'stakeholder_tjsl.id')
+            ->leftJoin('lembaga_penerima_bantuan_tjsl', 'proposal_tjsl.lembaga_penerima_bantuan_id', '=', 'lembaga_penerima_bantuan_tjsl.id')
+            ->leftJoin('wilayah_tjsl', 'proposal_tjsl.wilayah_id', '=', 'wilayah_tjsl.id')
+            ->leftJoin('spm_pum_tjsl', 'proposal_tjsl.id', '=', 'spm_pum_tjsl.proposal_id')
+            ->leftJoin('fpkk_tjsl', 'proposal_tjsl.id', '=', 'fpkk_tjsl.proposal_id')
+            ->leftJoin('fpkk_termin_tjsl', 'fpkk_tjsl.id', '=', 'fpkk_termin_tjsl.fpkk_id')
+            ->leftJoin('tema_tjsl', 'proposal_tjsl.tema_id', '=', 'tema_tjsl.id')
+            ->where('proposal_tjsl.wilayah_id', $wilayahId)
+            ->where('assessment_tjsl.tahun_penyaluran', $year)
+            ->whereNotNull('fpkk_termin_tjsl.kwitansi')
+            ->whereNotNull('spm_pum_tjsl.id') // Hanya yang memiliki spm_pum_tjsl
+            ->select(
+                'proposal_tjsl.no_proposal as no_proposal',
+                'tema_tjsl.tema as sektor_bantuan',
+                'proposal_tjsl.program_kegiatan',
+            )
+            ->orderBy('proposal_tjsl.id', 'desc');
+
+        $data = $query->paginate($request->get('per_page', 10));
+
+        return [
+            'data' => $data
+        ];
     }
 }
-

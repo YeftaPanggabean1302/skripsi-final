@@ -22,7 +22,7 @@ const styles = {
         marginTop: "5px",
         backgroundColor: "#fff",
         boxShadow: "rgba(224, 224, 224, 0) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 0px 7px",
-        fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+        fontFamily: "Poppins",
         overflow: "hidden",
         display: "flex" as React.CSSProperties['display'],
         flexDirection: "column" as React.CSSProperties['flexDirection'],
