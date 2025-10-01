@@ -103,14 +103,14 @@ class IndexController extends Controller
     {
         $query = MemoPenyaluran::query()
             ->select([
-            'memo_penyaluran_tjsl.id',
-            'memo_penyaluran_tjsl.penyaluran_ke',
-            'memo_penyaluran_tjsl.nomor_penyaluran',
-            'memo_penyaluran_tjsl.tanggal',
-            'memo_payung_tjsl.tahun',
-            'memo_payung_tjsl.nomor_memo',
-            'status_tjsl.status',
-            DB::raw('(SELECT SUM(jumlah_bantuan_disetujui) FROM assessment_tjsl WHERE assessment_tjsl.memo_penyaluran_ke = memo_penyaluran_tjsl.penyaluran_ke) as jumlah_anggaran_total'),
+                'memo_penyaluran_tjsl.id',
+                'memo_penyaluran_tjsl.penyaluran_ke',
+                'memo_penyaluran_tjsl.nomor_penyaluran',
+                'memo_penyaluran_tjsl.tanggal',
+                'memo_payung_tjsl.tahun',
+                'memo_payung_tjsl.nomor_memo',
+                'status_tjsl.status',
+                DB::raw('(SELECT SUM(jumlah_bantuan_disetujui) FROM assessment_tjsl WHERE assessment_tjsl.memo_penyaluran_ke = memo_penyaluran_tjsl.penyaluran_ke) as jumlah_anggaran_total'),
             ])
             ->leftJoin('memo_payung_tjsl', 'memo_penyaluran_tjsl.memo_payung_id', '=', 'memo_payung_tjsl.id')
             ->leftJoin('status_tjsl', 'memo_penyaluran_tjsl.status_id', '=', 'status_tjsl.id')
@@ -296,7 +296,8 @@ class IndexController extends Controller
         ]);
     }
 
-    public function detailViewOnly($id){
+    public function detailViewOnly($id)
+    {
         if (empty($id)) :
             return redirect()->route("tjsl.memo-penyaluran.index");
         endif;
@@ -606,7 +607,12 @@ class IndexController extends Controller
 
     public function getHistoryLogs($id)
     {
-        $query = LogHistoryTjsl::where('ids_primary_module', $id)->where("modules", "memo_penyaluran_tjsl")->orderBy("created_at", "DESC")->get();
+        $query = LogHistoryTjsl::select('history_changes_log_tjsl.id', 'users.name as name', 'history_changes_log_tjsl.created_at', 'history_changes_log_tjsl.actions', 'history_changes_log_tjsl.modules')
+            ->leftJoin('users', 'users.id', '=', 'history_changes_log_tjsl.created_by')
+            ->where('ids_primary_module', $id)
+            ->where('modules', 'memo_penyaluran_tjsl')
+            ->orderBy('history_changes_log_tjsl.created_at', 'DESC')
+            ->get();
 
         return [
             'data' => $query

@@ -7,14 +7,12 @@ import { usePage } from "@inertiajs/inertia-react";
 import { CardFormWithSubTitle } from "@/Components/TJSL/Components/Cards/CardFormWithSubTitle";
 import VerticalTableTJSL from "@/Components/PUMK/Components/Table/VerticalTableTJSL";
 import {
-    TableColumnCovenantView,
     TableColumnCovenantViewOnly,
     TableLembagaPenerimaBantuanViewOnlyDetailColumns,
 } from "@/Modules/TJSL/Data/Table";
 import TableDetailView from "@/Components/TJSL/Components/Table/LembagaPenerimaBantuan/TableDetailView";
 import CardDetailTableProgress from "@/Components/TJSL/Components/Buttons/LembagaPenerimaBantuan/CardDetailTableProgress";
 import Axios from "axios";
-import { Table } from "antd";
 import TableReminderCovenantTJSL from "@/Components/TJSL/Components/Table/TableReminderCovenantTJSL";
 import { CardNested } from "@/Components/TJSL/Components/Cards/CardNested";
 

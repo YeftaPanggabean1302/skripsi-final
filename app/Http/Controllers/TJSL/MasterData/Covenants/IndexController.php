@@ -349,7 +349,12 @@ class IndexController extends Controller
 
     public function getHistoryLogs($id)
     {
-        $query = LogHistoryTjsl::where('ids_primary_module', $id)->where("modules", "covenant_tjsl")->orderBy("created_at", "DESC")->get();
+        $query = LogHistoryTjsl::select('history_changes_log_tjsl.id', 'users.name as name', 'history_changes_log_tjsl.created_at', 'history_changes_log_tjsl.actions', 'history_changes_log_tjsl.modules')
+            ->leftJoin('users', 'users.id', '=', 'history_changes_log_tjsl.created_by')
+            ->where('ids_primary_module', $id)
+            ->where('modules', 'covenant_tjsl')
+            ->orderBy('history_changes_log_tjsl.created_at', 'DESC')
+            ->get();
 
         return [
             'data' => $query
@@ -427,7 +432,7 @@ class IndexController extends Controller
                 'updated_by' => Auth::id(),
             ]);
 
-            $this->saveLog('covenant_tjsl', $covenant->id, "upload dokumen reminder : " . $fileName, Auth::id());
+            $this->saveLog('covenant_tjsl', $covenant->id, "Upload dokumen covenant : " . $fileName, Auth::id());
 
             DB::commit();
 
@@ -581,7 +586,7 @@ class IndexController extends Controller
 
             $detail->delete();
 
-            $this->saveLog('covenant_tjsl', $covenant->id, "delete reminder #{$detail->nama_dokumen}", Auth::id());
+            $this->saveLog('covenant_tjsl', $covenant->id, "Delete covenant #{$detail->nama_dokumen}", Auth::id());
 
             DB::commit();
             return response()->json(['success' => true]);

@@ -1,6 +1,6 @@
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
-import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
+import WorkLogHistory from "@/Components/TJSL/Components/LogHistoryAno/WorkLogHistory";
 import DownloadButton from "@/Components/TJSL/Components/Buttons/DownloadButton";
 import UpdateStatusButton from "@/Components/TJSL/Components/Buttons/LembagaPenerimaBantuan/UpdateStatusButton";
 import UploadDokumenButton from "@/Components/TJSL/Components/Buttons/LembagaPenerimaBantuan/UploadDokumenButton";
