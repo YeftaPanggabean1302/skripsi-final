@@ -3,17 +3,14 @@ import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton"
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import PdfPreview from "@/Components/PUMK/Components/IFrame/PdfPreview";
-import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
+import WorkLogHistory from "@/Components/TJSL/Components/LogHistoryAno/WorkLogHistory";
 import VerticalTablePUMK from "@/Components/PUMK/Components/Table/VerticalTablePUMK";
 import TableDetailAnggaranMemoPayung from "@/Components/TJSL/Components/Table/TableDetailAnggaranMemoPayung";
-import { PermissionPUMK } from "@/Enums/PermissionPUMK";
-import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import DetailPUMK from "@/Layouts/Components/DetailPUMK";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
-import { toCapitalCase } from "@/Utils/string";
 import { dateFormat } from "@/Utils/utils";
 import React from "react";
 
@@ -75,26 +72,25 @@ const Detail = ({ details }: DetailProps) => {
                                 url={`${EndPointRouteTJSL.MemoPayungDownload}/${details.id}`}
                             />
                         )}
-                    </div>
-                    <div className="col-6 d-flex justify-content-end">
+
                         {PermissionCheck([
                             PermissionTJSL.tjslMemoPayungEdit,
                         ]) && (
-                                <>
-                                    <EditButton
-                                        label={" Memo Payung"}
+                            <>
+                                <EditButton
+                                    label={" Memo Payung"}
+                                    addClass="ml-2"
+                                    url={`${RouteTJSL.EditMemoPayung}/${details.id}`}
+                                />
+                                {details.status == "Draft" && (
+                                    <DeleteButton
                                         addClass="ml-2"
-                                        url={`${RouteTJSL.EditMemoPayung}/${details.id}`}
+                                        apiUrl={`${RouteTJSL.DeleteMemoPayung}/${details.id}`}
+                                        redirectUrl={RouteTJSL.MemoPayung}
                                     />
-                                    {details.status == "Draft" && (
-                                        <DeleteButton
-                                            addClass="ml-2"
-                                            apiUrl={`${RouteTJSL.DeleteMemoPayung}/${details.id}`}
-                                            redirectUrl={RouteTJSL.MemoPayung}
-                                        />
-                                    )}
-                                </>
-                            )}
+                                )}
+                            </>
+                        )}
                     </div>
                     <div className="col-12 mt-3">
                         <CardNoHeader>

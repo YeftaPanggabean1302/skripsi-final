@@ -1,7 +1,7 @@
 import DeleteButton from "@/Components/PUMK/Components/Buttons/DeleteButton";
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
-import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
+import WorkLogHistory from "@/Components/TJSL/Components/LogHistoryAno/WorkLogHistory";
 import VerticalTableTJSL from "@/Components/TJSL/Components/Table/VerticalTableTJSL";
 import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";

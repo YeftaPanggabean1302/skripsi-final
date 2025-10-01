@@ -381,9 +381,11 @@ class IndexController extends Controller
 
     public function getHistoryLogs($id)
     {
-        $query = LogHistoryTjsl::where('ids_primary_module', $id)
-            ->where("modules", "bast_tjsl")
-            ->orderBy("created_at", "DESC")
+        $query = LogHistoryTjsl::select('history_changes_log_tjsl.id', 'users.name as name', 'history_changes_log_tjsl.created_at', 'history_changes_log_tjsl.actions', 'history_changes_log_tjsl.modules')
+            ->leftJoin('users', 'users.id', '=', 'history_changes_log_tjsl.created_by')
+            ->where('ids_primary_module', $id)
+            ->where('modules', 'bast_tjsl')
+            ->orderBy('history_changes_log_tjsl.created_at', 'DESC')
             ->get();
 
         return [

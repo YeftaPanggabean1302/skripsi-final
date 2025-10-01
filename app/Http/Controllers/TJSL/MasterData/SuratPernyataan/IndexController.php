@@ -121,15 +121,15 @@ class IndexController extends Controller
         // Efficient retrieval for large datasets
         $proposals = [];
         Proposal::whereHas('assessment', function ($query) {
-                $query->whereHas('status', function ($q) {
-                    $q->where('status', '!=', 'draft');
-                })
+            $query->whereHas('status', function ($q) {
+                $q->where('status', '!=', 'draft');
+            })
                 ->where('users_pic_id', Auth::user()->id)
                 ->whereIn('memo_penyaluran_ke', function ($sub) {
                     $sub->select('penyaluran_ke')
                         ->from('memo_penyaluran_tjsl');
                 });
-            })
+        })
             ->whereDoesntHave('suratPernyataan')
             ->select('id', 'no_proposal', 'lembaga_penerima_bantuan_id')
             ->with(['lembagaPenerimaBantuan:id,nama'])
@@ -402,7 +402,7 @@ class IndexController extends Controller
                 $this->saveLog('perjanjian_kerjasama_tjsl', $newPks->id, "create new record status : " . ($baruStatus->status ?? ''), Auth::user()->id);
             }
 
-            if ($forms['diperlukan_pks'] === 'tidak' && isset($suratPernyataan->perjanjianKerjaSama)){
+            if ($forms['diperlukan_pks'] === 'tidak' && isset($suratPernyataan->perjanjianKerjaSama)) {
                 $suratPernyataan->perjanjianKerjaSama->delete();
             }
 
@@ -522,7 +522,12 @@ class IndexController extends Controller
 
     public function getHistoryLogs($id)
     {
-        $query = LogHistoryTjsl::where('ids_primary_module', $id)->where("modules", "surat_pernyataan_tjsl")->orderBy("created_at", "DESC")->get();
+        $query = LogHistoryTjsl::select('history_changes_log_tjsl.id', 'users.name as name', 'history_changes_log_tjsl.created_at', 'history_changes_log_tjsl.actions', 'history_changes_log_tjsl.modules')
+            ->leftJoin('users', 'users.id', '=', 'history_changes_log_tjsl.created_by')
+            ->where('ids_primary_module', $id)
+            ->where('modules', 'surat_pernyataan_tjsl')
+            ->orderBy('history_changes_log_tjsl.created_at', 'DESC')
+            ->get();
 
         return [
             'data' => $query
