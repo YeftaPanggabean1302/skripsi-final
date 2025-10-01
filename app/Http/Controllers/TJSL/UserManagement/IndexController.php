@@ -59,12 +59,6 @@ class IndexController extends Controller
 
         $data = $query->paginate($request->get('per_page', 10));
 
-        // Add index number to each item
-        $data->getCollection()->transform(function ($item, $key) use ($data) {
-            $item->index = $data->firstItem() + $key;
-            return $item;
-        });
-
         return [
             'data' => $data
         ];
@@ -178,6 +172,7 @@ class IndexController extends Controller
             // Update role name if provided
             if (!empty($roleName)) {
                 $role->name = $roleName;
+                $role->updated_at = now();
                 $role->save();
             }
 
