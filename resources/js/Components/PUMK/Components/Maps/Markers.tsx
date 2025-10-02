@@ -182,7 +182,7 @@ export const markers = [
     },
     {
         name: "Indonesia Tengah & Timur",
-        coordinates: [(119.0 + 138.0) / 2, (-3.0 + -2.0) / 2],
+        coordinates: [130.05301949316024, -3.238308694214356],
         status: "-",
     }
 ];

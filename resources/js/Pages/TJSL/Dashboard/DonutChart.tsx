@@ -205,10 +205,11 @@ const DonutChart: React.FC<DonutChartProps> = ({
                 const count = this.custom?.count ?? 0;
                 return `
                     <div>
-                        <div>Jumlah Bantuan: <b>${rupiah(
-                    totalNominal,
-                )}</b></div>
-                        <br><div>Jumlah Kegiatan: <b>${count}</b></div>
+                        <div>Jumlah Bantuan: <b>${rupiah(totalNominal)}</b></div>
+                        ${count
+                        ? `<br><div>Jumlah Kegiatan: <b>${count}</b></div>`
+                        : ""
+                    }
                     </div>
                 `;
             },

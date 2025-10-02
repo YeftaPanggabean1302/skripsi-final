@@ -397,3 +397,9 @@ export const TableColumnReminderCovenant = [
     { header: "Alasan", accessorKey: "alasan" },
     { header: "Action", accessorKey: "id" }
 ];
+
+export const TabledataPetaDetailWilayah = [
+    { header: "No Proposal", accessorKey: "no_proposal" },
+    { header: "Sektor Bantuan TJSL", accessorKey: "sektor_bantuan" },
+    { header: "Program Kegiatan", accessorKey: "program_kegiatan" },
+];

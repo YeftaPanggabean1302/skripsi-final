@@ -90,12 +90,13 @@ const Index = () => {
                         />
                     </div>
                 </div>
-                <CardNoHeader addClassCard="mt-3">
-                    <div style={{ borderRadius: "1em" }}>
+                <CardNoHeader addClassCard="mt-3 mb-3">
+                    <div className="mt-3 mb-3" style={{ borderRadius: "1em", overflow: "hidden" }}>
                         <GoogleMapsTJSL
                             googleMapsApiKey={props.mapsKey as string}
                             googleMapsId={props.mapsId as string}
                             activeMarker={props.active as { name: string }[]}
+                            yearFilter={yearFilter}
                             customStyle={{
                                 width: "100%",
                                 height: "500px"
@@ -103,7 +104,7 @@ const Index = () => {
                         />
                     </div>
                     <div
-                        className="col-12 mt-3"
+                        className="col-12 mt-3 mb-3"
                         style={{
                             backgroundColor: "#2466AD",
                             padding: "1.5em",
@@ -122,7 +123,7 @@ const Index = () => {
                     {/* Progress Bar Section */}
                     <div className="col-12 pl-0 pr-0">
                         <CardNoHeader
-                            addClassCard="mt-2"
+                            addClassCard="mt-3 mb-3"
                             addStyle={{
                                 boxShadow:
                                     "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 0px 20px",

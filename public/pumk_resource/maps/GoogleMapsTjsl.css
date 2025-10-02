@@ -1,0 +1,18 @@
+/* .gm-style .gm-style-iw-c {
+    background-color: #e6f0ff;
+} */
+
+.gm-style .gm-style-iw-chr {
+    font-size: 24px;
+    font-weight: 500;
+    text-align: center;
+    padding-left: 36px;
+}
+
+/* .gm-style .gm-style-iw-d {
+    overflow: hidden !important;
+} */
+
+/* .gm-style .gm-style-iw-tc::after {
+    background-color: #e6f0ff;
+} */
