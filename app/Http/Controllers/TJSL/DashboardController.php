@@ -176,22 +176,20 @@ class DashboardController extends Controller
 
         $datas = Wilayah::with('lembagaPenerimaBantuan')->where('nama', $names)->first();
         $lembagaPenerimaBantuan = $datas->lembagaPenerimaBantuan->count() ?? 0;
-        $idsLembaga = $datas->lembagaPenerimaBantuan->pluck('id');
+        // $idsLembaga = $datas->lembagaPenerimaBantuan->pluck('id');
         $lokasiLembaga = $datas->lembagaPenerimaBantuan->pluck('locations_id');
         $totalKabupatenKota = DB::table('locations')->whereIn('id', $lokasiLembaga)->groupBy('city')->count() ?? 0;
         $totalDanaBantuan = Proposal::with(['spmPum', 'fpkk.termins'])
-            ->whereIn('lembaga_penerima_bantuan_id', $idsLembaga)
+            ->where('wilayah_id', $datas->id)
             ->where('tahun', $year)
             ->whereHas('spmPum')
-            ->get()
-            ->sum(function ($item) {
-                // Hanya hitung jika memiliki spmPum
-                if ($item->spmPum) {
-                    return $item->fpkk && $item->fpkk->termins
-                        ? $item->fpkk->termins->whereNotNull('kwitansi')->sum('nominal')
-                        : 0;
-                }
-                return 0;
+            ->whereHas('fpkk.termins', function ($query) {
+                $query->whereNotNull('kwitansi');
+            })
+            ->get()->sum(function ($item) {
+                return $item->fpkk && $item->fpkk->termins
+                    ? $item->fpkk->termins->whereNotNull('kwitansi')->sum('nominal')
+                    : 0;
             });
 
         return [
