@@ -223,8 +223,29 @@ class DashboardController extends Controller
                 'proposal_tjsl.no_proposal as no_proposal',
                 'tema_tjsl.tema as sektor_bantuan',
                 'proposal_tjsl.program_kegiatan',
-            )->groupBy('proposal_tjsl.id', 'tema_tjsl.tema', 'proposal_tjsl.no_proposal', 'proposal_tjsl.program_kegiatan')
-            ->orderBy('proposal_tjsl.id', 'desc');
+            )->groupBy('proposal_tjsl.id', 'tema_tjsl.tema', 'proposal_tjsl.no_proposal', 'proposal_tjsl.program_kegiatan', 'proposal_tjsl.updated_at');
+
+        // Sort by request if exist
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) {
+            $sortColumn = $request->input('sortColumn');
+            $sortOrder = $request->input('sortOrder', 'asc');
+
+            // Mapping allowed columns to prevent SQL injection
+            $allowedSortColumns = [
+                'no_proposal' => 'proposal_tjsl.no_proposal',
+                'sektor_bantuan' => 'tema_tjsl.tema',
+                'program_kegiatan' => 'proposal_tjsl.program_kegiatan',
+            ];
+
+            if (array_key_exists($sortColumn, $allowedSortColumns)) {
+                $query->orderBy($allowedSortColumns[$sortColumn], $sortOrder);
+            } else {
+                // Default sort if column not allowed
+                $query->orderBy('proposal_tjsl.updated_at', 'desc');
+            }
+        } else {
+            $query->orderBy('proposal_tjsl.updated_at', 'desc');
+        }
 
         $data = $query->paginate($request->get('per_page', 10));
 
