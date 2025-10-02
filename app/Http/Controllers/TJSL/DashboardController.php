@@ -223,7 +223,7 @@ class DashboardController extends Controller
                 'proposal_tjsl.no_proposal as no_proposal',
                 'tema_tjsl.tema as sektor_bantuan',
                 'proposal_tjsl.program_kegiatan',
-            )
+            )->groupBy('proposal_tjsl.id', 'tema_tjsl.tema', 'proposal_tjsl.no_proposal', 'proposal_tjsl.program_kegiatan')
             ->orderBy('proposal_tjsl.id', 'desc');
 
         $data = $query->paginate($request->get('per_page', 10));
