@@ -1,19 +1,11 @@
-import DeleteButton from "@/Components/TJSL/Components/Buttons/DeleteButton";
 import DownloadButton from "@/Components/TJSL/Components/Buttons/DownloadButton";
-import EditButton from "@/Components/TJSL/Components/Buttons/EditButton";
-import RejectLetterButton from "@/Components/TJSL/Components/Buttons/Proposal/RejectLetterButton";
-import TakeoverButton from "@/Components/TJSL/Components/Buttons/TakeoverButton";
 import { CardFormWithSubTitle } from "@/Components/TJSL/Components/Cards/CardFormWithSubTitle";
-import CardNoHeader from "@/Components/TJSL/Components/Cards/CardNoHeader";
 import CardSideMenu from "@/Components/TJSL/Components/Cards/CardSideMenu";
 import WorkLogHistory from "@/Components/TJSL/Components/LogHistoryAno/WorkLogHistory";
-// import VerticalTableTJSL from "@/Components/TJSL/Components/Table/VerticalTableTJSL";
 import VerticalTableTJSL from "@/Components/PUMK/Components/Table/VerticalTableTJSL";
-import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import DetailTJSL from "@/Layouts/Components/DetailTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
-import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { usePage } from "@inertiajs/inertia-react";
 import React from "react";
 
@@ -72,8 +64,8 @@ const Detail = ({ proposal }: DetailProps) => {
             key === "stakeholder"
                 ? "Jenis Stakeholder"
                 : key
-                    .replace(/_/g, " ")
-                    .replace(/\b\w/g, (l) => l.toUpperCase()),
+                      .replace(/_/g, " ")
+                      .replace(/\b\w/g, (l) => l.toUpperCase()),
         key,
     }));
 
@@ -101,12 +93,12 @@ const Detail = ({ proposal }: DetailProps) => {
     const menuItems = [
         {
             title: "Stakeholder Pengusul",
-            description:
-                "Informasi mengenai data dari stakeholder pengusul",
+            description: "Informasi mengenai data dari stakeholder pengusul",
         },
         {
             title: "Lembaga Penerima Bantuan",
-            description: "Informasi mengenai data dari lembaga penerima bantuan",
+            description:
+                "Informasi mengenai data dari lembaga penerima bantuan",
         },
         {
             title: "Proposal",
@@ -194,7 +186,10 @@ const Detail = ({ proposal }: DetailProps) => {
                                 Detail Proposal
                             </div>
                             <div className="col-3 mt-3">
-                                <CardSideMenu items={menuItems} onSelect={setActiveMenu} />
+                                <CardSideMenu
+                                    items={menuItems}
+                                    onSelect={setActiveMenu}
+                                />
                             </div>
                             <div className="col-9 mt-3 mb-3">
                                 {activeMenu === 0 && (
@@ -209,7 +204,10 @@ const Detail = ({ proposal }: DetailProps) => {
                                     >
                                         <VerticalTableTJSL
                                             labels={stakeholderSectionLabels}
-                                            data={proposal.stakeholder_section || {}}
+                                            data={
+                                                proposal.stakeholder_section ||
+                                                {}
+                                            }
                                             addStyle={{
                                                 marginBottom: "0px",
                                             }}
@@ -255,7 +253,10 @@ const Detail = ({ proposal }: DetailProps) => {
                                                     key: "nib_lembaga_penyalur_bantuan",
                                                 },
                                             ]}
-                                            data={proposal.lembaga_penerima_section || {}} // <-- use backend data
+                                            data={
+                                                proposal.lembaga_penerima_section ||
+                                                {}
+                                            } // <-- use backend data
                                             addStyle={{
                                                 marginBottom: "0px",
                                             }}
@@ -278,117 +279,117 @@ const Detail = ({ proposal }: DetailProps) => {
                                             labels={
                                                 proposal.status != "Ditolak"
                                                     ? [
-                                                        {
-                                                            label: "Tahun Usulan Proposal",
-                                                            key: "tahun_proposal",
-                                                        },
-                                                        {
-                                                            label: "Nomor Proposal",
-                                                            key: "nomor_proposal",
-                                                        },
-                                                        {
-                                                            label: "Judul Proposal",
-                                                            key: "judul_proposal",
-                                                        },
-                                                        {
-                                                            label: "Tema Proposal",
-                                                            key: "tema_proposal",
-                                                        },
-                                                        {
-                                                            label: "Tanggal Proposal",
-                                                            key: "tanggal_proposal",
-                                                        },
-                                                        {
-                                                            label: "Deskripsi Singkat Proposal",
-                                                            key: "deskripsi_singkat_proposal",
-                                                        },
-                                                        {
-                                                            label: "Wilayah",
-                                                            key: "wilayah",
-                                                        },
-                                                        {
-                                                            label: "Jumlah Penerima Bantuan",
-                                                            key: "jumlah_penerima_bantuan",
-                                                        },
-                                                        {
-                                                            label: "Jumlah Bantuan yang Diajukan",
-                                                            key: "jumlah_bantuan_diajukan",
-                                                        },
-                                                        {
-                                                            label: "Email PIC PT.SMI",
-                                                            key: "email_pic",
-                                                        },
-                                                        {
-                                                            label: "Nama PIC PT.SMI",
-                                                            key: "nama_pic_pt_smi",
-                                                        },
-                                                        {
-                                                            label: "Program Kegiatan",
-                                                            key: "program_kegiatan",
-                                                        },
-                                                        {
-                                                            label: "Dokument Proposal",
-                                                            key: "dokumen_proposal",
-                                                        },
-                                                    ]
+                                                          {
+                                                              label: "Tahun Usulan Proposal",
+                                                              key: "tahun_proposal",
+                                                          },
+                                                          {
+                                                              label: "Nomor Proposal",
+                                                              key: "nomor_proposal",
+                                                          },
+                                                          {
+                                                              label: "Judul Proposal",
+                                                              key: "judul_proposal",
+                                                          },
+                                                          {
+                                                              label: "Tema Proposal",
+                                                              key: "tema_proposal",
+                                                          },
+                                                          {
+                                                              label: "Tanggal Proposal",
+                                                              key: "tanggal_proposal",
+                                                          },
+                                                          {
+                                                              label: "Deskripsi Singkat Proposal",
+                                                              key: "deskripsi_singkat_proposal",
+                                                          },
+                                                          {
+                                                              label: "Wilayah",
+                                                              key: "wilayah",
+                                                          },
+                                                          {
+                                                              label: "Jumlah Penerima Bantuan",
+                                                              key: "jumlah_penerima_bantuan",
+                                                          },
+                                                          {
+                                                              label: "Jumlah Bantuan yang Diajukan",
+                                                              key: "jumlah_bantuan_diajukan",
+                                                          },
+                                                          {
+                                                              label: "Email PIC PT.SMI",
+                                                              key: "email_pic",
+                                                          },
+                                                          {
+                                                              label: "Nama PIC PT.SMI",
+                                                              key: "nama_pic_pt_smi",
+                                                          },
+                                                          {
+                                                              label: "Program Kegiatan",
+                                                              key: "program_kegiatan",
+                                                          },
+                                                          {
+                                                              label: "Dokument Proposal",
+                                                              key: "dokumen_proposal",
+                                                          },
+                                                      ]
                                                     : [
-                                                        {
-                                                            label: "Tahun Usulan Proposal",
-                                                            key: "tahun_proposal",
-                                                        },
-                                                        {
-                                                            label: "Nomor Proposal",
-                                                            key: "nomor_proposal",
-                                                        },
-                                                        {
-                                                            label: "Judul Proposal",
-                                                            key: "judul_proposal",
-                                                        },
-                                                        {
-                                                            label: "Tema Proposal",
-                                                            key: "tema_proposal",
-                                                        },
-                                                        {
-                                                            label: "Tanggal Proposal",
-                                                            key: "tanggal_proposal",
-                                                        },
-                                                        {
-                                                            label: "Deskripsi Singkat Proposal",
-                                                            key: "deskripsi_singkat_proposal",
-                                                        },
-                                                        {
-                                                            label: "Wilayah",
-                                                            key: "wilayah",
-                                                        },
-                                                        {
-                                                            label: "Jumlah Penerima Bantuan",
-                                                            key: "jumlah_penerima_bantuan",
-                                                        },
-                                                        {
-                                                            label: "Jumlah Bantuan yang Diajukan",
-                                                            key: "jumlah_bantuan_diajukan",
-                                                        },
-                                                        {
-                                                            label: "Email PIC PT.SMI",
-                                                            key: "email_pic",
-                                                        },
-                                                        {
-                                                            label: "Nama PIC PT.SMI",
-                                                            key: "nama_pic_pt_smi",
-                                                        },
-                                                        {
-                                                            label: "Program Kegiatan",
-                                                            key: "program_kegiatan",
-                                                        },
-                                                        {
-                                                            label: "Dokument Proposal",
-                                                            key: "dokumen_proposal",
-                                                        },
-                                                        {
-                                                            label: "Dokument Penolakan",
-                                                            key: "dokumen_penolakan",
-                                                        },
-                                                    ]
+                                                          {
+                                                              label: "Tahun Usulan Proposal",
+                                                              key: "tahun_proposal",
+                                                          },
+                                                          {
+                                                              label: "Nomor Proposal",
+                                                              key: "nomor_proposal",
+                                                          },
+                                                          {
+                                                              label: "Judul Proposal",
+                                                              key: "judul_proposal",
+                                                          },
+                                                          {
+                                                              label: "Tema Proposal",
+                                                              key: "tema_proposal",
+                                                          },
+                                                          {
+                                                              label: "Tanggal Proposal",
+                                                              key: "tanggal_proposal",
+                                                          },
+                                                          {
+                                                              label: "Deskripsi Singkat Proposal",
+                                                              key: "deskripsi_singkat_proposal",
+                                                          },
+                                                          {
+                                                              label: "Wilayah",
+                                                              key: "wilayah",
+                                                          },
+                                                          {
+                                                              label: "Jumlah Penerima Bantuan",
+                                                              key: "jumlah_penerima_bantuan",
+                                                          },
+                                                          {
+                                                              label: "Jumlah Bantuan yang Diajukan",
+                                                              key: "jumlah_bantuan_diajukan",
+                                                          },
+                                                          {
+                                                              label: "Email PIC PT.SMI",
+                                                              key: "email_pic",
+                                                          },
+                                                          {
+                                                              label: "Nama PIC PT.SMI",
+                                                              key: "nama_pic_pt_smi",
+                                                          },
+                                                          {
+                                                              label: "Program Kegiatan",
+                                                              key: "program_kegiatan",
+                                                          },
+                                                          {
+                                                              label: "Dokument Proposal",
+                                                              key: "dokumen_proposal",
+                                                          },
+                                                          {
+                                                              label: "Dokument Penolakan",
+                                                              key: "dokumen_penolakan",
+                                                          },
+                                                      ]
                                             }
                                             data={proposalData}
                                             toCurrencyColumn={[]}
