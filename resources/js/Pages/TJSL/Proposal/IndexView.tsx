@@ -5,11 +5,7 @@ import { TableProposalViewColumns } from "@/Modules/TJSL/Data/Table";
 import TableTJSLPic from "@/Components/TJSL/Components/Table/TableTJSLPic";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { PermissionTJSL } from "@/Enums/PermissionTJSL";
-import {
-    StatusProposalKadiv,
-    StatusProposalTL,
-    StatusSurveiList,
-} from "@/Enums/StatusList";
+import { StatusProposalKadiv, StatusProposalTL } from "@/Enums/StatusList";
 
 const IndexView = () => {
     return (
