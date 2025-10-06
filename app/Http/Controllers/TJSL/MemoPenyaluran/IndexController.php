@@ -177,6 +177,7 @@ class IndexController extends Controller
                 'proposal_tjsl.no_proposal as no_proposal',
                 'lembaga_penerima_bantuan_tjsl.nama as nama_lembaga_penerima_bantuan',
                 'tema_tjsl.tema as tema',
+                'proposal_tjsl.program_kegiatan as program_kegiatan',
                 'assessment_tjsl.jumlah_bantuan_disetujui as anggaran_yang_disetujui',
             ])
             ->where('assessment_tjsl.tahun_penyaluran', $tahun)

@@ -176,6 +176,7 @@ export const TableFilterSektor = [
     { header: "Nomor Proposal", accessorKey: "no_proposal" },
     { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
     { header: "Sektor TJSL", accessorKey: "tema" },
+    { header: "Program Kegiatan", accessorKey: "program_kegiatan" },
     { header: "Anggaran Yang Disetujui", accessorKey: "anggaran_yang_disetujui" },
 ];
 
