@@ -71,7 +71,7 @@ const ProgressBar = ({
                         color: "white",
                     }}
                 >
-                    Progress Realisasi Dana Bantuan TJSL{" "}
+                    Progress Realisasi Dana Anggaran Bantuan TJSL{" "}
                     {data?.year ?? curYear}
                 </label>
                 {/* Last Updated + Filter (right) */}

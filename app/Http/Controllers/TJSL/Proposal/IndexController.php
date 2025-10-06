@@ -28,6 +28,7 @@ use Inertia\Inertia;
 use ZipArchive;
 use Illuminate\Support\Facades\File;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Storage;
 
 class IndexController extends Controller
 {
@@ -659,6 +660,16 @@ class IndexController extends Controller
         // Add: jumlah_bantuan_diajukan for proposalData
         $jumlah_bantuan_diajukan = $proposal->jumlah_bantuan ?? '';
 
+        $dokumenList = [];
+        if ($proposal->dokument) {
+            foreach (json_decode($proposal->dokument) as $doc) {
+                $dokumenList[] = [
+                    'name' => $doc,
+                    'url' => Storage::url('uploads/tjsl/proposal/' . $doc)
+                ];
+            }
+        }
+
         $render = [
             "id" => $proposal->id,
             "status" => $proposal->Status->status,
@@ -673,7 +684,8 @@ class IndexController extends Controller
             "jumlah_penerima_bantuan" => $proposal->jumlah_penerima_bantuan,
             "email_pic" => $proposal->users->email,
             "nama_pic_pt_smi" => $proposal->users->name,
-            "dokument" => (empty($proposal->dokument)) ? "" : implode(";", json_decode($proposal->dokument)),
+            "dokument" => $dokumenList,
+            // "dokument" => (empty($proposal->dokument)) ? "" : implode(";", json_decode($proposal->dokument)),
             "tanggal_proposal" => Carbon::parse($proposal->tanggal_proposal)->format('d-m-Y'),
             "users_pic_id" => $proposal->users_pic_id,
             "nama_lembaga_penerima_bantuan" => $proposal->lembagaPenerimaBantuan->nama ?? '',
@@ -684,7 +696,6 @@ class IndexController extends Controller
             "dokumen_penolakan" => 'Surat_Penolakan_' . ($proposal->lembagaPenerimaBantuan->nama ?? 'proposal') . '.pdf'
         ];
 
-// dd( $render);
         return Inertia::render('TJSL/Proposal/ViewOnly/Detail', [
             'active'      => 'proposal',
             'proposal'    => $render,

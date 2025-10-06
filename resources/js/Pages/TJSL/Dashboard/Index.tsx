@@ -132,7 +132,7 @@ const Index = () => {
                             <div>
                                 <div className="d-flex justify-content-between">
                                     <div className="fs-7 fw-bold">
-                                        Alokasi, Realisasi & Komitmen Anggaran TJSL
+                                        Alokasi, Realisasi & Komitmen Anggaran Bantuan TJSL
                                     </div>
                                     <div
                                         className="d-flex align-items-center mb-3 p-2"
@@ -205,7 +205,7 @@ const Index = () => {
                             }}
                         >
                             <label>
-                                <b>Persentase Alokasi Anggaran TJSL</b>
+                                <b>Persentase Alokasi Anggaran Bantuan TJSL</b>
                             </label>
                             <DonutChart
                                 chartData={donutData.alokasi}
@@ -226,7 +226,7 @@ const Index = () => {
                             }}
                         >
                             <label>
-                                <b>Persentase Komitmen Anggaran TJSL</b>
+                                <b>Persentase Komitmen Anggaran Bantuan TJSL</b>
                             </label>
                             <DonutChart
                                 chartData={donutData.komitmen}
@@ -246,7 +246,7 @@ const Index = () => {
                             }}
                         >
                             <label>
-                                <b>Persentase Realisasi Anggaran TJSL</b>
+                                <b>Persentase Realisasi Anggaran Bantuan TJSL</b>
                             </label>
                             <DonutChart
                                 chartData={donutData.realisasi}
