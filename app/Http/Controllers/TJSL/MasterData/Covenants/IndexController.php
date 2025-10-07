@@ -5,6 +5,7 @@ namespace App\Http\Controllers\TJSL\MasterData\Covenants;
 use App\Domain\TJSL\LogHistory\Models\LogHistoryTjsl;
 use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
 use App\Domain\TJSL\MasterData\Models\Covenant;
+use App\Domain\TJSL\MasterData\Models\GeneralSetting;
 use App\Domain\TJSL\MasterData\Models\Modules;
 use App\Domain\TJSL\MasterData\Models\Proposal;
 use App\Domain\TJSL\MasterData\Models\StatusTJSL;
@@ -148,6 +149,36 @@ class IndexController extends Controller
         // Get proposal IDs that have already been used in covenants
         $usedProposalIds = Covenant::pluck('proposal_id')->filter()->unique();
 
+        //get settings
+        $covenantNameSettings = GeneralSetting::where('name', 'covenantNameSettings')->first();
+        $covenantDokumentTypeSettings = GeneralSetting::where('name', 'covenantDokumentTypeSettings')->first();
+
+        $optionsName = [];
+        if ($covenantNameSettings) {
+            $names = json_decode($covenantNameSettings->value, true);
+            if (is_array($names)) {
+            foreach ($names as $name) {
+                $optionsName[] = [
+                'value' => $name,
+                'label' => $name,
+                ];
+            }
+            }
+        }
+
+        $optionsDokumenType = [];
+        if ($covenantDokumentTypeSettings) {
+            $dokumens = json_decode($covenantDokumentTypeSettings->value, true);
+            if (is_array($dokumens)) {
+            foreach ($dokumens as $dokumen) {
+                $optionsDokumenType[] = [
+                'value' => $dokumen,
+                'label' => $dokumen,
+                ];
+            }
+            }
+        }
+
         Proposal::with('lembagaPenerimaBantuan', 'assessment.tema', 'suratPernyataan.perjanjianKerjaSama')
             ->whereHas('suratPernyataan.perjanjianKerjaSama', function ($query) use ($statusTjsl) {
                 $query->where('status_id', $statusTjsl->id);
@@ -167,7 +198,9 @@ class IndexController extends Controller
             });
 
         return Inertia::render("TJSL/MasterData/Covenant/Create", [
-            'proposals' => $proposals
+            'proposals' => $proposals,
+            'covenantNameSettings' => $optionsName,
+            'covenantDokumentTypeSettings' => $optionsDokumenType,
         ]);
     }
 
