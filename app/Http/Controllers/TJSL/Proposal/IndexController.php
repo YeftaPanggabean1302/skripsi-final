@@ -161,6 +161,8 @@ class IndexController extends Controller
             $permission = $user->role->permissions->pluck('key');
         }
 
+        $statusDitolak = StatusTJSL::where('status', 'Ditolak')->first();
+
         $query = ProposalModels::query()
             ->select([
                 'proposal_tjsl.id',
@@ -184,7 +186,7 @@ class IndexController extends Controller
 
         // Filter by permission
         if (empty($request->input('status')) && $permission->isNotEmpty() && $permission->contains('tjsl-proposal-signature')) {
-            $query->where('proposal_tjsl.status_proposal_id', 6); // Ditolak
+            $query->where('proposal_tjsl.status_proposal_id', $statusDitolak->id);
         }
 
         if (empty($request->input('status')) && $permission->isNotEmpty() && $permission->contains('tjsl-proposal-approve')) {
@@ -225,7 +227,8 @@ class IndexController extends Controller
                 $status = ($request->input('status') == 11) ? 0 : $request->input('status');
 
                 // If user has signature permission, filter by status_tanda_tangan_id
-                $query->where('proposal_tjsl.status_tanda_tangan_id', $status);
+                $query->where('proposal_tjsl.status_tanda_tangan_id', $status)
+                ->where('proposal_tjsl.status_proposal_id', $statusDitolak->id);
             endif;
         }
 
@@ -310,7 +313,7 @@ class IndexController extends Controller
 
         // Filter by permission
         if (empty($request->input('status')) && $permission->isNotEmpty() && $permission->contains('tjsl-proposal-signature')) {
-            $query->where('proposal_tjsl.status_proposal_id', 6); // Ditolak
+            $query->whereIn('proposal_tjsl.status_proposal_id', [3, 5, 6]); // Ditolak
         }
 
         if (empty($request->input('status')) && $permission->isNotEmpty() && $permission->contains('tjsl-proposal-approve')) {
