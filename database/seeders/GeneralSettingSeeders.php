@@ -40,8 +40,38 @@ class GeneralSettingSeeders extends Seeder
         } else {
             GeneralSetting::create([
                 'name' => 'suratPernyataanMemerlukanPKS',
-                'type' => 'string',
+                'type' => 'text',
                 'value' => '50000000',
+                'created_by' => 1,
+                'updated_by' => 1,
+            ]);
+        }
+
+        // covenant
+        if (GeneralSetting::where('name', 'covenantNameSettings')->exists()) {
+        } else {
+            GeneralSetting::create([
+                'name' => 'covenantNameSettings',
+                'type' => 'option',
+                'value' => json_encode([
+                    'Laporan Monitoring Penyaluran Bantuan',
+                    'Laporan Penyelesaian Kegiatan Serta Dokumentasi',
+                    'Lainnya'
+                ], JSON_UNESCAPED_UNICODE),
+                'created_by' => 1,
+                'updated_by' => 1,
+            ]);
+        }
+        if (GeneralSetting::where('name', 'covenantDokumentTypeSettings')->exists()) {
+        } else {
+            GeneralSetting::create([
+                'name' => 'covenantDokumentTypeSettings',
+                'type' => 'option',
+                'value' => json_encode([
+                    'Laporan Monitoring',
+                    'Laporan Akhir',
+                    'Lainnya'
+                ], JSON_UNESCAPED_UNICODE),
                 'created_by' => 1,
                 'updated_by' => 1,
             ]);

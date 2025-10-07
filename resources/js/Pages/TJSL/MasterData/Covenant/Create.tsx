@@ -233,6 +233,16 @@ const Create = () => {
         if (props && props.proposals) {
             setProposalOptions(props.proposals);
         }
+
+        if (props && props.covenantNameSettings) {
+            namaCovenantOptions.splice(0, namaCovenantOptions.length); // clear existing options
+            namaCovenantOptions.push(...props.covenantNameSettings);
+        }
+
+        if (props && props.covenantDokumentTypeSettings) {
+            namaDokumenOptions.splice(0, namaDokumenOptions.length); // clear existing options
+            namaDokumenOptions.push(...props.covenantDokumentTypeSettings);
+        }
     }, [props]);
 
     // fetch and populate form when a proposal is selected
@@ -474,11 +484,10 @@ const Create = () => {
                                 loading={loading}
                                 clearOnBlur={true}
                                 style={{ borderRadius: "8px" }}
-                                className={`fs-9 ${
-                                    errors.proposal_id
-                                        ? "form-control is-invalid"
-                                        : ""
-                                }`}
+                                className={`fs-9 ${errors.proposal_id
+                                    ? "form-control is-invalid"
+                                    : ""
+                                    }`}
                             />
                             {errors.proposal_id && (
                                 <div
