@@ -132,7 +132,7 @@ const Edit = () => {
                 proposalData.lembaga_penerima_section?.nama_pengusul || "",
             email_lembaga_penerima_bantuan:
                 proposalData.lembaga_penerima_section
-                    ?.email_lembaga_penyalur_bantuan || "",
+                    ?.email_lembaga_penerima_bantuan || "",
             alamat_penerima_bantuan:
                 proposalData.lembaga_penerima_section?.alamat || "",
             npwp_lembaga_penerima_bantuan:
@@ -2201,7 +2201,7 @@ const Edit = () => {
                             addClass="mr-2 ml-3"
                             redirect={`${RouteTJSL.DetailProposal}/${form.proposal.id}`}
                         />
-                        <DraftButton
+                        {/* <DraftButton
                             url={EndPointRouteTJSL.ProposalUpdate}
                             addClass="mr-2"
                             data={{
@@ -2213,7 +2213,7 @@ const Edit = () => {
                             setFieldError={(field, message) =>
                                 setFieldError("proposal", field, message)
                             }
-                        />
+                        /> */}
                         <SubmitButton
                             data={{
                                 form: getFlatForm(form),

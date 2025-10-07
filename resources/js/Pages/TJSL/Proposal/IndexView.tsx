@@ -22,8 +22,8 @@ const IndexView = () => {
                 apiEndpoint={`${EndPointRouteTJSL.ProposalListView}`}
                 showStatusFilter={true}
                 showYearFilter={true}
-                yearFormatColumn={[""]}
-                dateFormatColumn={[""]}
+                yearFormatColumn={["tahun"]}
+                dateFormatColumn={["tanggal_proposal"]}
                 showButtonAdd={false}
                 showPicFilter={PermissionCheck([
                     PermissionTJSL.tjslProposalApprove.toString(),
