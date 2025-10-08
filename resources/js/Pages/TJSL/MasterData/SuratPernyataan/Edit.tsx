@@ -54,13 +54,15 @@ interface IFormState {
     tanggal_surat_pernyataan?: string;
     images?: File[] | null;
     diperlukan_pks?: string;
+    covenant_id?: number;
     disabledRadio?: boolean;
 }
 
 const Edit = () => {
     const { props } = usePage();
     // Fix: force type-cast with unknown for Inertia.js props
-    const { details, tahunPenerimaanBantuan, proposals } = (usePage().props as unknown as IPageProps);
+    const { details, tahunPenerimaanBantuan, proposals } = usePage()
+        .props as unknown as IPageProps;
 
     // Pre-fill form state from details
     const [formState, setFormState] = useState<IFormState>({
@@ -70,7 +72,10 @@ const Edit = () => {
         tanggal_surat_pernyataan: details.tanggal_surat_pernyataan || "",
         images: null, // new upload only
         diperlukan_pks: details.diperlukan_pks === 1 ? "ya" : "tidak",
-        disabledRadio: details.diperlukan_pks === 1 ? true : false, // Disable radio if sudah ada PKS
+        disabledRadio:
+            details.diperlukan_pks === 1 || details.covenant_id != 0
+                ? true
+                : false, // Disable radio if sudah ada PKS
     });
 
     // For showing existing files (not used as prop)
@@ -87,12 +92,13 @@ const Edit = () => {
 
     const [detailsState, setDetailsState] = useState(details);
 
-    const handleChange = (key: keyof IFormState) => (value: string | File[] | null) => {
-        setFormState((prevState) => ({
-            ...prevState,
-            [key]: value,
-        }));
-    };
+    const handleChange =
+        (key: keyof IFormState) => (value: string | File[] | null) => {
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+            }));
+        };
 
     // Fix: restrict handleChange for date input
     const handleDateChange = (key: keyof IFormState) => (value: string) => {
@@ -121,10 +127,12 @@ const Edit = () => {
 
     // Proposal select: only allow current proposal, disable change
     // const proposalOptions = proposals.filter((p) => p.proposal_id === details.proposal_id);
-    const proposalOptions: (IProposalOption & { id: number })[] = proposals.map((p) => ({
-        ...p,
-        id: p.proposal_id,
-    }));
+    const proposalOptions: (IProposalOption & { id: number })[] = proposals.map(
+        (p) => ({
+            ...p,
+            id: p.proposal_id,
+        }),
+    );
 
     const formatValue = (value: string | number) => {
         const numberValue = parseFloat(
@@ -133,9 +141,9 @@ const Edit = () => {
         return isNaN(numberValue)
             ? ""
             : numberValue.toLocaleString("id-ID", {
-                minimumFractionDigits: 0,
-                maximumFractionDigits: 2,
-            });
+                  minimumFractionDigits: 0,
+                  maximumFractionDigits: 2,
+              });
     };
 
     // Fetch proposal details when proposal_id changes
@@ -163,7 +171,13 @@ const Edit = () => {
                             ...prev,
                             disabledRadio: true,
                         }));
-                        wording = "Perjanjian Kerja Sama harus dibuat jika nominal yang disetujui diatas Rp. " + formatValue(props.suratPernyataanMemerlukanPKS as string | number);
+                        wording =
+                            "Perjanjian Kerja Sama harus dibuat jika nominal yang disetujui diatas Rp. " +
+                            formatValue(
+                                props.suratPernyataanMemerlukanPKS as
+                                    | string
+                                    | number,
+                            );
                     }
                 } else {
                     setFormState((prev) => ({
@@ -180,25 +194,28 @@ const Edit = () => {
                     no_proposal: data.no_proposal || "",
                     tahun_penerimaan_bantuan: data.tahun || "",
                     images: data.dokument || null, // Reset images for new upload
-                    tanggal_surat_pernyataan: data.tanggal_surat_pernyataan || "",
+                    tanggal_surat_pernyataan:
+                        data.tanggal_surat_pernyataan || "",
                 }));
 
                 // set details ISuratPernyataanDetails
                 setDetailsState((prev) => ({
                     ...prev,
-                    nama_lembaga_penerima_bantuan: data.nama_lembaga_penerima_bantuan || "",
-                    alamat_lembaga_penerima_bantuan: data.alamat_lembaga_penerima_bantuan || "",
+                    nama_lembaga_penerima_bantuan:
+                        data.nama_lembaga_penerima_bantuan || "",
+                    alamat_lembaga_penerima_bantuan:
+                        data.alamat_lembaga_penerima_bantuan || "",
                     nama_file_assessment: data.nama_file_assessment || "",
                     nominal_yang_disetujui: data.nominal_yang_disetujui || "",
                     tanggal_assessment: data.tanggal_assessment || "",
-                    tanggal_surat_pernyataan: data.tanggal_surat_pernyataan || "",
+                    tanggal_surat_pernyataan:
+                        data.tanggal_surat_pernyataan || "",
                     sektor_tjsl: data.sektor_tjsl || "",
                     program_kegiatan: data.program_kegiatan || "",
                     pic_pt_smi: data.pic_pt_smi || "",
                     dokument: data.dokument || [],
                     wording: wording || "",
                 }));
-
             } catch (error) {
                 // Handle error (optional)
                 setFieldError("no_proposal", "Gagal mengambil data proposal");
@@ -219,7 +236,10 @@ const Edit = () => {
         <MainTJSL
             header="Surat Pernyataan"
             title="Daftar Surat Pernyataan"
-            secondTitle={["Lihat Detil Surat Pernyataan", "Edit Surat Pernyataan"]}
+            secondTitle={[
+                "Lihat Detil Surat Pernyataan",
+                "Edit Surat Pernyataan",
+            ]}
             titleLinks={[
                 RouteTJSL.SuratPernyataan,
                 `${RouteTJSL.DetailSuratPernyataan}/${details.id}`,
@@ -260,7 +280,9 @@ const Edit = () => {
                             type="text"
                             label="Nama Lembaga Penerima Bantuan"
                             name="nama_lembaga_penerima_bantuan"
-                            value={detailsState.nama_lembaga_penerima_bantuan || ""}
+                            value={
+                                detailsState.nama_lembaga_penerima_bantuan || ""
+                            }
                             errorMessage={errors.nama_lembaga_penerima_bantuan}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
@@ -272,8 +294,13 @@ const Edit = () => {
                             type="text"
                             label="Alamat Lembaga Penerima Bantuan"
                             name="alamat_lembaga_penerima_bantuan"
-                            value={detailsState.alamat_lembaga_penerima_bantuan || ""}
-                            errorMessage={errors.alamat_lembaga_penerima_bantuan}
+                            value={
+                                detailsState.alamat_lembaga_penerima_bantuan ||
+                                ""
+                            }
+                            errorMessage={
+                                errors.alamat_lembaga_penerima_bantuan
+                            }
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
                             readOnly={true}
@@ -328,7 +355,9 @@ const Edit = () => {
                             name="tanggal_surat_pernyataan"
                             placeholder="Pilih tanggal surat pernyataan"
                             value={formState.tanggal_surat_pernyataan}
-                            onChange={handleDateChange("tanggal_surat_pernyataan")}
+                            onChange={handleDateChange(
+                                "tanggal_surat_pernyataan",
+                            )}
                             errorMessage={errors.tanggal_surat_pernyataan}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
@@ -415,7 +444,11 @@ const Edit = () => {
                         <div className="form-group">
                             <CancelButton addClass="fs-8" />
                             <SubmitButton
-                                data={{ form: formState, status: "Selesai", details: details.id }}
+                                data={{
+                                    form: formState,
+                                    status: "Selesai",
+                                    details: details.id,
+                                }}
                                 url={`${EndPointRouteTJSL.SuratPernyataanUpdate}`}
                                 addClass="ml-2 fs-8"
                                 setFieldError={setFieldError}

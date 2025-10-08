@@ -499,7 +499,7 @@ class IndexController extends Controller
 
         $allTerpenuhi = $covenant->covenantDetails()->whereHas('status', function ($q) {
             $q->where('status', 'Terpenuhi');
-        })->count() === $covenant->covenantDetails()->count();
+        })->count() + 1 === $covenant->covenantDetails()->count();
 
         DB::beginTransaction();
 
