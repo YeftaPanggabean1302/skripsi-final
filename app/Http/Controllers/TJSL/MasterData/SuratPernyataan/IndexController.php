@@ -7,6 +7,7 @@ use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
 use App\Domain\TJSL\MasterData\Models\GeneralSetting;
 use App\Domain\TJSL\MasterData\Models\SuratPernyataan;
 use App\Domain\TJSL\LogHistory\Models\LogHistoryTjsl;
+use App\Domain\TJSL\MasterData\Models\Covenant;
 use App\Domain\TJSL\MasterData\Models\PksTjsl;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -289,6 +290,7 @@ class IndexController extends Controller
             'program_kegiatan' => $getDataSP->proposal->program_kegiatan ?? '',
             'pic_pt_smi' => $getDataSP->users->name ?? '',
             'status' => $getDataSP->status->status ?? '',
+            'covenant_id' => 0,
         ];
 
         if (empty($details)) {
@@ -320,6 +322,13 @@ class IndexController extends Controller
                 'no_proposal' => $getDataSP->proposal->no_proposal . ' - ' . ($getDataSP->proposal->lembagaPenerimaBantuan->nama ?? 'Tidak Diketahui'),
             ]
         ]);
+
+        // Get Covenant if exist
+        $covenant = Covenant::where('proposal_id', $getDataSP->proposal_id)->first();
+
+        if ($covenant) :
+            $details['covenant_id'] = $covenant->id;
+        endif;
 
         $suratPernyataanMemerlukanPKS = json_decode(getSettingTJSL('suratPernyataanMemerlukanPKS'), true);
 
