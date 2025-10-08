@@ -105,6 +105,8 @@ const Create = () => {
     const handlePenyaluranKeChange = async (selected) => {
         const value = selected?.[0]?.value || null;
         handleMemoPenyaluranChange("penyaluran_ke")(value);
+
+        // keep immediate UX: set jumlah from precomputed prop if available
         if (value) {
             const found = jumlahAnggaranPerTermin.find(
                 (item) => String(item.penyaluran_ke) === String(value),
@@ -144,58 +146,140 @@ const Create = () => {
         }
     }, [props.memoPayungs]);
 
+    // helper: fetch all items from possibly paginated endpoint
+    const fetchAllItemsFromEndpoint = async (baseUrl: string) => {
+        try {
+            const first = await Axios.get(baseUrl);
+            // handle Laravel-style paginated response: first.data.data may be object with .data array
+            const payload = first?.data?.data ?? first?.data;
+            if (Array.isArray(payload)) {
+                return payload;
+            }
+            if (payload && Array.isArray(payload.data)) {
+                let items = payload.data.slice();
+                const lastPage = payload.last_page || payload.lastPage || 1;
+                if (lastPage > 1) {
+                    const sep = baseUrl.includes("?") ? "&" : "?";
+                    const requests = [];
+                    for (let p = 2; p <= lastPage; p++) {
+                        requests.push(Axios.get(`${baseUrl}${sep}page=${p}`));
+                    }
+                    const rest = await Promise.all(requests);
+                    rest.forEach((r) => {
+                        const pd = r?.data?.data ?? r?.data;
+                        if (Array.isArray(pd)) items = items.concat(pd);
+                        else if (pd && Array.isArray(pd.data))
+                            items = items.concat(pd.data);
+                    });
+                }
+                return items;
+            }
+            // fallback: if response root is array or single object
+            if (Array.isArray(first?.data)) return first.data;
+            return [];
+        } catch {
+            return [];
+        }
+    };
+
+    // Single request to the table endpoint to compute total and derive sektor options.
     useEffect(() => {
-        if (!tableApiEndpoint) {
+        const penyaluranKe = formMemoPenyaluran.penyaluran_ke;
+        const tahun = formMemoPenyaluran.tahun;
+
+        if (penyaluranKe) {
+            const url = `${RouteTJSL.DetailMemoPenyaluranSektor}?penyaluran_ke=${penyaluranKe}&tahun=${tahun}`;
+            setTableApiEndpoint(url);
+            setLoading(true);
+
+            (async () => {
+                try {
+                    const allItems = await fetchAllItemsFromEndpoint(url);
+
+                    // derive unique sektor options from returned items (fallback empty)
+                    const temas = Array.isArray(allItems)
+                        ? Array.from(
+                              new Set(
+                                  allItems.map((it) => it.tema).filter(Boolean),
+                              ),
+                          )
+                        : [];
+                    const sektorOptions = temas.map((t) => ({
+                        value: t,
+                        label: t,
+                    }));
+                    setSektorOption(sektorOptions);
+
+                    // compute total anggaran_yang_disetujui from all items
+                    const total = Array.isArray(allItems)
+                        ? allItems.reduce((sum, item) => {
+                              const val = parseFloat(
+                                  item.anggaran_yang_disetujui || 0,
+                              );
+                              return sum + (isNaN(val) ? 0 : val);
+                          }, 0)
+                        : 0;
+
+                    // Only overwrite jumlah_anggaran_total when API returns a meaningful (>0) total.
+                    if (total > 0) {
+                        setFormMemoPenyaluran((prev) => ({
+                            ...prev,
+                            jumlah_anggaran_total: String(total),
+                        }));
+                    } else {
+                        // preserve immediate value or fallback to jumlahAnggaranPerTermin if available
+                        setFormMemoPenyaluran((prev) => {
+                            if (prev.jumlah_anggaran_total) return prev;
+                            const found = jumlahAnggaranPerTermin.find(
+                                (item) =>
+                                    String(item.penyaluran_ke) ===
+                                    String(penyaluranKe),
+                            );
+                            if (found && found.jumlah_anggaran_total) {
+                                return {
+                                    ...prev,
+                                    jumlah_anggaran_total:
+                                        found.jumlah_anggaran_total,
+                                };
+                            }
+                            return prev;
+                        });
+                    }
+                } catch {
+                    // on error preserve UX (don't overwrite existing jumlah)
+                    setFormMemoPenyaluran((prev) => {
+                        if (prev.jumlah_anggaran_total) return prev;
+                        const found = jumlahAnggaranPerTermin.find(
+                            (item) =>
+                                String(item.penyaluran_ke) ===
+                                String(penyaluranKe),
+                        );
+                        if (found && found.jumlah_anggaran_total) {
+                            return {
+                                ...prev,
+                                jumlah_anggaran_total:
+                                    found.jumlah_anggaran_total,
+                            };
+                        }
+                        return prev;
+                    });
+                } finally {
+                    setLoading(false);
+                }
+            })();
+        } else {
+            setTableApiEndpoint("");
+            setSektorOption([]);
             setFormMemoPenyaluran((prev) => ({
                 ...prev,
                 jumlah_anggaran_total: "0",
             }));
-            return;
         }
-        setLoading(true);
-        Axios.get(tableApiEndpoint)
-            .then((res) => {
-                const data = res?.data?.data?.data || [];
-                // SUM anggaran_yang_disetujui
-                const total = data.reduce((sum, item) => {
-                    const val = parseFloat(item.anggaran_yang_disetujui || 0);
-                    return sum + (isNaN(val) ? 0 : val);
-                }, 0);
-                setFormMemoPenyaluran((prev) => ({
-                    ...prev,
-                    jumlah_anggaran_total: total.toString(),
-                }));
-            })
-            .catch(() => {
-                setFormMemoPenyaluran((prev) => ({
-                    ...prev,
-                    jumlah_anggaran_total: "0",
-                }));
-            })
-            .finally(() => setLoading(false));
-    }, [tableApiEndpoint]);
-
-    useEffect(() => {
-        if (formMemoPenyaluran.penyaluran_ke) {
-            setTableApiEndpoint(
-                `${RouteTJSL.DetailMemoPenyaluranSektor}?penyaluran_ke=${formMemoPenyaluran.penyaluran_ke}&tahun=${formMemoPenyaluran.tahun}`,
-            );
-
-            Axios.get(
-                `${EndPointRouteTJSL.MemoPenyaluranGetSektorName}?penyaluran_ke=${formMemoPenyaluran.penyaluran_ke}&tahun=${formMemoPenyaluran.tahun}`,
-            )
-                .then((res) => {
-                    const sektorOptions = (res.data || []).map((item) => ({
-                        value: item.tema,
-                        label: item.tema,
-                    }));
-                    setSektorOption(sektorOptions);
-                })
-                .catch(() => setSektorOption([]));
-        } else {
-            setTableApiEndpoint("");
-        }
-    }, [formMemoPenyaluran.penyaluran_ke]);
+    }, [
+        formMemoPenyaluran.penyaluran_ke,
+        formMemoPenyaluran.tahun,
+        jumlahAnggaranPerTermin,
+    ]);
 
     return (
         <>

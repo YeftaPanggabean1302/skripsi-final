@@ -74,22 +74,54 @@ class ReminderCovenantJatuhTempoTjsl extends Command
                 if (!$dueDate) {
                     continue;
                 }
+
+                // Exact due date handling (H-0)
                 $daysRemaining = (strtotime($dueDate) - strtotime(date('Y-m-d'))) / 86400;
 
-                // Only send on the exact due date; change to in_array($daysRemaining,[0,1,2,3]) if needed.
                 if (in_array($daysRemaining, [0])) {
                     $this->covenantDueReminderService->sendDueReminder($covenant, $detail, $daysRemaining);
                 }
 
-                if (in_array($daysRemaining, [1, 2, 3])) {
-                    $dataSystemNotification = [
-                        'requestable_type' => $covenant::class,
-                        'requestable_id' => $covenant->id,
-                        'message' => 'Dokumen Covenant ' . ($detail->nama_dokumen ?? $detail->name ?? 'Dokumen Covenant') . ' akan jatuh tempo pada ' . date('d-m-Y', strtotime($dueDate)) . '.' . ($daysRemaining > 0 ? ' (' . $daysRemaining . ' hari lagi)' : '') . '<a style="color: #007bff;" href="' . route('tjsl.covenant.detail', $covenant->id) . '"> Lihat Detail</a>',
-                        'to_user' => json_encode([$covenant->created_by]),
-                    ];
+                // Compute adjusted business-day notification dates for H-1, H-2, H-3
+                $scheduledDates = []; // keyed by N => 'Y-m-d'
+                $lastScheduled = null; // keep track to avoid collisions (must be strictly earlier)
 
-                    ReminderTJSl::create($dataSystemNotification);
+                for ($n = 1; $n <= 3; $n++) {
+                    $dt = new \DateTime($dueDate);
+                    $dt->modify("-{$n} days");
+
+                    // If it falls on weekend, move earlier to previous weekday
+                    while (in_array((int)$dt->format('N'), [6, 7])) {
+                        $dt->modify('-1 day');
+                    }
+
+                    // Ensure this scheduled date is strictly earlier than the previously scheduled (smaller n)
+                    // If not, move earlier until it becomes strictly earlier and lands on a weekday.
+                    while ($lastScheduled && $dt->format('Y-m-d') >= $lastScheduled) {
+                        $dt->modify('-1 day');
+                        while (in_array((int)$dt->format('N'), [6, 7])) {
+                            $dt->modify('-1 day');
+                        }
+                    }
+
+                    $scheduledDates[$n] = $dt->format('Y-m-d');
+                    $lastScheduled = $scheduledDates[$n];
+                }
+
+                // If today matches any of the scheduledDates, create system notification with correct "hari lagi"
+                $today = date('Y-m-d');
+                $testData = [];
+
+                foreach ([1, 2, 3] as $n) {
+                    if (isset($scheduledDates[$n]) && $scheduledDates[$n] === $today) {
+                        $dataSystemNotification = [
+                            'requestable_type' => $covenant::class,
+                            'requestable_id' => $covenant->id,
+                            'message' => 'Dokumen Covenant ' . ($detail->nama_dokumen ?? $detail->name ?? 'Dokumen Covenant') . ' akan jatuh tempo pada ' . date('d-m-Y', strtotime($dueDate)) . '. (' . $n . ' hari lagi) <a style="color: #007bff;" href="' . route('tjsl.covenant.detail', $covenant->id) . '"> Lihat Detail</a>',
+                            'to_user' => json_encode([$covenant->created_by]),
+                        ];
+                        ReminderTJSl::create($dataSystemNotification);
+                    }
                 }
             }
         };
