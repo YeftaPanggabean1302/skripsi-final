@@ -1,10 +1,11 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\TJSL;
 
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
 use App\Domain\IAM\Models\User;
+use App\Domain\TJSL\Notification\ReminderTJSl;
 
 class ProposalApprovalNotificationService
 {
@@ -33,5 +34,17 @@ class ProposalApprovalNotificationService
         } catch (\Exception $e) {
             Log::error('Error sending approval email: ' . $e->getMessage());
         }
+    }
+
+    public function sendSystemNotification($proposal, $recipients, $message)
+    {
+        $dataSystemNotification = [
+            'requestable_type' => $proposal::class,
+            'requestable_id' => $proposal->id,
+            'message' => $message,
+            'to_user' => json_encode($recipients),
+        ];
+
+        ReminderTJSl::create($dataSystemNotification);
     }
 }

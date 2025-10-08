@@ -26,32 +26,10 @@ const MainTJSL: React.FC<MainProps> = ({
     hasSecondTitle = true,
     titleLinks = [],
 }) => {
-    const segment = window.location.pathname.split("/");
-    const currentRoutes = segment[2];
-
-    const currentRoutesTwo = segment[3];
-    const showDokument = [
-        "assessment",
-        "memo-penyalur",
-        "pks",
-        "verifikasi",
-        "fpkk",
-        "spm-pum",
-    ];
-
     const { props } = usePage(); // Destructure the props object
     const [isOpen, setIsOpen] = useState(false);
     const [newNotification, setnewNotification] = useState(false);
     const [reminderList, setReminderList] = useState([]);
-
-    const handleToggle = () => {
-        setIsOpen(!isOpen);
-    };
-
-    const logoutHandler = () => {
-        const isOk = confirm("Are you sure to logout?");
-        if (isOk) Inertia.post(EndpointRoute.Logout, {}, { replace: true });
-    };
 
     const Toast = Swal.mixin({
         toast: true,
@@ -64,29 +42,6 @@ const MainTJSL: React.FC<MainProps> = ({
         timer: 3000, // 3 seconds
         timerProgressBar: true,
     });
-
-    const ReadAllReminder = () => {
-        // Get the current reminders from the state
-        const updatedReminderList = reminderList.map((reminder) => ({
-            ...reminder,
-            is_read: true, // Mark all reminders as read
-        }));
-
-        // Update the state with the new reminder list
-        setReminderList(updatedReminderList);
-
-        // Update local storage to reflect that all reminders have been read
-        const readNotifications = updatedReminderList.map(
-            (reminder) => reminder.id,
-        );
-        localStorage.setItem(
-            "readNotifications",
-            JSON.stringify(readNotifications),
-        );
-
-        // Update the newNotification state to false since all are read
-        setnewNotification(false);
-    };
 
     const checkAllReadedReminder = (reminderListParams: any) => {
         // Check if reminder is already read on localstorage
@@ -135,7 +90,10 @@ const MainTJSL: React.FC<MainProps> = ({
             Toast.fire({
                 icon: "success", // Icon type: success
                 iconColor: "#016a4b",
-                title: typeof props?.success === "string" ? props.success : String(props.success),
+                title:
+                    typeof props?.success === "string"
+                        ? props.success
+                        : String(props.success),
             });
         }
 
@@ -161,7 +119,10 @@ const MainTJSL: React.FC<MainProps> = ({
             } else {
                 Toast.fire({
                     icon: "error",
-                    title: typeof props.error === "string" ? props.error : String(props.error),
+                    title:
+                        typeof props.error === "string"
+                            ? props.error
+                            : String(props.error),
                 });
             }
         }

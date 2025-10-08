@@ -18,7 +18,9 @@ use App\Domain\TJSL\Traits\Ldap;
 use App\Domain\TJSL\Traits\Proposal;
 use App\Http\Controllers\Controller;
 use App\Services\NotificationService;
-use App\Services\ProposalApprovalNotificationService;
+use App\Services\TJSL\ChangePICNotification;
+use App\Services\TJSL\ProposalApprovalNotificationService;
+use App\Services\TJSL\NewProposalNotification;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -291,20 +293,20 @@ class IndexController extends Controller
 
         $query = ProposalModels::query()
             ->select([
-            'proposal_tjsl.id',
-            'tahun',
-            'no_proposal as nomor_proposal',
-            'pl.nama',
-            'judul',
-            'u.name as nama_pic',
-            'tanggal_proposal',
-            'st.status',
-            // Add status_tanda_tangan_id if user has signature permission
-            DB::raw(
-                $permission->contains('tjsl-proposal-signature')
-                ? 'proposal_tjsl.status_tanda_tangan_id'
-                : 'NULL as status_tanda_tangan_id'
-            )
+                'proposal_tjsl.id',
+                'tahun',
+                'no_proposal as nomor_proposal',
+                'pl.nama',
+                'judul',
+                'u.name as nama_pic',
+                'tanggal_proposal',
+                'st.status',
+                // Add status_tanda_tangan_id if user has signature permission
+                DB::raw(
+                    $permission->contains('tjsl-proposal-signature')
+                        ? 'proposal_tjsl.status_tanda_tangan_id'
+                        : 'NULL as status_tanda_tangan_id'
+                )
             ])
             ->leftJoin('lembaga_penerima_bantuan_tjsl as pl', 'pl.id', '=', 'proposal_tjsl.lembaga_penerima_bantuan_id')
             ->leftJoin('users as u', 'u.id', '=', 'proposal_tjsl.users_pic_id')
@@ -705,7 +707,6 @@ class IndexController extends Controller
         ]);
     }
 
-
     public function detail_view($id)
     {
         $proposal = ProposalModels::find($id);
@@ -818,7 +819,7 @@ class IndexController extends Controller
         $lembaga_penerima_section = [
             'nama_lembaga_penerima_bantuan' => $lembagaPenerima->nama ?? '',
             'nama_pengusul' => $lembagaPenerima->nama_pic ?? '',
-            'email_lembaga_penerima_bantuan' => $lembagaPenerima->email ?? '',
+            'email_lembaga_penyalur_bantuan' => $lembagaPenerima->email ?? '',
             'alamat' => $lembagaPenerima->alamat ?? '',
             'npwp_lembaga_penerima_bantuan' => $lembagaPenerima->npwp ?? '',
             'nib_lembaga_penerima_bantuan' => $lembagaPenerima->nib ?? '',
@@ -1014,8 +1015,8 @@ class IndexController extends Controller
             'nama_pengusul' => $lembagaPenerima->nama_pic ?? '',
             'email_lembaga_penerima_bantuan' => $lembagaPenerima->email ?? '',
             'alamat' => $lembagaPenerima->alamat ?? '',
-            'npwp_lembaga_penyalur_bantuan' => $lembagaPenerima->npwp ?? '',
-            'nib_lembaga_penyalur_bantuan' => $lembagaPenerima->nib ?? '',
+            'npwp_lembaga_penerima_bantuan' => $lembagaPenerima->npwp ?? '',
+            'nib_lembaga_penerima_bantuan' => $lembagaPenerima->nib ?? '',
         ];
 
         $jumlah_bantuan_diajukan = $proposal->jumlah_bantuan ?? '';
@@ -1107,7 +1108,6 @@ class IndexController extends Controller
             }
         }
 
-
         // Status Information
         $statusString = StatusTJSL::find($status);
         $usersPic = checkUserFromMaxFlow($forms['email_pic_pt_smi'] ?? null);
@@ -1171,6 +1171,50 @@ class IndexController extends Controller
             $this->saveLog('proposal_tjsl', $proposal->id, "create new record status : " . ($statusString->status ?? ''), Auth::user()->id);
 
             DB::commit();
+
+            // send notifications (system + email) after successful commit
+            try {
+                $newProposalService = new NewProposalNotification();
+
+                // determine recipients based on PIC and status
+                $getRecipientsRole = getRoleIdsByPermissionKey('tjsl-proposal-approve');
+                $recipientsRole = [];
+                $recipientsUser = [];
+
+                if ($usersPic && $usersPic->email) {
+                    $recipientsUser[] = $usersPic->id;
+
+                    $message = 'Proposal ' . ($proposal->no_proposal ?? '') . ' telah dibuat oleh ' . (Auth::user()->name ?? '') . ". <a style='color: #007bff;' href='" . route('tjsl.proposal.detail', $proposal->id) . "'>Lihat Detail</a>";
+
+                    // system notification (ReminderTJSl)
+                    $newProposalService->sendSystemNotification($proposal, $recipientsRole, $recipientsUser, $message);
+                }
+
+                if (!empty($getRecipientsRole)) {
+                    $recipientsRole = $getRecipientsRole;
+
+                    $message = 'Proposal ' . ($proposal->no_proposal ?? '') . ' telah dibuat oleh ' . (Auth::user()->name ?? '') . ". <a style='color: #007bff;' href='" . route('tjsl.proposal.detail.view', $proposal->id) . "'>Lihat Detail</a>";
+
+                    // system notification (ReminderTJSl)
+                    $newProposalService->sendSystemNotification($proposal, $recipientsRole, $recipientsUser, $message);
+                }
+
+                // send email to PIC (service already handles missing email)
+                $newProposalService->sendNewProposalEmail($proposal);
+            } catch (\Exception $ex) {
+                // Custom error log file creation
+                $logDir = storage_path('logs/proposal/notification');
+                if (!is_dir($logDir)) {
+                    mkdir($logDir, 0777, true);
+                }
+                $logFile = $logDir . '/' . date('Ymd') . '-error.log';
+                file_put_contents(
+                    $logFile,
+                    '[' . date('Y-m-d H:i:s') . '] ' . $ex->getMessage() . PHP_EOL,
+                    FILE_APPEND
+                );
+            }
+
             return redirect()->route("tjsl.proposal.index")->with('success', 'Data saved successfully!!');
         } catch (\Exception $e) {
             DB::rollback();
@@ -1313,6 +1357,7 @@ class IndexController extends Controller
             if (!$proposal) return;
 
             $proposal->status_proposal_id = $status_proposal;
+            $recipients = $proposal->created_by ? [$proposal->created_by] : [];
 
             if ($status_proposal == 6) :
                 $proposal->nomor_penolakan = $nomor_penolakan; // Save the nomor penolakan
@@ -1348,12 +1393,22 @@ class IndexController extends Controller
             if ($status_proposal == 5) {
                 $logMsg = "change status proposal to Disetujui";
                 // Send approval email via service
-                $proposalWithRelations = ProposalModels::with(['users'])->find($id);
-                (new ProposalApprovalNotificationService())->sendApprovalEmail($proposalWithRelations, $approver = Auth::user());
+                (new ProposalApprovalNotificationService())->sendApprovalEmail($proposal, Auth::user());
+
+                // Prepare recipients (emails) and send a system notification
+                $message = 'Proposal ' . ($proposal->no_proposal ?? '') . ' telah <b style="color: green;">Disetujui</b> oleh ' . Auth::user()->name . ". <a style='color: #007bff;' href='" . route('tjsl.proposal.detail', $proposal->id) . "'>Lihat Detail</a>";
+                (new ProposalApprovalNotificationService())->sendSystemNotification($proposal, $recipients, $message);
             }
 
             if ($status_proposal == 6) {
                 $logMsg = "change status proposal to Ditolak";
+
+                $reasonText = !empty($extraReason) ? ' Alasan: ' . $extraReason : '';
+                $message = 'Proposal ' . ($proposal->no_proposal ?? '') . ' telah <b style="color: red;">Ditolak</b> oleh ' . Auth::user()->name . " Alasan : " . $reasonText . ". <a style='color: #007bff;' href='" . route('tjsl.proposal.detail', $proposal->id) . "'>Lihat Detail</a>";
+                (new ProposalApprovalNotificationService())->sendSystemNotification($proposal, $recipients, $message);
+
+                $kadiv = getRoleIdsByPermissionKey('tjsl-proposal-signature');
+                (new ProposalApprovalNotificationService())->sendSystemNotification($proposal, $kadiv, $message);
             }
 
             $this->saveLog('proposal_tjsl', $id, $logMsg, Auth::user()->id);

@@ -20,6 +20,7 @@ use App\Domain\TJSL\MasterData\Models\MemoPenyaluran;
 use App\Domain\TJSL\MasterData\Models\StatusTJSL;
 use App\Domain\TJSL\MasterData\Models\Tema;
 use App\Services\NotificationService;
+use App\Services\TJSL\ChangePICNotification;
 use ZipArchive;
 use Illuminate\Support\Facades\File;
 use Illuminate\Http\Request;
@@ -819,6 +820,7 @@ class IndexController extends Controller
             $newPic = $picUser;
 
             $sendNotification = new NotificationService();
+            $sendNotificationSystem = new ChangePICNotification();
 
             // send notificationFrom
             $sendNotification->sendPicChangedNotification(
@@ -842,6 +844,13 @@ class IndexController extends Controller
                 $newPic->name,
                 $newPic->name,
                 "Assessment"
+            );
+
+            // Save to notification system
+            $sendNotificationSystem->sendNotificationSystem(
+                $assessment,
+                [$oldPic->id, $newPic->id],
+                "PIC telah diubah pada data Assessment Proposal " . $assessment->proposal->no_proposal . " Dari PIC " . $oldPic->name . " ke PIC " . $newPic->name . " <a href='" . route('tjsl.assessment.detail', $assessment->id) . "'>Lihat Detail</a>"
             );
 
             $this->saveLog(

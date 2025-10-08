@@ -123,6 +123,54 @@ const TopNavTJSL = ({
         }
     };
 
+    // Mark a single reminder as read and optionally navigate to a URL (either clicked anchor or reminder.url)
+    const handleReminderClick = (e: any, reminder: any) => {
+        // Prevent parent handlers / tooltip side effects
+        e.stopPropagation();
+
+        // Determine if user clicked an anchor inside the message; prefer that href if present
+        let anchor = null;
+        try {
+            anchor = (e.target as HTMLElement).closest(
+                "a",
+            ) as HTMLAnchorElement | null;
+        } catch (err) {
+            anchor = null;
+        }
+        const href = anchor?.getAttribute("href") ?? reminder?.url ?? null;
+
+        // If already read, we still may navigate
+        if (!reminder.is_read) {
+            // Update the reminder in state
+            const updatedReminderList = reminderList.map((r) =>
+                r.id === reminder.id ? { ...r, is_read: true } : r,
+            );
+            setReminderList(updatedReminderList);
+
+            // Update localStorage for readNotifications (avoid duplicates)
+            const readNotifications =
+                JSON.parse(localStorage.getItem("readNotifications") || "[]") ||
+                [];
+            if (!readNotifications.includes(reminder.id)) {
+                readNotifications.push(reminder.id);
+                localStorage.setItem(
+                    "readNotifications",
+                    JSON.stringify(readNotifications),
+                );
+            }
+
+            // Update global new-notification flag
+            const anyUnread = updatedReminderList.some((r) => !r.is_read);
+            setnewNotification(anyUnread);
+        }
+
+        // Navigate if there's a href or reminder.url
+        if (href) {
+            // Use a simple navigation to support both internal/external links
+            window.location.href = href;
+        }
+    };
+
     useEffect(() => {
         // If there's a success message, show a success toast
         if (props?.success) {
@@ -166,7 +214,7 @@ const TopNavTJSL = ({
                                                 <React.Fragment key={index}>
                                                     {" / "}
                                                     {index ===
-                                                        secondTitle.length - 1 ? (
+                                                    secondTitle.length - 1 ? (
                                                         <span
                                                             key={index}
                                                             className="active"
@@ -177,7 +225,7 @@ const TopNavTJSL = ({
                                                         <a
                                                             href={
                                                                 titleLinks[
-                                                                index + 1
+                                                                    index + 1
                                                                 ] ?? `#`
                                                             }
                                                         >
@@ -212,8 +260,9 @@ const TopNavTJSL = ({
                             }}
                         >
                             <i
-                                className={`fa fa-bell fs-5 title ${newNotification ? "jiggle-bell" : ""
-                                    }`}
+                                className={`fa fa-bell fs-5 title ${
+                                    newNotification ? "jiggle-bell" : ""
+                                }`}
                             ></i>
 
                             {newNotification && (
@@ -255,11 +304,21 @@ const TopNavTJSL = ({
                                         ) : (
                                             reminderList.map((row, index) => (
                                                 <div
-                                                    className={`new-reminder fs-8 ${!row.is_read
+                                                    className={`new-reminder fs-8 ${
+                                                        !row.is_read
                                                             ? "unread"
                                                             : ""
-                                                        } `}
+                                                    } `}
                                                     key={row.id}
+                                                    onClick={(e) =>
+                                                        handleReminderClick(
+                                                            e,
+                                                            row,
+                                                        )
+                                                    }
+                                                    style={{
+                                                        cursor: "pointer",
+                                                    }}
                                                 >
                                                     <div className="notification">
                                                         <div className="images-accounts">

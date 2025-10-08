@@ -484,10 +484,11 @@ const Create = () => {
                                 loading={loading}
                                 clearOnBlur={true}
                                 style={{ borderRadius: "8px" }}
-                                className={`fs-9 ${errors.proposal_id
-                                    ? "form-control is-invalid"
-                                    : ""
-                                    }`}
+                                className={`fs-9 ${
+                                    errors.proposal_id
+                                        ? "form-control is-invalid"
+                                        : ""
+                                }`}
                             />
                             {errors.proposal_id && (
                                 <div

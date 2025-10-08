@@ -30,7 +30,7 @@ use App\Http\Controllers\TJSL\SektorPenyaluran\StakeholderRegulator\IndexControl
 use App\Http\Controllers\TJSL\MasterData\Covenants\IndexController as CovenantController;
 
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'remindertjsl'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::prefix("dashboard")->group(function () {
         Route::get('/get-progress-bar', [DashboardController::class, 'getProgressBar'])->name('dashboard.get-progress-bar');
@@ -62,7 +62,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PROPOSAL_CREATE)->get('/create', [Proposal::class, 'create'])->name('proposal.create');
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PROPOSAL_EDIT)->get('/edit/{id}', [Proposal::class, 'edit'])->name('proposal.edit');
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PROPOSAL_VIEW)->get('/detail/{id}', [Proposal::class, 'detail'])->name('proposal.detail');
-        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PROPOSAL_VIEW)->get('/detail/view/{id}', [Proposal::class, 'detail_view']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PROPOSAL_VIEW)->get('/detail/view/{id}', [Proposal::class, 'detail_view'])->name('proposal.detail.view');
 
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PROPOSAL_CREATE)->post('/store', [Proposal::class, 'store']);
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PROPOSAL_EDIT)->post('/update', [Proposal::class, 'update']);

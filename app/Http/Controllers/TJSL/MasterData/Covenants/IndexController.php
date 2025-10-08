@@ -276,7 +276,7 @@ class IndexController extends Controller
                 app(NewCovenantNotificationService::class)->send($covenant->fresh([
                     'proposal.lembagaPenerimaBantuan',
                     'proposal.assessment',
-                ]));
+                ]), true);
             } catch (\Throwable $mailErr) {
                 Log::warning('New covenant notification failed: ' . $mailErr->getMessage());
             }
@@ -475,7 +475,8 @@ class IndexController extends Controller
                     ->send(
                         $covenant->fresh(['proposal']),
                         $detail->fresh(),
-                        Auth::user()
+                        Auth::user(),
+                        true
                     );
             } catch (\Throwable $mailErr) {
                 Log::warning('Covenant approval email failed: ' . $mailErr->getMessage());
@@ -535,7 +536,8 @@ class IndexController extends Controller
                         $covenant->fresh(['status']),
                         $detail->fresh('status'),
                         'approved',
-                        null
+                        null,
+                        true
                     );
             } catch (\Throwable $e) {
                 Log::warning('Approve reminder email failed: ' . $e->getMessage());
@@ -590,7 +592,8 @@ class IndexController extends Controller
                         $covenant->fresh(['status']),
                         $detail->fresh('status'),
                         'rejected',
-                        $alasan
+                        $alasan,
+                        true
                     );
             } catch (\Throwable $e) {
                 Log::warning('Reject reminder email failed: ' . $e->getMessage());
