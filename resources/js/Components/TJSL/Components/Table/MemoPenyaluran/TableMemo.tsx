@@ -79,7 +79,7 @@ const Table = ({
             setFromPages(response.data.data.from ?? 0);
             setToPages(response.data.data.to ?? 0);
         } catch (error) {
-            setData([]);
+            console.error("Error fetching data:", error);
         } finally {
             setLoading(false);
         }
