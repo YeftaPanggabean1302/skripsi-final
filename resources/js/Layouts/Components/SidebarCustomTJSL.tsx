@@ -3,7 +3,6 @@ import React, { useState } from "react";
 import MenuItem from "./MenuItem";
 import { RouteActiveCheck } from "@/Utils/RouteActiveCheck";
 import { PermissionTJSL } from "@/Enums/PermissionTJSL";
-import { Permission } from "@/Enums/Permission";
 
 const SidebarCustomTJSL = () => {
     const segment = window.location.pathname.split("/");

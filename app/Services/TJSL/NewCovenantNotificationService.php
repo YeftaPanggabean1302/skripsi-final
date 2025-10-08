@@ -4,6 +4,7 @@ namespace App\Services\TJSL;
 
 use App\Domain\IAM\Models\User;
 use App\Domain\TJSL\MasterData\Models\Covenant;
+use App\Domain\TJSL\Notification\ReminderTJSl as NotificationReminderTJSl;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -24,7 +25,7 @@ class NewCovenantNotificationService
             ->unique('email');
     }
 
-    public function send(Covenant $covenant): void
+    public function send(Covenant $covenant, $systemNotification = false): void
     {
         $recipients = $this->recipients();
 
@@ -34,6 +35,7 @@ class NewCovenantNotificationService
         }
 
         $proposal   = $covenant->proposal;
+        $recipientsRole = $recipients->pluck('role_id')->unique();
         $lembaga    = optional($proposal)->lembagaPenerimaBantuan;
         $assessment = optional($proposal)->assessment;
 
@@ -67,6 +69,17 @@ class NewCovenantNotificationService
                     FILE_APPEND
                 );
             }
+        }
+
+        if ($systemNotification) {
+            $dataSystemNotification = [
+                'requestable_type' => $covenant::class,
+                'requestable_id' => $covenant->id,
+                'message' => 'Pengajuan covenant baru "' . ($data['covenantName'] ?? '-') . '" menunggu persetujuan Anda. Klik untuk melihat detail covenant.' . ' <a style="color: #007bff;" href="' . route('tjsl.covenant.detail', $covenant->id) . '  ">Lihat Disini</a>',
+                'to_role' => json_encode($recipientsRole->toArray()),
+            ];
+
+            NotificationReminderTJSl::create($dataSystemNotification);
         }
     }
 }

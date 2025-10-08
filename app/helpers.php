@@ -392,10 +392,27 @@ if (!function_exists('checkUserFromMaxFlow')) {
     }
 }
 
-if(!function_exists('getStatusIdByNameTjsl')) {
+if (!function_exists('getStatusIdByNameTjsl')) {
     function getStatusIdByNameTjsl(string $statusName)
     {
         $s = StatusTJSL::where('status', Str::title($statusName))->first();
         return $s?->id;
+    }
+}
+
+if (!function_exists('getRoleIdsByPermissionKey')) {
+    function getRoleIdsByPermissionKey(string $permissionKey)
+    {
+        $userList = User::query()
+            ->where(function ($q) use ($permissionKey) {
+                $q->whereHas('role.permissions', function ($p) use ($permissionKey) {
+                    $p->where('key', $permissionKey);
+                });
+            })
+            ->whereNotNull('email')
+            ->get()
+            ->unique('email');
+
+        return $userList->isNotEmpty() ? array_unique($userList->pluck('role_id')->toArray()) : [];
     }
 }

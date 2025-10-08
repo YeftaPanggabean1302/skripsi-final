@@ -3,9 +3,8 @@
 namespace App\Services\TJSL;
 
 use App\Domain\IAM\Models\User;
+use App\Domain\TJSL\Notification\ReminderTJSl;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Collection;
 
 class CovenantDocumentApprovalNotificationService
 {
@@ -16,17 +15,18 @@ class CovenantDocumentApprovalNotificationService
      * @param  mixed $detail  (Covenant detail model instance)
      * @param  \App\Models\User $uploader
      */
-    public function send($covenant, $detail, $uploader)
+    public function send($covenant, $detail, $uploader, $systemNotification = false)
     {
         try {
             $recipients = $this->recipients();
+
             if ($recipients->isEmpty()) {
                 return;
             }
 
+            $recipientsRole = $recipients->pluck('role_id')->unique();
             $proposal = $covenant->proposal;
             $proposalNumber = optional($proposal)->no_proposal ?? '-';
-
             $creator = User::find($covenant->created_by);
             $creatorName = $creator->name ?? ($uploader->name ?? 'User');
 
@@ -45,13 +45,24 @@ class CovenantDocumentApprovalNotificationService
                     $message->to($user->email)->subject("Menunggu Persetujuan - {$subjectDoc}");
                 });
             }
+
+            if ($systemNotification) {
+                $dataSystemNotification = [
+                    'requestable_type' => $covenant::class,
+                    'requestable_id' => $covenant->id,
+                    'message' => 'Dokumen covenant "' . ($detail->nama_dokumen ?? '-') . '" pada proposal "' . $proposalNumber . '" menunggu persetujuan Anda. Silahkan klik link berikut untuk melihat detailnya, ' . '<a style="color: #007bff;" href="' . route('tjsl.covenant.detail', $covenant->id) . '  ">Lihat Disini</a>',
+                    'to_role' => json_encode($recipientsRole->toArray()),
+                ];
+
+                ReminderTJSl::create($dataSystemNotification);
+            }
         } catch (\Throwable $e) {
             // Custom error log file creation
-            $logDir = storage_path('logs/email-errors');
+            $logDir = storage_path('logs/covenant/notification');
             if (!is_dir($logDir)) {
                 mkdir($logDir, 0777, true);
             }
-            $logFile = $logDir . '/' . date('Ymd') . '-error-sendemail.log';
+            $logFile = $logDir . '/' . date('Ymd') . '-error.log';
             file_put_contents(
                 $logFile,
                 '[' . date('Y-m-d H:i:s') . '] ' . $e->getMessage() . PHP_EOL,
@@ -60,11 +71,6 @@ class CovenantDocumentApprovalNotificationService
         }
     }
 
-    /**
-     * Fetch TL TJSL users. Adjust role/permission logic as needed.
-     *
-     * @return Collection
-     */
     protected function recipients()
     {
         return User::query()

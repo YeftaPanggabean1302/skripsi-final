@@ -41,6 +41,7 @@ class CheckStatusCovenantDetail extends Command
     {
         $status = getStatusIdByNameTjsl('Diproses');
         $statusJatuhTempo = getStatusIdByNameTjsl('Jatuh Tempo');
+        $statusBelumJatuhTempo = getStatusIdByNameTjsl('Belum Jatuh Tempo');
         // Custom error log file creation
         $logDir = storage_path('logs/covenant/updateStatus');
 
@@ -52,7 +53,7 @@ class CheckStatusCovenantDetail extends Command
 
                 $dueDate = Carbon::parse($detail->tanggal_jatuh_tempo);
 
-                if ($dueDate && $dueDate->isPast() && $detail->status_id !== $statusJatuhTempo) {
+                if ($dueDate && $dueDate->isPast() && $detail->status_id === $statusBelumJatuhTempo) {
                     $detail->status_id = $statusJatuhTempo;
                     $detail->save();
 
