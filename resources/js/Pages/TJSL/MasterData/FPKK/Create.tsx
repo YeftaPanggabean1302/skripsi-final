@@ -138,7 +138,7 @@ const Create = () => {
                     <div className="row justify-content-center">
                         <div className="col-6">
                             <InputForm
-                                placeholder="Tahun Penyaluran"
+                                placeholder=""
                                 type="text"
                                 label="Tahun Penyaluran"
                                 name="tahun"
@@ -215,7 +215,7 @@ const Create = () => {
                     <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputForm
-                                placeholder="Masukkan nama file FPKK"
+                                placeholder=""
                                 type="text"
                                 label="Nama File Assessment"
                                 name="nama_file_assessment"
@@ -231,7 +231,7 @@ const Create = () => {
 
                         <div className="col-6">
                             <InputForm
-                                placeholder="Masukkan Nama Lembaga Penerima Bantuan"
+                                placeholder=""
                                 type="text"
                                 label="Nama Lembaga Penerima Bantuan"
                                 name="nama_lembaga_penerima_bantuan"
@@ -251,7 +251,7 @@ const Create = () => {
                     <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputDecimalNumber
-                                placeholder="Masukkan Nilai Pencairan"
+                                placeholder=""
                                 label="Nilai Pencairan"
                                 name="nilai_pencairan"
                                 onChange={handleFPKKChange("nilai_pencairan")}
@@ -264,7 +264,7 @@ const Create = () => {
                         </div>
                         <div className="col-6">
                             <InputForm
-                                placeholder="Termin Pencairan"
+                                placeholder=""
                                 type="text"
                                 label="Termin Pencairan"
                                 name="termin_pencairan"
@@ -319,7 +319,7 @@ const Create = () => {
                         </div>
                         <div className="col-6">
                             <InputForm
-                                placeholder="Nama PIC"
+                                placeholder=""
                                 type="text"
                                 label="Nama PIC"
                                 name="nama_pic"
