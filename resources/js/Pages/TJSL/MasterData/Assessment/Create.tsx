@@ -493,7 +493,7 @@ const Create = () => {
                                     name="tahun_penyaluran"
                                     value={""}
                                     readOnly
-                                    errorMessage={errors.tahun_penyaluran}
+                                // errorMessage={errors.tahun_penyaluran}
                                 />
                             </div>
                         ) : (
@@ -536,7 +536,7 @@ const Create = () => {
                                             : ""
                                             }`}
                                     />
-                                    {errors.tahun_penyaluran && (
+                                    {/* {errors.tahun_penyaluran && (
                                         <div
                                             className="fs-10"
                                             style={{
@@ -547,7 +547,7 @@ const Create = () => {
                                         >
                                             "Sektor TJSL" dibutuhkan.
                                         </div>
-                                    )}
+                                    )} */}
                                 </div>
                             </>
                         )}
@@ -988,7 +988,7 @@ const Create = () => {
                                         "dokument",
                                         "sdgs",
                                         "nama_file_assessment",
-                                        "tahun_penyaluran",
+                                        // "tahun_penyaluran",
                                     ]}
                                     url={EndPointRouteTJSL.AssessmentStore}
                                     setFieldError={setFieldError}
