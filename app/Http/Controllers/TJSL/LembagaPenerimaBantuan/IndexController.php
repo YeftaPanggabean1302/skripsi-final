@@ -425,7 +425,11 @@ class IndexController extends Controller
             ->where("lembaga_penerima_bantuan_tjsl.id", $id)
             ->first();
 
-        $statuses = KriteriaLembagaPenyalur::get(['id as value', 'kriteria as label'])->toArray();
+        $statuses = KriteriaLembagaPenyalur::when(!empty($details->kriteria), function ($query) use ($details) {
+                return $query->where('kriteria', '!=', $details->kriteria);
+            })
+            ->get(['id as value', 'kriteria as label'])
+            ->toArray();
 
         if (empty($details)) :
             return redirect()->route("tjsl.lembaga-penerima_bantuan.index");
