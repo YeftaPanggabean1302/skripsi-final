@@ -373,7 +373,7 @@ class IndexController extends Controller
 
             if ($request->input('sortColumn') == 'status') :
                 if ($permission->contains('tjsl-proposal-signature')):
-                    $query->orderBy('proposal_tjsl.status_tanda_tangan_id', $request->input("sortOrder"));
+                    $query->orderBy('proposal_tjsl.status_proposal_id', $request->input("sortOrder"));
                 else :
                     $query->orderBy('proposal_tjsl.status_proposal_id', $request->input("sortOrder"));
                 endif;
@@ -1362,7 +1362,7 @@ class IndexController extends Controller
             if ($status_proposal == 6) :
                 $proposal->nomor_penolakan = $nomor_penolakan; // Save the nomor penolakan
                 $proposal->keterangan_penolakan = $keterangan_penolakan; // Save the reason for rejection
-                $proposal->status_tanda_tangan_id = 10; // Save the status tanda tangan
+                $proposal->status_tanda_tangan_id = 0; // Save the status tanda tangan
             endif;
 
             // Save approval log
