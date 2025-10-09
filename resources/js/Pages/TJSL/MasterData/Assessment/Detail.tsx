@@ -26,6 +26,7 @@ interface DetailProps {
         nama_file: string;
         dokument: string;
         tahun: string;
+        tahun_penyaluran: string;
         users: {
             name: string;
         };
@@ -283,7 +284,7 @@ const Detail = () => {
                                 ]}
                                 data={{
                                     tahun: details.proposal?.tahun || "-",
-                                    tahun_penyaluran: details.tahun || "-",
+                                    tahun_penyaluran: details.tahun_penyaluran || "-",
                                     no_proposal:
                                         details.proposal?.no_proposal || "-",
                                     nama_lembaga:

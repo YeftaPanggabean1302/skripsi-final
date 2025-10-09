@@ -75,6 +75,7 @@ const SDGsSelect: React.FC<SDGsSelectProps> = ({
                     borderRadius: "8px",
                     fontSize: "0.9rem",
                     cursor: disabled ? "not-allowed" : "pointer",
+                    border: errorMessage ? "1px solid #dc3545" : "1px solid #ced4da",
                 }}
                 disabled={disabled}
                 itemRenderer={({
