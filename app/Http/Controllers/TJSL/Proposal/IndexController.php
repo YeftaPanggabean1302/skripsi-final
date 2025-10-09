@@ -1187,7 +1187,7 @@ class IndexController extends Controller
                     $message = 'Proposal ' . ($proposal->no_proposal ?? '') . ' telah dibuat oleh ' . (Auth::user()->name ?? '') . ". <a style='color: #007bff;' href='" . route('tjsl.proposal.detail', $proposal->id) . "'>Lihat Detail</a>";
 
                     // system notification (ReminderTJSl)
-                    $newProposalService->sendSystemNotification($proposal, $recipientsRole, $recipientsUser, $message);
+                    $newProposalService->sendSystemNotification($proposal, [], $recipientsUser, $message);
                 }
 
                 if (!empty($getRecipientsRole)) {
@@ -1196,7 +1196,7 @@ class IndexController extends Controller
                     $message = 'Proposal ' . ($proposal->no_proposal ?? '') . ' telah dibuat oleh ' . (Auth::user()->name ?? '') . ". <a style='color: #007bff;' href='" . route('tjsl.proposal.detail.view', $proposal->id) . "'>Lihat Detail</a>";
 
                     // system notification (ReminderTJSl)
-                    $newProposalService->sendSystemNotification($proposal, $recipientsRole, $recipientsUser, $message);
+                    $newProposalService->sendSystemNotification($proposal, $recipientsRole, [], $message);
                 }
 
                 // send email to PIC (service already handles missing email)
