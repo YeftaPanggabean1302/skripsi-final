@@ -670,7 +670,7 @@ class IndexController extends Controller
             foreach (json_decode($proposal->dokument) as $doc) {
                 $dokumenList[] = [
                     'name' => $doc,
-                    'url' => Storage::url('uploads/tjsl/proposal/' . $doc)
+                    'url' => Storage::url('tjsl/uploads/proposal/' . $doc)
                 ];
             }
         }
@@ -1362,6 +1362,7 @@ class IndexController extends Controller
             if ($status_proposal == 6) :
                 $proposal->nomor_penolakan = $nomor_penolakan; // Save the nomor penolakan
                 $proposal->keterangan_penolakan = $keterangan_penolakan; // Save the reason for rejection
+                $proposal->status_tanda_tangan_id = 10; // Save the status tanda tangan
             endif;
 
             // Save approval log

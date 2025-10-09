@@ -484,19 +484,6 @@ const Edit = ({
                                     }}
                                     className="px-2 text-primary-tjsl"
                                 />
-                                {/* Add error display if needed */}
-                                {errors.tahun_penyaluran && (
-                                    <div
-                                        className="fs-10"
-                                        style={{
-                                            color: "#dc3545",
-                                            marginTop: ".25rem",
-                                            fontSize: "80%",
-                                        }}
-                                    >
-                                        "Tahun Penyaluran" dibutuhkan.
-                                    </div>
-                                )}
                             </>
                         ) : (
                             <>
