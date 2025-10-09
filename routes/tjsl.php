@@ -443,10 +443,10 @@ Route::middleware(['auth', 'remindertjsl'])->group(function () {
     });
 
     Route::prefix('anggaran-view')->group(function () {
-        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_VIEW)->get('/', [AnggaranController::class, 'indexViewOnly'])->name('anggaran-view.index');
-        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_VIEW)->get('/detail/{id}', [AnggaranController::class, 'detailViewOnly'])->name('anggaran-view.detail');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_VIEW_ONLY)->get('/', [AnggaranController::class, 'indexViewOnly'])->name('anggaran-view.index');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_VIEW_ONLY)->get('/detail/{id}', [AnggaranController::class, 'detailViewOnly'])->name('anggaran-view.detail');
 
-        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_VIEW)->get('/list', [AnggaranController::class, 'listViewOnly']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_VIEW_ONLY)->get('/list', [AnggaranController::class, 'listViewOnly']);
     });
 
     Route::prefix('rekap-penyaluran')->group(function () {
