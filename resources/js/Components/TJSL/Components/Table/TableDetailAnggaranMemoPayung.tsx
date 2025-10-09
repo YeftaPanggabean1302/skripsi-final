@@ -102,7 +102,7 @@ const TableDetailAnggaranMemoPayung = ({
                     <tbody className="fs-9">
                         <tr>
                             <td className="align-middle text-primary-tjsl">
-                                Anggaran Program TJSL
+                                Anggaran Program Bantuan TJSL
                             </td>
                             <td>
                                 <InputDecimalNumberBadgeNoBorder

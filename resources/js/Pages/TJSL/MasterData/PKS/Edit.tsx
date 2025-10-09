@@ -264,7 +264,7 @@ const Edit = () => {
                             }
                             acceptTypes="pdf"
                             errorMessage={errors.upload_file_legal_review}
-                            multiple={true}
+                            multiple={false}
                             addClassLabel="text-primary-tjsl fs-8"
                             maxSize={100}
                             value={details.upload_file_legal_review || []}
