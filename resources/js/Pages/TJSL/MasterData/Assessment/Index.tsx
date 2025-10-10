@@ -35,6 +35,7 @@ const Index = () => {
                 columns={selectedColumns}
                 apiEndpoint={`${EndPointRouteTJSL.AssessmentList}`}
                 yearFormatColumn={["tahun"]}
+                dateFormatColumn={["tanggal_assessment"]}
                 picOptions={[]}
                 toCurrencyColumn={[
                     "jumlah_bantuan_diajukan",

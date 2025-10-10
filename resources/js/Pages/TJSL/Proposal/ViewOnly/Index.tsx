@@ -24,6 +24,7 @@ const Index = () => {
                     customFilterPlaceholder="Status"
                     columns={TableProposalColumns}
                     apiEndpoint={EndPointRouteTJSL.ProposalListViewOnly}
+                    dateFormatColumn={["tanggal_proposal"]}
                     yearFormatColumn={["tahun"]}
                 />
             </MainTJSL>
