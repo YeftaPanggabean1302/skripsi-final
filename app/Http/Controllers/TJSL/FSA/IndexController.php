@@ -68,7 +68,7 @@ class IndexController extends Controller
                 $q->where('proposal.tahun', 'like', '%' . $search . '%')
                     ->orWhere('proposal.no_proposal', 'like', '%' . $search . '%')
                     ->orWhere('lembaga.nama', 'like', '%' . $search . '%')
-                    ->orWhere('form.tanggal_fsa', 'like', '%' . $search . '%')
+                    ->orWhere(DB::raw("FORMAT(form.tanggal_fsa, 'dd/MM/yyyy')"), 'like', "%$search%")
                     ->orWhere('form.jumlah_bantuan_diajukan', 'like', '%' . $search . '%')
                     ->orWhere('pic_smi.name', 'like', '%' . $search . '%');
             });

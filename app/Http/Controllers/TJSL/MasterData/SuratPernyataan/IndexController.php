@@ -72,7 +72,7 @@ class IndexController extends Controller
                     ->orWhere('surat_pernyataan_tjsl.tahun', 'like', "%$search%")
                     ->orWhere('st.status', 'like', "%$search%")
                     ->orWhere('tema_tjsl.tema', 'like', "%$search%")
-                    ->orWhere('surat_pernyataan_tjsl.tanggal_surat', 'like', "%$search%");
+                    ->orWhere(DB::raw("FORMAT(surat_pernyataan_tjsl.tanggal_surat, 'dd/MM/yyyy')"), 'like', "%$search%");
             });
         }
 

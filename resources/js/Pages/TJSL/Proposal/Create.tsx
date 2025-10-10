@@ -2092,6 +2092,7 @@ const Create = () => {
                                     addClassLabel="text-primary-tjsl fs-8"
                                     addClassFile="fs-9"
                                     multiple={true}
+                                    required={true}
                                 />
                             </div>
                         </div>

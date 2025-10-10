@@ -85,15 +85,24 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
         return `${parts[2]}/${parts[1]}/${parts[0]}`;
     };
 
+    // console.log(isDetailOpen);
+
     const sdgsFormat = (sdgs: any) => {
         // Check sdgs if any or not
-        if (!Array.isArray(sdgs) || sdgs.length === 0) {
+        const list = Array.isArray(sdgs)
+            ? sdgs
+            : typeof sdgs === "object" && sdgs !== null
+                ? Object.values(sdgs)
+                : [];
+
+        // Early return if empty
+        if (list.length === 0) {
             return "-";
         }
 
         return (
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                {sdgs.map((sdg: any) => (
+                {list.map((sdg: any) => (
                     <span
                         key={sdg?.id}
                         style={{
@@ -728,7 +737,7 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
 
                             {isDetailOpen[0] &&
                                 isDetailOpen[0].className ===
-                                    "surat-pernyataan" && (
+                                "surat-pernyataan" && (
                                     <VerticalTableTJSL
                                         labels={[
                                             {
@@ -804,41 +813,41 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
                                                 ?.data?.proposal?.assessment
                                                 ?.tanggal_assessment
                                                 ? new Date(
-                                                      isDetailOpen[0]?.data?.proposal.assessment.tanggal_assessment,
-                                                  ).toLocaleDateString(
-                                                      "id-ID",
-                                                      {
-                                                          day: "2-digit",
-                                                          month: "2-digit",
-                                                          year: "numeric",
-                                                      },
-                                                  )
+                                                    isDetailOpen[0]?.data?.proposal.assessment.tanggal_assessment,
+                                                ).toLocaleDateString(
+                                                    "id-ID",
+                                                    {
+                                                        day: "2-digit",
+                                                        month: "2-digit",
+                                                        year: "numeric",
+                                                    },
+                                                )
                                                 : "-",
                                             tanggal_surat_pernyataan:
                                                 isDetailOpen[0]?.data
                                                     ?.tanggal_surat
                                                     ? new Date(
-                                                          isDetailOpen[0]?.data?.tanggal_surat,
-                                                      ).toLocaleDateString(
-                                                          "id-ID",
-                                                          {
-                                                              day: "2-digit",
-                                                              month: "2-digit",
-                                                              year: "numeric",
-                                                          },
-                                                      )
+                                                        isDetailOpen[0]?.data?.tanggal_surat,
+                                                    ).toLocaleDateString(
+                                                        "id-ID",
+                                                        {
+                                                            day: "2-digit",
+                                                            month: "2-digit",
+                                                            year: "numeric",
+                                                        },
+                                                    )
                                                     : "-",
                                             pic_pt_smi:
                                                 isDetailOpen[0]?.data?.users
                                                     ?.name || "-",
                                             diperlukan_pks:
                                                 isDetailOpen[0]?.data?.pks ===
-                                                "1"
+                                                    "1"
                                                     ? "Ya"
                                                     : isDetailOpen[0]?.data
-                                                          ?.pks === "0"
-                                                    ? "Tidak"
-                                                    : "-",
+                                                        ?.pks === "0"
+                                                        ? "Tidak"
+                                                        : "-",
                                             dokument:
                                                 formatDokument(
                                                     isDetailOpen[0]?.data
@@ -947,15 +956,15 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
                                             tanggal_pks: isDetailOpen[0]?.data
                                                 ?.tanggal
                                                 ? new Date(
-                                                      isDetailOpen[0]?.data?.tanggal,
-                                                  ).toLocaleDateString(
-                                                      "id-ID",
-                                                      {
-                                                          day: "2-digit",
-                                                          month: "2-digit",
-                                                          year: "numeric",
-                                                      },
-                                                  )
+                                                    isDetailOpen[0]?.data?.tanggal,
+                                                ).toLocaleDateString(
+                                                    "id-ID",
+                                                    {
+                                                        day: "2-digit",
+                                                        month: "2-digit",
+                                                        year: "numeric",
+                                                    },
+                                                )
                                                 : "-",
                                             pic_pt_smi:
                                                 isDetailOpen[0]?.data
@@ -1218,15 +1227,15 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
                                             tanggal_bast: isDetailOpen[0]?.data
                                                 ?.tanggal_bast
                                                 ? new Date(
-                                                      isDetailOpen[0]?.data?.tanggal_bast,
-                                                  ).toLocaleDateString(
-                                                      "id-ID",
-                                                      {
-                                                          day: "2-digit",
-                                                          month: "2-digit",
-                                                          year: "numeric",
-                                                      },
-                                                  )
+                                                    isDetailOpen[0]?.data?.tanggal_bast,
+                                                ).toLocaleDateString(
+                                                    "id-ID",
+                                                    {
+                                                        day: "2-digit",
+                                                        month: "2-digit",
+                                                        year: "numeric",
+                                                    },
+                                                )
                                                 : "-",
                                             dokument:
                                                 formatDokument(
