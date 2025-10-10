@@ -23,6 +23,7 @@ const Index = () => {
                 linkDetail={`${RouteTJSL.DetailMemoPenyaluran}`}
                 columns={TableMemoPenyaluranColumns}
                 apiEndpoint={`${EndPointRouteTJSL.MemoPenyaluranList}`}
+                dateFormatColumn={["tanggal"]}
                 yearFormatColumn={[
                     "tahun",
                     "nomor_memo",

@@ -26,6 +26,7 @@ interface TableProps {
     showCustomFilter?: boolean;
     customFilterPlaceholder?: string;
     filterShown?: boolean;
+    addStyle?: React.CSSProperties;
 }
 
 const TableTJSL = ({
@@ -48,6 +49,7 @@ const TableTJSL = ({
     showCustomFilter = false,
     customFilterPlaceholder = "Custom",
     filterShown = true,
+    addStyle = {},
 }: TableProps) => {
     const [searchTerm, setSearchTerm] = useState("");
     const [yearFilter, setYearFilter] = useState<string | number>("");
@@ -62,9 +64,8 @@ const TableTJSL = ({
             {filterShown && (
                 <div className="search-container">
                     <div
-                        className={`col-4 ${
-                            showSearch ? "search-bar fs-9" : ""
-                        }`}
+                        className={`col-4 ${showSearch ? "search-bar fs-9" : ""
+                            }`}
                     >
                         {showSearch && (
                             <>
@@ -167,9 +168,8 @@ const TableTJSL = ({
 
             {/* Table */}
             <div
-                className={`card card-border shadow ${
-                    filterShown ? "mt-3" : ""
-                }`}
+                className={`card card-border shadow ${filterShown ? "mt-3" : ""
+                    }`}
             >
                 <Table
                     columns={columns}
@@ -193,6 +193,7 @@ const TableTJSL = ({
                     showYearFilter={showYearFilter}
                     showStatusFilter={showStatusFilter}
                     showCustomFilter={showCustomFilter}
+                    addStyle={addStyle}
                 />
             </div>
         </>

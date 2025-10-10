@@ -28,6 +28,7 @@ const Index = () => {
                 ]}
                 showStatusFilter={false}
                 showButtonAdd={false}
+                dateFormatColumn={["tanggal"]}
                 toCurrencyColumn={["anggaran_program_tjsl"]}
             />
         </MainTJSL>

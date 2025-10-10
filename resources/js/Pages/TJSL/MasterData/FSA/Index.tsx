@@ -23,6 +23,7 @@ const Index = () => {
                 linkDetail={`${RouteTJSL.DetailFSA}`}
                 columns={selectedColumns}
                 apiEndpoint={`${EndPointRouteTJSL.FSAList}`}
+                dateFormatColumn={["tanggal_fsa"]}
                 yearFormatColumn={["tahun"]}
                 showButtonAdd={
                     !canChangePic &&
