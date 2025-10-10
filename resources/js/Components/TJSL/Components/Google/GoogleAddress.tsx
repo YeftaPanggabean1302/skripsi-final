@@ -149,8 +149,8 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
         typeof value === "object" && value !== null && "address" in value
             ? value.address
             : typeof value === "string"
-                ? value
-                : "",
+            ? value
+            : "",
     );
     const [lat, setLat] = useState<number | null>(
         typeof value === "object" && value !== null && "lat" in value
@@ -229,6 +229,9 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
                     const postalCode = extractPostalCode(
                         result.address_components,
                     );
+
+                    // update the visible address to Google's formatted address
+                    setAddress(result.formatted_address);
                     setLat(location.lat());
                     setLng(location.lng());
                     setError(null);
@@ -253,6 +256,8 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
                     setLat(null);
                     setLng(null);
                     setError("Alamat tidak ditemukan di Google Maps.");
+                    // keep the typed address visible
+                    setAddress(inputAddress);
                     if (onChange)
                         onChange({
                             address: inputAddress,
@@ -337,6 +342,28 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
         }
     };
 
+    // handle paste: wait briefly for pasted text to appear then geocode
+    const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+        setTimeout(() => {
+            const pasted = (e.target as HTMLInputElement).value;
+            setAddress(pasted);
+            // If there's a reasonably long address or contains commas, try geocoding
+            if (pasted && (pasted.length > 10 || pasted.includes(","))) {
+                lookupAddress(pasted);
+            }
+        }, 50);
+    };
+
+    // on blur: if user didn't pick a suggestion but provided a full-ish address, attempt geocode
+    const handleBlur = () => {
+        // hide suggestions shortly after
+        setTimeout(() => setShowSuggestions(false), 200);
+        if (address && (!lat || !lng)) {
+            // attempt geocode to set province/city etc.
+            lookupAddress(address);
+        }
+    };
+
     // When user clicks a suggestion, fill address and get lat/lng
     const handleSuggestionClick = (suggestion: any) => {
         setAddress(suggestion.description);
@@ -410,8 +437,8 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
         !placeholder || placeholder.trim() === ""
             ? ""
             : maxLength
-                ? `${placeholder} (max ${maxLength} characters)`
-                : placeholder;
+            ? `${placeholder} (max ${maxLength} characters)`
+            : placeholder;
 
     return (
         <div className="form-group m-0" style={{ position: "relative" }}>
@@ -431,13 +458,14 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
                 })}
                 value={address}
                 onChange={handleChange}
+                onPaste={handlePaste}
                 placeholder={updatedPlaceholder ?? `Masukan alamat ${module}`}
                 readOnly={readOnly}
                 name={name}
                 id={name}
                 style={{ borderRadius: "8px" }}
                 autoComplete="off"
-                onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                onBlur={handleBlur}
                 onFocus={() => {
                     if (address.length > 3 && suggestions.length > 0)
                         setShowSuggestions(true);

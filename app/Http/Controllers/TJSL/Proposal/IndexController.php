@@ -1177,21 +1177,9 @@ class IndexController extends Controller
                 $newProposalService = new NewProposalNotification();
 
                 // determine recipients based on PIC and status
-                $getRecipientsRole = getRoleIdsByPermissionKey('tjsl-proposal-approve');
-                $recipientsRole = [];
-                $recipientsUser = [];
+                $recipientsRole = getRoleIdsByPermissionKey('tjsl-proposal-approve');
 
-                if ($usersPic && $usersPic->email) {
-                    $recipientsUser[] = $usersPic->id;
-
-                    $message = 'Proposal ' . ($proposal->no_proposal ?? '') . ' telah dibuat oleh ' . (Auth::user()->name ?? '') . ". <a style='color: #007bff;' href='" . route('tjsl.proposal.detail', $proposal->id) . "'>Lihat Detail</a>";
-
-                    // system notification (ReminderTJSl)
-                    $newProposalService->sendSystemNotification($proposal, [], $recipientsUser, $message);
-                }
-
-                if (!empty($getRecipientsRole)) {
-                    $recipientsRole = $getRecipientsRole;
+                if (!empty($recipientsRole) && $status == 3) {
 
                     $message = 'Proposal ' . ($proposal->no_proposal ?? '') . ' telah dibuat oleh ' . (Auth::user()->name ?? '') . ". <a style='color: #007bff;' href='" . route('tjsl.proposal.detail.view', $proposal->id) . "'>Lihat Detail</a>";
 
