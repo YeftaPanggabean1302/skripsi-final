@@ -77,8 +77,8 @@ class IndexController extends Controller
                     ->orWhere('pl.nama', 'like', '%' . $search . '%')
                     ->orWhere('judul', 'like', '%' . $search . '%')
                     ->orWhere('u.name', 'like', '%' . $search . '%')
-                    ->orWhere('tanggal_proposal', 'like', '%' . $search . '%')
-                    ->orWhere("st.status", 'like', '$' . $search . '%');
+                    ->orWhere(DB::raw("FORMAT(tanggal_proposal, 'dd/MM/yyyy')"), 'like', "%$search%")
+                    ->orWhere("st.status", 'like', '%' . $search . '%');
             });
         }
 
@@ -123,8 +123,8 @@ class IndexController extends Controller
                     ->orWhere('pl.nama', 'like', '%' . $search . '%')
                     ->orWhere('judul', 'like', '%' . $search . '%')
                     ->orWhere('u.name', 'like', '%' . $search . '%')
-                    ->orWhere('tanggal_proposal', 'like', '%' . $search . '%')
-                    ->orWhere("st.status", 'like', '$' . $search . '%');
+                    ->orWhere(DB::raw("FORMAT(tanggal_proposal, 'dd/MM/yyyy')"), 'like', "%$search%")
+                    ->orWhere("st.status", 'like', '%' . $search . '%');
             });
         }
 
@@ -203,7 +203,7 @@ class IndexController extends Controller
                     ->orWhere('pl.nama', 'like', '%' . $search . '%')
                     ->orWhere('judul', 'like', '%' . $search . '%')
                     ->orWhere('u.name', 'like', '%' . $search . '%')
-                    ->orWhere('tanggal_proposal', 'like', '%' . $search . '%')
+                    ->orWhere(DB::raw("FORMAT(tanggal_proposal, 'dd/MM/yyyy')"), 'like', "%$search%")
                     ->orWhere("st.status", 'like', '%' . $search . '%');
             });
         }
@@ -330,7 +330,7 @@ class IndexController extends Controller
                     ->orWhere('pl.nama', 'like', '%' . $search . '%')
                     ->orWhere('judul', 'like', '%' . $search . '%')
                     ->orWhere('u.name', 'like', '%' . $search . '%')
-                    ->orWhere('tanggal_proposal', 'like', '%' . $search . '%')
+                    ->orWhere(DB::raw("FORMAT(tanggal_proposal, 'dd/MM/yyyy')"), 'like', "%$search%")
                     ->orWhere("st.status", 'like', '%' . $search . '%');
             });
         }

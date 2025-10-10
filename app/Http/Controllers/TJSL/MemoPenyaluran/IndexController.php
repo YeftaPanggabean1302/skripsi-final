@@ -58,7 +58,7 @@ class IndexController extends Controller
                     ->orWhere('memo_payung_tjsl.nomor_memo', 'like', '%' . $search . '%')
                     ->orWhere('memo_penyaluran_tjsl.nomor_penyaluran', 'like', '%' . $search . '%')
                     ->orWhere('memo_payung_tjsl.tahun', 'like', '%' . $search . '%')
-                    ->orWhere('memo_penyaluran_tjsl.tanggal', 'like', '%' . $search . '%')
+                    ->orWhere(DB::raw("FORMAT(memo_penyaluran_tjsl.tanggal, 'dd/MM/yyyy')"), 'like', "%$search%")
                     ->orWhereRaw('(SELECT SUM(jumlah_bantuan_disetujui) FROM assessment_tjsl WHERE assessment_tjsl.memo_penyaluran_ke = memo_penyaluran_tjsl.penyaluran_ke) like ?', ['%' . $search . '%']);
             });
         }
@@ -124,8 +124,8 @@ class IndexController extends Controller
                 $q->where('memo_penyaluran_tjsl.penyaluran_ke', 'like', '%' . $search . '%')
                     ->orWhere('memo_payung_tjsl.nomor_memo', 'like', '%' . $search . '%')
                     ->orWhere('memo_penyaluran_tjsl.nomor_penyaluran', 'like', '%' . $search . '%')
+                    ->orWhere(DB::raw("FORMAT(memo_penyaluran_tjsl.tanggal, 'dd/MM/yyyy')"), 'like', "%$search%")
                     ->orWhere('memo_payung_tjsl.tahun', 'like', '%' . $search . '%')
-                    ->orWhere('memo_penyaluran_tjsl.tanggal', 'like', '%' . $search . '%')
                     ->orWhereRaw('(SELECT SUM(jumlah_bantuan_disetujui) FROM assessment_tjsl WHERE assessment_tjsl.memo_penyaluran_ke = memo_penyaluran_tjsl.penyaluran_ke) like ?', ['%' . $search . '%']);
             });
         }

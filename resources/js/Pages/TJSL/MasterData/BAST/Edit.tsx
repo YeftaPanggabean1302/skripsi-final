@@ -237,7 +237,6 @@ const Edit = () => {
                                     "no_proposal",
                                     "tahun_penyaluran",
                                     "tanggal_bast",
-                                    "images",
                                 ]}
                             />
                         </div>

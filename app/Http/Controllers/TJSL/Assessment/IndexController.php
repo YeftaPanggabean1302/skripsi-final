@@ -79,7 +79,7 @@ class IndexController extends Controller
                     ->orWhere('lembaga.nama', 'like', '%' . $search . '%')
                     ->orWhere('proposal.jumlah_bantuan', 'like', '%' . $search . '%')
                     ->orWhere('assessment.jumlah_bantuan_disetujui', 'like', '%' . $search . '%')
-                    ->orWhere('assessment.tanggal_assessment', 'like', '%' . $search . '%')
+                    ->orWhere(DB::raw("FORMAT(assessment.tanggal_assessment, 'dd/MM/yyyy')"), 'like', "%$search%")
                     ->orWhere('pic_smi.name', 'like', '%' . $search . '%');
             });
         }
