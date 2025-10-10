@@ -137,6 +137,8 @@ const Detail = ({ data, fields = [], canDelete = true }: DetailProps) => {
                                                 showSearch={false}
                                                 showStatusFilter={false}
                                                 showYearFilter={false}
+                                                addStyle={{ whiteSpace: "nowrap" }}
+                                                yearFormatColumn={["tahun_penyaluran"]}
                                             />
                                         </CardFormWithSubTitle>
                                     </div>
