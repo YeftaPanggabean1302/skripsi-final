@@ -148,6 +148,9 @@ class IndexController extends Controller
                 $query->where('status_id', 4);
             })
             ->whereNotIn('id', $usedProposalIds)
+            ->whereHas('assessment', function ($query) {
+                $query->where('users_pic_id', Auth::id());
+            })
             ->select('id', 'no_proposal', 'lembaga_penerima_bantuan_id', 'tahun', 'program_kegiatan', 'tema_id', 'users_pic_id')
             ->chunk(1000, function ($proposals) use (&$proposalOptions) {
                 foreach ($proposals as $proposal) {
