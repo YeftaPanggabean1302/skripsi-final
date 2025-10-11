@@ -82,14 +82,14 @@ const Create = () => {
                                         ...prev,
                                         nama: data.name ?? "",
                                         nomor_telepon: data.nomor_telepon ?? "",
+                                        nomor_whatsapp:
+                                            data.nomor_telepon ?? "",
                                         divisi: data.divisi ?? "",
                                         username: data.username ?? "",
                                         posisi: data.position ?? "",
                                     }));
                                     setMailNotExist(false);
                                 } else {
-                                    console.log("asdasdasd");
-
                                     setMailNotExist(true);
                                 }
                             }}

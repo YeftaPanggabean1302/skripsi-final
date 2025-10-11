@@ -85,7 +85,9 @@ const Edit = () => {
                                         ...prev,
                                         nama: data.name ?? "",
                                         phone_numbers: data.nomor_telepon ?? "",
-                                        divisi: data.divisi ?? "",
+                                        whatsapp_number:
+                                            data.nomor_telepon ?? "",
+                                        division: data.divisi ?? "",
                                         username: data.username ?? "",
                                         posisi: data.position ?? "",
                                     }));
