@@ -375,12 +375,14 @@ if (!function_exists('checkUserFromMaxFlow')) {
             $user = User::create([
                 'name' => $maxFlowUser->Employee_Name ?? '-',
                 'email' => $email,
+                'division' => $maxFlowUser->positions->masterPosition->Section ?? null,
                 'email_verified_at' => now(),
                 'remember_token' => Str::random(10),
                 'role_id' => 5, // Default role for TJSL users
                 'username' => $username,
                 'is_active' => true,
-                'password' => bcrypt('smi1234'),
+                'posisi' => $maxFlowUser->positions->masterPosition->Position_Name ?? null,
+                'password' => bcrypt('Smijan2016'),
             ]);
 
             return $user;

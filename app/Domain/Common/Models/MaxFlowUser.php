@@ -13,5 +13,8 @@ class MaxFlowUser extends Model
 
     protected $table = 'General_Master_Employee';
 
-    protected $primaryKey = 'id';
+    public function positions()
+    {
+        return $this->belongsTo(MaxFlowEmployeePosition::class, 'Employee_ID', 'Employee_ID');
+    }
 }

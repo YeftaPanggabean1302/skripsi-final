@@ -292,7 +292,6 @@ class IndexController extends Controller
 
     public function userStore(Request $request)
     {
-
         try {
 
             $request->validate([
@@ -342,20 +341,20 @@ class IndexController extends Controller
             return [
                 'name' => $findUser->Employee_Name ?? '',
                 'email' => $user->email ?? '',
-                'divisi' => $user->divisi ?? '',
+                'divisi' => $findUser->positions->masterPosition->Section ?? '',
                 'nomor_telepon' => $findUser->Param9 ?? '',
                 'username' => $user->username ?? '',
-                'position' => $findUser->Param2 ?? '',
+                'position' => $findUser->positions->masterPosition->Position_Name ?? '',
             ];
         }
 
         return [
             'name' => $findUser->Employee_Name ?? '',
             'email' => $findUser->Email ?? '',
-            'divisi' => '-',
+            'divisi' =>  $findUser->positions->masterPosition->Section ?? '',
             'nomor_telepon' => $findUser->Param9 ?? '',
             'username' => explode('@', $findUser->Email)[0],
-            'position' => $findUser->Param2 ?? '',
+            'position' => $findUser->positions->masterPosition->Position_Name ?? '',
         ];
     }
 
@@ -411,11 +410,12 @@ class IndexController extends Controller
                 'form.email' => 'required|email|max:255',
                 'form.username' => 'required|string|max:255',
                 'form.nama' => 'required|string|max:255',
-                'form.divisi' => 'nullable|string|max:255',
+                'form.division' => 'nullable|string|max:255',
                 'form.nomor_telepon' => 'nullable|string|max:30',
                 'form.nomor_whatsapp' => 'nullable|string|max:30',
                 'form.peran' => 'required',
                 'form.status' => 'required|string|in:true,false',
+                'form.posisi' => 'nullable|string'
             ]);
 
             $user = User::findOrFail($id);
@@ -428,6 +428,7 @@ class IndexController extends Controller
             $user->whatsapp_number = $request->input('form.whatsapp_number');
             $user->role_id = $request->input('form.peran');
             $user->is_active = $request->input('form.status') === 'true' ? true : false;
+            $user->posisi = $request->input('form.posisi');
             $user->save();
 
             return redirect()->route("tjsl.users-management.index")->with('success', 'Data updated successfully.');
