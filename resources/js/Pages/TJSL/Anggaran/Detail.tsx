@@ -133,7 +133,7 @@ const Detail = () => {
             <DetailTJSL>
                 <div className="col-10 pl-0">
                     <div className="col-6" style={{ fontSize: "14px" }}>
-                        <label>Status Anggaran TJSL : </label>
+                        <label>Status Anggaran Bantuan TJSL : </label>
                         {details?.status?.status === "Draft" ? (
                             <button
                                 type="button"
@@ -165,7 +165,7 @@ const Detail = () => {
                                     }}
                                 >
                                     <b style={{ color: "var(--blue-navtabs)" }}>
-                                        Detil Anggaran TJSL
+                                        Detil Anggaran Bantuan TJSL
                                     </b>
                                 </label>
                             </div>
