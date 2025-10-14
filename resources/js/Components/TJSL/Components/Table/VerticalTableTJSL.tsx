@@ -8,6 +8,7 @@ const VerticalTableTJSL = ({
     addStyle = {},
     toCurrencyColumn = [],
     dateFormatColumn = [],
+    dokumentColumn = [],
     htmlColumn = [], // Add new prop for HTML columns
 }) => {
     if (!data || data.length === 0) {
@@ -24,6 +25,29 @@ const VerticalTableTJSL = ({
             return toCurrency(value);
         } else if (dateFormatColumn.includes(key)) {
             return dateFormatMonth(value);
+        } else if (dokumentColumn.includes(key)) {
+            if (Array.isArray(value)) {
+                return value.length > 0 ? (
+                    <ul style={{
+                        margin: 0,
+                        paddingLeft: 20,
+                    }}>
+                        {value.map((doc, index) => (
+                            <li key={index}>
+                                <a
+                                    href={doc.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    {doc.name}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    "-"
+                );
+            }
         }
         return value;
     };
