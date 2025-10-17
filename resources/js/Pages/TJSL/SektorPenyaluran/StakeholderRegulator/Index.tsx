@@ -81,6 +81,8 @@ const Index = () => {
             .catch(() => setBarChartLoading(false));
     }, [firstYear, secondYear]);
 
+    console.log(barChartData);
+
     return (
         <MainTJSL
             header="Stakeholder Regulator"
