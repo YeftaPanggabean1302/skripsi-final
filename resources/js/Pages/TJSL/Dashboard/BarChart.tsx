@@ -106,6 +106,15 @@ const BarChart: React.FC<BarChartProps> = ({
         );
     }
 
+    // helper to escape HTML characters for safe injection into label HTML
+    const escapeHtml = (unsafe: string) =>
+        unsafe
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+
     // Map series to use gradient colors
     const coloredSeries = series.map((s, idx) => ({
         ...s,
@@ -126,7 +135,16 @@ const BarChart: React.FC<BarChartProps> = ({
         title: { text: "" },
         xAxis: {
             categories,
+            // Use HTML labels so long category words wrap and show full text on hover
             labels: {
+                useHTML: true,
+                formatter: function (this: any) {
+                    const text = String(this.value ?? "");
+                    // width here controls when the label will wrap; adjust as needed
+                    return `<span style="white-space: normal; display:inline-block; width:90px; word-break:break-word; line-height:1.15;" title="${escapeHtml(
+                        text,
+                    )}">${escapeHtml(text)}</span>`;
+                },
                 style: { fontSize: "12px", color: "#333" },
                 rotation: 0,
                 autoRotation: undefined, // Prevent auto-rotation/hiding
@@ -176,9 +194,7 @@ const BarChart: React.FC<BarChartProps> = ({
                     });
 
                 // @ts-ignore
-                return `<span>${this.series.name} :  ${rupiah(
-                    this.y,
-                )} </span>`;
+                return `<span>${this.series.name} :  ${rupiah(this.y)} </span>`;
             },
         },
         credits: { enabled: false },

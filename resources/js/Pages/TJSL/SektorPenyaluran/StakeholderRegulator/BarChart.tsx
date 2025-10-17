@@ -106,11 +106,14 @@ const BarChart: React.FC<BarChartProps> = ({
         );
     }
 
-    // Calculate dynamic paddings based on series count
-    // const seriesCount = series.length || 1;
-    // Make bars thicker by increasing pointWidth and reducing pointPadding
-    // const dynamicPointWidth =
-    //     seriesCount > 3 ? Math.max(14, 32 - seriesCount * 2) : 20;
+    // helper to escape HTML characters for safe injection into label HTML
+    const escapeHtml = (unsafe: string) =>
+        unsafe
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
 
     // Map series to use gradient colors
     const coloredSeries = series.map((s, idx) => ({
@@ -133,6 +136,14 @@ const BarChart: React.FC<BarChartProps> = ({
         xAxis: {
             categories,
             labels: {
+                useHTML: true,
+                formatter: function (this: any) {
+                    const text = String(this.value ?? "");
+                    // adjust width as needed to control wrapping
+                    return `<span style="white-space: normal; display:inline-block; width:90px; word-break:break-word; line-height:1.15;" title="${escapeHtml(
+                        text,
+                    )}">${escapeHtml(text)}</span>`;
+                },
                 style: { fontSize: "12px", color: "#333" },
                 rotation: 0,
                 autoRotation: undefined, // Prevent auto-rotation/hiding
