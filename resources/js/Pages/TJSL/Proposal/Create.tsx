@@ -122,6 +122,19 @@ const Create = () => {
                 [field]: value,
             },
         }));
+
+        if (field === "maps") {
+            if (section === "proposal") {
+                const wilayahValue = value?.wilayah || "";
+                setForm((prev) => ({
+                    ...prev,
+                    proposal: {
+                        ...prev.proposal,
+                        wilayah: wilayahValue,
+                    },
+                }));
+            }
+        }
     };
 
     // Required fields (adjust as needed)
