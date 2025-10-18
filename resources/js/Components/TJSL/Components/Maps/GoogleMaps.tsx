@@ -51,8 +51,8 @@ const GoogleMaps: React.FC<GoogleMapsProps> = ({
     const filteredMarkers =
         activeMarker && activeMarker.length
             ? markers.filter((marker) =>
-                  activeMarker.some((active) => active.name === marker.name),
-              )
+                activeMarker.some((active) => active.name === marker.name),
+            )
             : [];
 
     // Effect to fetch data when activeProvince changes

@@ -10,7 +10,7 @@ import Axios from "axios";
 import Modal from "@/Components/TJSL/Components/Modal/Modal";
 import TableTJSL from "@/Components/TJSL/Components/Table/TableTJSL";
 // import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
-import { markers } from "./Markers";
+import { markers } from "./MarkerProvinsi";
 import "../../../../../../public/pumk_resource/maps/GoogleMapsTjsl.css";
 import { EndPointRouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import { TabledataPetaDetailWilayah } from "@/Modules/TJSL/Data/Table";

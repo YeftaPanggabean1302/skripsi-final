@@ -20,6 +20,18 @@ class DashboardController extends Controller
     public function index()
     {
         $listRegion = Wilayah::select('nama as name')->get()->toArray();
+        $listProvinsi = Proposal::with('assessment', 'maps')
+            ->get()
+            ->flatMap(function ($proposal) {
+            return $proposal->maps->map(fn($map) => [
+                'name' => $map->provinsi ?? null,
+            ]);
+            })
+            ->filter(fn($item) => !is_null($item['name']))
+            ->unique('name')
+            ->values()
+            ->toArray();
+
         // Get data settings
         $settingsMaps = DB::table('settings_pumk')->whereIn('name', ['google_maps_api_key', 'google_maps_api_id'])->get()->keyBy('name');
 
@@ -27,7 +39,7 @@ class DashboardController extends Controller
         $mapsId = $settingsMaps->get('google_maps_api_id')->value ?? '';
 
         return Inertia::render('TJSL/Dashboard/Index', [
-            'active' => $listRegion,
+            'active' => $listProvinsi,
             'mapsKey' => $mapsKey,
             'mapsId' => $mapsId,
         ]);

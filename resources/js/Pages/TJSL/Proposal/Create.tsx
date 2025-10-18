@@ -17,6 +17,7 @@ import axios from "axios";
 import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputForms";
 import FileInputFormsMultiple from "@/Components/TJSL/Components/Forms/FileInputFormsMultiple";
 import SearchEmail from "@/Components/TJSL/Components/MaxFlow/SearchEmail";
+import SelectGoogleMapsTJSL from "@/Components/TJSL/Components/Maps/SelectGoogleMapsTJSL";
 
 // Dynamically build section map from stakeholderOptions
 const getStakeholderSectionMap = (options: any[]) => {
@@ -84,6 +85,16 @@ const Create = () => {
             nama_pic_pt_smi: "",
             proposal_pic_id: null,
             dokumen_proposal: [],
+            maps: {
+                wilayah: "",
+                provinsi: "",
+                kabupaten: "",
+                kodepos: "",
+                lat: null,
+                lng: null,
+                formattedAddress: "",
+                placeId: null,
+            }
         },
     });
 
@@ -1920,21 +1931,54 @@ const Create = () => {
                             </div>
                         </div>
                         <div className="row justify-content-center">
+                            <SelectGoogleMapsTJSL
+                                googleMapsApiKey={props.mapsKey as string}
+                                googleMapsId={props.mapsId as string}
+                                onSelectLocation={(data) => {
+                                    handleFormChange(
+                                        "proposal",
+                                        "maps",
+                                        data,
+                                    );
+                                }}
+                            />
+                        </div>
+
+
+                        <div className="row justify-content-center">
                             <div className="col-6 mb-3">
-                                <SelectForm
+                                <InputForm
+                                    name="Wilayah"
                                     label="Wilayah"
-                                    placeholderOptions="Pilih Wilayah"
-                                    items={wilayahOptions}
-                                    onChange={(v) =>
-                                        handleFormChange(
-                                            "proposal",
-                                            "wilayah",
-                                            v,
-                                        )
-                                    }
+                                    placeholder="Masukkan wilayah"
+                                    type="text"
                                     required={true}
-                                    value={form.proposal.wilayah}
-                                    errorMessage={errors.proposal.wilayah}
+                                    value={form.proposal.maps && form.proposal.maps?.wilayah}
+                                    readOnly={true}
+                                />
+                            </div>
+                            <div className="col-6 mb-3">
+                                <InputForm
+                                    name="Provinsi"
+                                    label="Provinsi"
+                                    placeholder="Masukkan provinsi"
+                                    type="text"
+                                    required={true}
+                                    value={form.proposal.maps && form.proposal.maps?.provinsi}
+                                    readOnly={true}
+                                />
+                            </div>
+                        </div>
+                        <div className="row justify-content-center">
+                            <div className="col-6 mb-3">
+                                <InputForm
+                                    name="Kota / Kabupaten"
+                                    label="Kota / Kabupaten"
+                                    placeholder="Masukkan kota / kabupaten"
+                                    type="text"
+                                    required={true}
+                                    value={form.proposal.maps && form.proposal.maps?.kabupaten}
+                                    readOnly={true}
                                 />
                             </div>
                             <div className="col-6 mb-3">

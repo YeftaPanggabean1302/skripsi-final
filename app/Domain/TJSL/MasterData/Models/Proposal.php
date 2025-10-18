@@ -92,6 +92,11 @@ class Proposal extends Model
         return $this->hasOne(Spm_Pum::class, 'proposal_id', 'id');
     }
 
+    public function maps()
+    {
+        return $this->morphMany(MapsTjsl::class, 'requestable');
+    }
+
     public function getStepProgressDokumentasiPenyaluran()
     {
         $relations = [
@@ -263,4 +268,5 @@ class Proposal extends Model
             }
         });
     }
+
 }
