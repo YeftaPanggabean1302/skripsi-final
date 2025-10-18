@@ -17,6 +17,7 @@ import axios from "axios";
 import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputForms";
 import SearchEmail from "@/Components/TJSL/Components/MaxFlow/SearchEmail";
 import FileInputFormsMultiple from "@/Components/TJSL/Components/Forms/FileInputFormsMultiple";
+import SelectGoogleMapsTJSL from "@/Components/TJSL/Components/Maps/SelectGoogleMapsTJSL";
 
 // Dynamically build section map from stakeholderOptions
 const getStakeholderSectionMap = (options: any[]) => {
@@ -58,6 +59,16 @@ const Edit = () => {
         nama_pic_pt_smi?: any;
         users_pic_id?: any;
         dokument?: any;
+        maps?: {
+            wilayah: any,
+            provinsi: any,
+            kabupaten: any,
+            kodepos: any,
+            lat: any,
+            lng: any,
+            formattedAddress: any,
+            placeId: any,
+        };
     };
 
     const proposalData: ProposalDataType = props.proposal || {};
@@ -171,8 +182,16 @@ const Edit = () => {
             dokumen_proposal: proposalData.dokument
                 ? proposalData.dokument.split(";")
                 : [],
+            maps: {
+                wilayah: "",
+                provinsi: "",
+                kabupaten: "",
+                lat: proposalData.maps?.lat || null,
+                lng: proposalData.maps?.lng || null,
+            },
         },
     });
+
 
     // Centralized error state, separated by section
     const [errors, setErrors] = useState({
@@ -219,6 +238,7 @@ const Edit = () => {
         "stakeholder_id",
         "lembaga_penerima_bantuan_id",
         "program_kegiatan",
+        "maps",
     ];
 
     const requiredFielDraft = ["no_proposal", "tahun"];
@@ -2017,21 +2037,70 @@ const Edit = () => {
                             </div>
                         </div>
                         <div className="row justify-content-center">
-                            <div className="col-6 mb-3">
-                                <SelectForm
-                                    label="Wilayah"
-                                    placeholderOptions="Pilih Wilayah"
-                                    items={wilayahOptions}
-                                    onChange={(v) =>
+                            <div className="col-12 mb-3">
+                                <SelectGoogleMapsTJSL
+                                    googleMapsApiKey={props.mapsKey as string}
+                                    googleMapsId={props.mapsId as string}
+                                    onSelectLocation={(data) => {
                                         handleFormChange(
                                             "proposal",
-                                            "wilayah",
-                                            v,
-                                        )
-                                    }
+                                            "maps",
+                                            data,
+                                        );
+                                    }}
+                                    locationValue={proposalData.maps || []}
+                                />
+                            </div>
+                        </div>
+                        <div className="row justify-content-center">
+                            <div className="col-6 mb-3">
+                                <InputForm
+                                    name="wilayah"
+                                    label="Wilayah"
+                                    placeholder="Masukkan wilayah"
+                                    type="text"
                                     required={true}
-                                    value={form.proposal.wilayah}
-                                    errorMessage={errors.proposal.wilayah}
+                                    value={
+                                        form.proposal.maps &&
+                                        !Array.isArray(form.proposal.maps) &&
+                                        form.proposal.maps.wilayah
+                                    }
+                                    readOnly={true}
+                                    errorMessage={errors.proposal?.maps}
+                                />
+                            </div>
+                            <div className="col-6 mb-3">
+                                <InputForm
+                                    name="provinsi"
+                                    label="Provinsi"
+                                    placeholder="Masukkan provinsi"
+                                    type="text"
+                                    required={true}
+                                    value={
+                                        form.proposal.maps &&
+                                        !Array.isArray(form.proposal.maps) &&
+                                        form.proposal.maps.provinsi
+                                    }
+                                    readOnly={true}
+                                    errorMessage={errors.proposal?.maps}
+                                />
+                            </div>
+                        </div>
+                        <div className="row justify-content-center">
+                            <div className="col-6 mb-3">
+                                <InputForm
+                                    name="kota_kabupaten"
+                                    label="Kota / Kabupaten"
+                                    placeholder="Masukkan kota / kabupaten"
+                                    type="text"
+                                    required={true}
+                                    value={
+                                        form.proposal.maps &&
+                                        !Array.isArray(form.proposal.maps) &&
+                                        form.proposal.maps.kabupaten
+                                    }
+                                    readOnly={true}
+                                    errorMessage={errors.proposal?.maps}
                                 />
                             </div>
                             <div className="col-6 mb-3">

@@ -181,7 +181,7 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                     // Remove border here
                                 }}
                             >
-                                Bulan Termin
+                                Estimasi Bulan Termin
                             </th>
                             <th
                                 className="text-center align-middle"
@@ -216,8 +216,8 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                                 <span>
                                                     {item.tanggal_termin
                                                         ? formatMonthYear(
-                                                              item.tanggal_termin,
-                                                          )
+                                                            item.tanggal_termin,
+                                                        )
                                                         : "-"}
                                                 </span>
                                                 {/* Inline SVG calendar icon */}
@@ -338,7 +338,7 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                                         padding: "0.5rem",
                                                         background:
                                                             readOnly ||
-                                                            item.disabled
+                                                                item.disabled
                                                                 ? "#f9fbfe"
                                                                 : "transparent",
                                                         border: "none",
@@ -413,12 +413,12 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                                     fontSize: "0.9rem",
                                                     background:
                                                         readOnly ||
-                                                        item.disabled
+                                                            item.disabled
                                                             ? "#f9fbfe"
                                                             : undefined,
                                                     border:
                                                         readOnly ||
-                                                        item.disabled
+                                                            item.disabled
                                                             ? "none"
                                                             : undefined,
                                                 }}

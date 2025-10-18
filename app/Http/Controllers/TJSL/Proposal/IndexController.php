@@ -230,7 +230,7 @@ class IndexController extends Controller
 
                 // If user has signature permission, filter by status_tanda_tangan_id
                 $query->where('proposal_tjsl.status_tanda_tangan_id', $status)
-                ->where('proposal_tjsl.status_proposal_id', $statusDitolak->id);
+                    ->where('proposal_tjsl.status_proposal_id', $statusDitolak->id);
             endif;
         }
 
@@ -873,6 +873,11 @@ class IndexController extends Controller
 
     public function edit($id)
     {
+        $settingsMaps = DB::table('settings_pumk')->whereIn('name', ['google_maps_api_key', 'google_maps_api_id'])->get()->keyBy('name');
+
+        $mapsKey = $settingsMaps->get('google_maps_api_key')->value ?? '';
+        $mapsId = $settingsMaps->get('google_maps_api_id')->value ?? '';
+
         $status = StatusTJSL::where('status', 'Aktif')->first();
 
         $proposal = ProposalModels::find($id);
@@ -1032,6 +1037,13 @@ class IndexController extends Controller
 
         $jumlah_bantuan_diajukan = $proposal->jumlah_bantuan ?? '';
 
+        if (!empty($proposal->maps) && count($proposal->maps) > 0) {
+            $maps = [
+                "lat" => $proposal->maps[0]->latitude,
+                "lng" => $proposal->maps[0]->longitude,
+            ];
+        }
+
         $render = [
             "id" => $proposal->id,
             "status" => $proposal->Status->status,
@@ -1056,7 +1068,8 @@ class IndexController extends Controller
             "program_kegiatan" => $proposal->program_kegiatan ?? '',
             "lembaga_penerima_section" => $lembaga_penerima_section,
             "jumlah_bantuan_diajukan" => $this->formatRupiah($jumlah_bantuan_diajukan),
-            "dokumen_penolakan" => 'Surat_Penolakan_' . ($proposal->lembagaPenerimaBantuan->nama ?? 'proposal') . '.pdf'
+            "dokumen_penolakan" => 'Surat_Penolakan_' . ($proposal->lembagaPenerimaBantuan->nama ?? 'proposal') . '.pdf',
+            "maps" => $maps ?? [],
         ];
 
         return Inertia::render('TJSL/Proposal/Edit', [
@@ -1068,11 +1081,18 @@ class IndexController extends Controller
             'uniqueCode' => $proposal->no_proposal,
             'stakeholders' => $stakeholders,
             'lembagaPenerimaBantuan' => $lembagaPenerimaBantuan,
+            'mapsKey' => $mapsKey,
+            'mapsId' => $mapsId,
         ]);
     }
 
     public function create()
     {
+        $settingsMaps = DB::table('settings_pumk')->whereIn('name', ['google_maps_api_key', 'google_maps_api_id'])->get()->keyBy('name');
+
+        $mapsKey = $settingsMaps->get('google_maps_api_key')->value ?? '';
+        $mapsId = $settingsMaps->get('google_maps_api_id')->value ?? '';
+
         $status = StatusTJSL::where('status', 'Aktif')->first();
 
         // Get Wilayah List
@@ -1097,6 +1117,8 @@ class IndexController extends Controller
             'uniqueCode' => $uniqueCode,
             'stakeholders' => $stakeholders,
             'lembagaPenerimaBantuan' => $lembagaPenerimaBantuan,
+            'mapsKey' => $mapsKey,
+            'mapsId' => $mapsId,
         ]);
     }
 
@@ -1107,6 +1129,7 @@ class IndexController extends Controller
         $status     = $request->input('status');
         $fileNames  = [];
         $latestProposal = $this->generateProposalCode();
+        $maps       = $forms['maps'];
 
         if (empty($forms) && empty($fileData)) return;
 
@@ -1139,6 +1162,9 @@ class IndexController extends Controller
         } elseif (!empty($forms['lembaga_penerima_bantuan'][0]['value'])) {
             $lembagaPenerimaBantuanId = $forms['lembaga_penerima_bantuan'][0]['value'];
         }
+        if ($maps['lat'] && $maps['lng']) {
+            $wilayahMaps = Wilayah::select('id')->where('nama', 'like', '%' . $maps['wilayah'] . '%')->first();
+        }
 
         // Prepare Proposal data
         $propDatas = [
@@ -1150,7 +1176,7 @@ class IndexController extends Controller
             "judul"                       => $forms['judul_proposal'],
             "tanggal_proposal"            => $forms['tanggal_proposal'],
             "deskripsi"                   => $forms['deskripsi'],
-            "wilayah_id"                  => (int)$forms['wilayah'],
+            "wilayah_id"                  => $wilayahMaps ? $wilayahMaps->id : null,
             "users_pic_id"                => $usersPic ? $usersPic->id : null,
             "stakeholder_id"              => (int)$stakeholderId,
             "dokument"                    => json_encode($fileNames),
@@ -1177,6 +1203,19 @@ class IndexController extends Controller
                 'created_by' => Auth::user()->id,
                 'created_at' => now(),
             ]);
+
+            if ($maps['lat'] && $maps['lng']) {
+                $proposal->maps()->create([
+                    'latitude' => $maps['lat'],
+                    'longitude' => $maps['lng'],
+                    'wilayah_id' => $wilayahMaps ? $wilayahMaps->id : null,
+                    'provinsi' => $maps['provinsi'] ?? '',
+                    'kota_kabupaten' => $maps['kabupaten'] ?? '',
+                    'created_by' => Auth::user()->id,
+                    'updated_by' => Auth::user()->id,
+                    'created_at' => now(),
+                ]);
+            }
 
             // Save Log
             $this->saveLog('proposal_tjsl', $proposal->id, "create new record status : " . ($statusString->status ?? ''), Auth::user()->id);
@@ -1229,6 +1268,7 @@ class IndexController extends Controller
         $fileData   = $request->file('form');
         $status     = $request->input('status');
         $fileNames  = [];
+        $maps       = $forms['maps'];
 
         if (empty($forms) || empty($id)) return;
 
@@ -1262,6 +1302,8 @@ class IndexController extends Controller
             $lembagaPenerimaBantuanId = $forms['lembaga_penerima_bantuan'][0]['value'];
         }
 
+        $wilayahMaps = Wilayah::select('id')->where('nama', 'like', '%' . $maps['wilayah'] . '%')->first();
+
         // Prepare Proposal data
         $propDatas = [
             "lembaga_penerima_bantuan_id" => (int)$lembagaPenerimaBantuanId,
@@ -1270,7 +1312,7 @@ class IndexController extends Controller
             "judul"                       => $forms['judul_proposal'],
             "tanggal_proposal"            => $forms['tanggal_proposal'],
             "deskripsi"                   => $forms['deskripsi'],
-            "wilayah_id"                  => (int)$forms['wilayah'],
+            "wilayah_id"                  => $wilayahMaps ? $wilayahMaps->id : null,
             "users_pic_id"                => $usersPic ? $usersPic->id : null,
             "stakeholder_id"              => (int)$stakeholderId,
             "dokument"                    => json_encode($fileNames),
@@ -1294,6 +1336,34 @@ class IndexController extends Controller
                 'created_by' => Auth::user()->id,
                 'created_at' => now(),
             ]);
+
+            if (!empty($proposal->maps) && count($proposal->maps) == 0) {
+                $proposal->maps()->create([
+                    'latitude' => $maps['lat'],
+                    'longitude' => $maps['lng'],
+                    'wilayah_id' => $wilayahMaps ? $wilayahMaps->id : null,
+                    'provinsi' => $maps['provinsi'] ?? '',
+                    'kota_kabupaten' => $maps['kabupaten'] ?? '',
+                    'created_by' => Auth::user()->id,
+                    'updated_by' => Auth::user()->id,
+                    'created_at' => now(),
+                ]);
+            } else {
+                // Update existing map
+                $mapRecord = $proposal->maps()->first();
+                if ($mapRecord) {
+                    $wilayahMaps = Wilayah::select('id')->where('nama', 'like', '%' . $maps['wilayah'] . '%')->first();
+
+                    $mapRecord->update([
+                        'latitude' => $maps['lat'],
+                        'longitude' => $maps['lng'],
+                        'wilayah_id' => $wilayahMaps ? $wilayahMaps->id : null,
+                        'provinsi' => $maps['provinsi'] ?? '',
+                        'kota_kabupaten' => $maps['kabupaten'] ?? '',
+                        'updated_by' => Auth::user()->id,
+                    ]);
+                }
+            }
 
             // Save Log
             $this->saveLog('proposal_tjsl', $proposal->id, "update record status : " . ($statusString->status ?? ''), Auth::user()->id);
