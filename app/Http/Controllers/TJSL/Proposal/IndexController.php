@@ -1060,7 +1060,7 @@ class IndexController extends Controller
             "email_pic" => $proposal->users->email,
             "nama_pic_pt_smi" => $proposal->users->name,
             "dokument" => (empty($proposal->dokument)) ? "" : implode(";", json_decode($proposal->dokument)),
-            "tanggal_proposal" => Carbon::parse($proposal->tanggal_proposal)->format('d-m-Y'),
+            "tanggal_proposal" => Carbon::parse($proposal->tanggal_proposal)->format('Y-m-d'),
             "users_pic_id" => $proposal->users_pic_id,
             "lembaga_penerima_bantuan_id" => $proposal->lembaga_penerima_bantuan_id,
             "nama_lembaga_penerima_bantuan" => $proposal->lembagaPenerimaBantuan->nama ?? '',
