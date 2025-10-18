@@ -101,7 +101,11 @@ export default function MapWithSearchAndDetails({ googleMapsApiKey, googleMapsId
             // setAddress({ wilayah, provinsi, kabupaten, kodepos });
             setSelected(data.results[0].formatted_address);
 
-            const wilayah = mapProvinceToRegion(provinsi);
+            let wilayah = mapProvinceToRegion(city);
+
+            if (wilayah === "") {
+                wilayah = mapProvinceToRegion(provinsi);
+            }
 
             onSelectLocation?.({
                 lat,
@@ -175,7 +179,13 @@ export default function MapWithSearchAndDetails({ googleMapsApiKey, googleMapsId
                     const provinsi = c.find((x: any) => x.types.includes("administrative_area_level_1"))?.long_name || "";
                     const kabupaten = c.find((x: any) => x.types.includes("administrative_area_level_2"))?.long_name || "";
                     const kodepos = c.find((x: any) => x.types.includes("postal_code"))?.long_name || "";
-                    const wilayah = mapProvinceToRegion(provinsi);
+                    const city = c.find((x: any) => x.types.includes("administrative_area_level_2"))?.long_name || "";
+                    let wilayah = mapProvinceToRegion(city);
+
+                    if (wilayah === "") {
+                        wilayah = mapProvinceToRegion(provinsi);
+                    }
+
                     setAddress({ wilayah, provinsi, kabupaten, kodepos });
 
                     // NEW: notify parent from search selection
