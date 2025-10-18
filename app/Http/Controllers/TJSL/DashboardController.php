@@ -49,6 +49,29 @@ class DashboardController extends Controller
         ]);
     }
 
+    public function getLocationProvinsi(Request $request)
+    {
+        $year = $request->input('year');
+
+        $data = Proposal::with('assessment', 'maps', 'spmPum')
+            ->whereHas('assessment', function ($query) use ($year) {
+                $query->where('tahun_penyaluran', $year);
+            })
+            ->whereHas('spmPum')
+            ->get()
+            ->flatMap(function ($proposal) {
+                return $proposal->maps->map(fn($map) => [
+                    'name' => $map->provinsi ?? null,
+                ]);
+            })
+            ->filter(fn($item) => !is_null($item['name']))
+            ->unique('name')
+            ->values()
+            ->toArray();
+
+        return $data ?? [];
+    }
+
     public function getProgressBar(Request $request)
     {
         $year = $request->input('year', date('Y'));
