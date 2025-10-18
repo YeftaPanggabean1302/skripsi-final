@@ -37,6 +37,7 @@ Route::middleware(['auth', 'remindertjsl'])->group(function () {
         Route::get('/get-donut-chart', [DashboardController::class, 'getDonutChartData'])->name('dashboard.get-donut-chart');
         Route::get('/get-bar-chart', [DashboardController::class, 'getBarChartData'])->name('dashboard.get-bar-chart');
         Route::get('/peta-detail', [DashboardController::class, 'getPetaDetail'])->name('dashboard.peta-detail');
+        Route::get('/get-peta-provinsi', [DashboardController::class, 'getLocationProvinsi'])->name('dashboard.get-peta-provinsi');
         Route::get('/get-data-detail-wilayah', [DashboardController::class, 'getPetaDetailTable'])->name('dashboard.get-data-detail-wilayah');
     });
 

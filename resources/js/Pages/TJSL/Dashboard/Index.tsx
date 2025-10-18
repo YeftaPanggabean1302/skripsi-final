@@ -19,6 +19,7 @@ const Index = () => {
     const [yearFilter, setYearFilter] = useState<any>(curYear);
     const [monthFilter, setMonthFilter] = useState<any>(curMonth);
     const [progressBarData, setProgressBarData] = useState<any>({});
+    const [activeProvince, setActiveProvince] = useState<{ name: string }[] | null>(null);
     const [firstYear, setFirstYear] = useState<number>(curYear);
     const [secondYear, setSecondYear] = useState<number>(curYear + 3);
     const [donutData, setDonutData] = useState<any>({
@@ -32,6 +33,7 @@ const Index = () => {
         series: [],
     });
     const [barChartLoading, setBarChartLoading] = useState<boolean>(false);
+    const [activeProvinceLoading, setActiveProvinceLoading] = useState<boolean>(true);
 
     // When first year changes, set secondYear to firstYear + 3 (default select)
     useEffect(() => {
@@ -63,6 +65,19 @@ const Index = () => {
                 setBarChartLoading(false);
             })
             .catch(() => setBarChartLoading(false));
+
+        setActiveProvinceLoading(true);
+        Axios.get(`${EndPointRouteTJSL.DashboardPetaProvinsi}`, {
+            params: { year: yearFilter },
+        })
+            .then((res) => {
+                // ensure the response is treated as an array of marker objects
+                setActiveProvince(res.data as { name: string }[]);
+            })
+            .catch(() => {
+                setActiveProvince([]);
+            })
+            .finally(() => setActiveProvinceLoading(false));
     }, [yearFilter]);
 
     return (
@@ -91,17 +106,55 @@ const Index = () => {
                     </div>
                 </div>
                 <CardNoHeader addClassCard="mt-3 mb-3">
-                    <div className="mt-3 mb-3" style={{ borderRadius: "1em", overflow: "hidden" }}>
-                        <GoogleMapsTJSL
-                            googleMapsApiKey={props.mapsKey as string}
-                            googleMapsId={props.mapsId as string}
-                            activeMarker={props.active as { name: string }[]}
-                            yearFilter={yearFilter}
-                            customStyle={{
-                                width: "100%",
-                                height: "500px"
-                            }}
-                        />
+                    <div
+                        className="mt-3 mb-3"
+                        style={{
+                            borderRadius: "1em",
+                            overflow: "hidden",
+                            backgroundColor: "#73D4E8" // biru laut
+                        }}
+                    >
+                        {activeProvinceLoading ? (
+                            <div
+                                style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    width: "100%", height: "500px",
+                                }}
+                            >
+                                {/* Inline spinner style */}
+                                <style>
+                                    {`
+                                        .donut-loading-spinner {
+                                            border: 4px solid #f3f3f3;
+                                            border-top: 4px solid #2193b0;
+                                            border-radius: 50%;
+                                            width: 36px;
+                                            height: 36px;
+                                            animation: donut-spin 1s linear infinite;
+                                        }
+                                        @keyframes donut-spin {
+                                            0% { transform: rotate(0deg); }
+                                            100% { transform: rotate(360deg); }
+                                        }
+                                    `}
+                                </style>
+                                <div className="donut-loading-spinner" />
+                            </div>
+                        ) : (
+                            <GoogleMapsTJSL
+                                googleMapsApiKey={props.mapsKey as string}
+                                googleMapsId={props.mapsId as string}
+                                activeMarker={activeProvince ?? []}
+                                yearFilter={yearFilter}
+                                customStyle={{
+                                    width: "100%",
+                                    height: "500px",
+                                    backgroundColor: "#73D4E8" // biru laut
+                                }}
+                            />
+                        )}
                     </div>
                     <div
                         className="col-12 mt-3 mb-3"
