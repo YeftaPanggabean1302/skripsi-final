@@ -8,7 +8,10 @@ use Illuminate\Http\Request;
 use App\Domain\PUMK\MasterData\Models\MitraBinaanModels;
 use App\Domain\TJSL\MasterData\Models\AnggaranTjsl;
 use App\Domain\TJSL\MasterData\Models\AssessmentTJSL;
+use App\Domain\TJSL\MasterData\Models\KriteriaLembagaPenyalur;
+use App\Domain\TJSL\MasterData\Models\LembagaPenerimaBantuan;
 use App\Domain\TJSL\MasterData\Models\Proposal;
+use App\Domain\TJSL\MasterData\Models\StatusTJSL;
 use App\Domain\TJSL\MasterData\Models\Wilayah;
 use App\Domain\TJSL\SektorPenyaluran\Regulator\Progress;
 use Illuminate\Support\Facades\DB;
@@ -19,13 +22,14 @@ class DashboardController extends Controller
 
     public function index()
     {
-        $listRegion = Wilayah::select('nama as name')->get()->toArray();
-        $listProvinsi = Proposal::with('assessment', 'maps')
+        $listProvinsi = Proposal::with('assessment', 'maps', 'spmPum')
+            ->whereHas('assessment')
+            ->whereHas('spmPum')
             ->get()
             ->flatMap(function ($proposal) {
-            return $proposal->maps->map(fn($map) => [
-                'name' => $map->provinsi ?? null,
-            ]);
+                return $proposal->maps->map(fn($map) => [
+                    'name' => $map->provinsi ?? null,
+                ]);
             })
             ->filter(fn($item) => !is_null($item['name']))
             ->unique('name')
@@ -186,13 +190,35 @@ class DashboardController extends Controller
         $names = $request->input('name');
         $year = $request->input('year');
 
-        $datas = Wilayah::with('lembagaPenerimaBantuan')->where('nama', $names)->first();
-        $lembagaPenerimaBantuan = $datas->lembagaPenerimaBantuan->count() ?? 0;
-        // $idsLembaga = $datas->lembagaPenerimaBantuan->pluck('id');
-        $lokasiLembaga = $datas->lembagaPenerimaBantuan->pluck('locations_id');
-        $totalKabupatenKota = DB::table('locations')->whereIn('id', $lokasiLembaga)->groupBy('city')->count() ?? 0;
+        $datas = Proposal::with('assessment', 'maps', 'spmPum', 'fpkk.termins')
+            ->whereHas('assessment', function ($query) use ($year) {
+                $query->where('tahun_penyaluran', $year);
+            })
+            ->whereHas('spmPum')
+            ->whereHas('maps', function ($query) use ($names) {
+                $query->where('provinsi', $names);
+            })
+            ->get();
+
+        // hitung total kabupaten/kota
+        $totalKabupatenKota = $datas->flatMap(function ($proposal) use ($names, $year) {
+            return $proposal->maps
+                ->filter(fn($map) => $map->provinsi === $names)
+                ->map(fn($map) => [
+                    'kabupaten' => $map->kabupaten ?? $map->kota_kabupaten ?? null,
+                ]);
+        });
+
+        // lembaga yang sudah selesai dan dapat di percaya
+        $status = StatusTJSL::where('status', 'Selesai')->first()->id;
+        $kriteria = KriteriaLembagaPenyalur::where('kriteria', 'Dapat Di Percaya')->first()->id;
+        $lembagaPenerimaBantuan = LembagaPenerimaBantuan::where('provinsi', $names)
+            ->where('status_id', $status)->where('kriteria_id', $kriteria)->count() ?? 0;
+
         $totalDanaBantuan = Proposal::with(['spmPum', 'fpkk.termins'])
-            ->where('wilayah_id', $datas->id)
+            ->whereHas('maps', function ($query) use ($names) {
+                $query->where('provinsi', $names);
+            })
             ->where('tahun', $year)
             ->whereHas('spmPum')
             ->whereHas('fpkk.termins', function ($query) {
@@ -206,8 +232,8 @@ class DashboardController extends Controller
 
         return [
             "wilayah" => $names,
-            "wilayahId" => $datas->id,
-            "totalKabupatenKota" => $totalKabupatenKota,
+            "wilayahId" => null,
+            "totalKabupatenKota" => $totalKabupatenKota->unique('kabupaten')->count(),
             "totalLembaga" => $lembagaPenerimaBantuan,
             "jumlahDana" => number_format($totalDanaBantuan, 0, ',', '.')
         ];
@@ -215,7 +241,7 @@ class DashboardController extends Controller
 
     public function getPetaDetailTable(Request $request)
     {
-        $wilayahId = $request->input('wilayah');
+        $wilayah = $request->input('wilayah');
         $year = $request->input('year');
 
         $query = Proposal::query()
@@ -227,7 +253,9 @@ class DashboardController extends Controller
             ->leftJoin('fpkk_tjsl', 'proposal_tjsl.id', '=', 'fpkk_tjsl.proposal_id')
             ->leftJoin('fpkk_termin_tjsl', 'fpkk_tjsl.id', '=', 'fpkk_termin_tjsl.fpkk_id')
             ->leftJoin('tema_tjsl', 'proposal_tjsl.tema_id', '=', 'tema_tjsl.id')
-            ->where('proposal_tjsl.wilayah_id', $wilayahId)
+            ->whereHas('maps', function ($q) use ($wilayah) {
+                $q->where('provinsi', $wilayah);
+            })
             ->where('assessment_tjsl.tahun_penyaluran', $year)
             ->whereNotNull('fpkk_termin_tjsl.kwitansi')
             ->whereNotNull('spm_pum_tjsl.id') // Hanya yang memiliki spm_pum_tjsl
