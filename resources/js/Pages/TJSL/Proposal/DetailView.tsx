@@ -1,25 +1,32 @@
 import DownloadButton from "@/Components/TJSL/Components/Buttons/DownloadButton";
 import ApproveButton from "@/Components/TJSL/Components/Buttons/Proposal/ApproveButton";
 import RejectButton from "@/Components/TJSL/Components/Buttons/Proposal/RejectButton";
-import RejectLetterButton from "@/Components/TJSL/Components/Buttons/Proposal/RejectLetterButton";
 import CardNoHeader from "@/Components/TJSL/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/TJSL/Components/LogHistoryAno/WorkLogHistory";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import DetailTJSL from "@/Layouts/Components/DetailTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
-import { usePage } from "@inertiajs/inertia-react";
+// import { usePage } from "@inertiajs/inertia-react";
 import React, { useState, useEffect } from "react";
 import { Inertia } from "@inertiajs/inertia";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 import SignatureButton from "@/Components/TJSL/Components/Buttons/Proposal/SignatureButton";
 
-interface ProposalDetail {
+type TDocumentItem = {
+    name?: string;
+    url?: string;
+    link?: string;
+    href?: string;
+    [key: string]: unknown;
+};
+
+interface IProposalDetail {
     id: number;
     status: string;
     status_tandatangan: string;
     stakeholder: string;
-    stakeholder_section: Record<string, any>;
+    stakeholder_section: Record<string, unknown>;
     stakeholder_nama_yayasan: string;
     stakeholder_nama_pic: string;
     stakeholder_nomor_kontak: string;
@@ -32,29 +39,22 @@ interface ProposalDetail {
     jumlah_penerima_bantuan: string;
     email_pic: string;
     nama_pic_pt_smi: string;
-    dokument: string;
+    dokument?: TDocumentItem[];
     tanggal_proposal: string;
     nama_lembaga_penerima_bantuan: string;
     email_lembaga_penerima_bantuan: string;
     users_pic_id: number;
     program_kegiatan: string;
     jumlah_bantuan_diajukan: string | number; // <-- added property
-    lembaga_penerima_section?: Record<string, any>; // <-- added property
+    lembaga_penerima_section?: Record<string, unknown>; // <-- added property
     // Add for mapping
     stakeholder_pengusul?: string | number;
     stakeholder_jenis_id?: string | number;
     dokumen_penolakan?: string; // <-- added property for rejected proposals
 }
 
-interface CurrentUser {
-    info: {
-        id: number;
-        name: string;
-    };
-}
-
-interface DetailProps {
-    proposal: ProposalDetail;
+interface IDetailProps {
+    proposal: IProposalDetail;
 }
 
 // Helper to convert key to label
@@ -73,15 +73,92 @@ const toLabel = (key: string) => {
 };
 
 // Dynamic table generator for section data
-function DynamicTableSection({
-    section,
-    borderRadius = 20,
-}: {
-    section: Record<string, any>;
+const DynamicTableSection: React.FC<{
+    section: Record<string, unknown>;
     borderRadius?: number;
-}) {
+}> = ({ section, borderRadius = 20 }) => {
     if (!section) return null;
     const keys = Object.keys(section);
+
+    // Render helper to handle primitives, arrays, and objects (esp. dokumen)
+    const isPrimitive = (v: unknown): v is string | number | boolean =>
+        ["string", "number", "boolean"].includes(typeof v as string);
+
+    const renderValue = (value: unknown, key?: string): React.ReactNode => {
+        if (value === null || value === undefined || value === "") return "-";
+
+        // Special handling for dokumen array: render list of links
+        if (key === "dokumen" && Array.isArray(value)) {
+            if (value.length === 0) return "-";
+            return (
+                <ul style={{ margin: 0, paddingLeft: "1.2rem" }}>
+                    {value.map((doc: unknown, idx: number) => {
+                        if (doc && typeof doc === "object") {
+                            const d = doc as TDocumentItem;
+                            const name = (d.name as string) ?? `Dokumen ${idx + 1}`;
+                            const url = (d.url as string) ?? (d.link as string) ?? (d.href as string) ?? "#";
+                            return (
+                                <li key={idx} style={{ marginBottom: 4 }}>
+                                    {url && url !== "#" ? (
+                                        <a
+                                            href={url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+                                            {name}
+                                        </a>
+                                    ) : (
+                                        <span>{name}</span>
+                                    )}
+                                </li>
+                            );
+                        }
+                        // Primitive inside array
+                        return (
+                            <li key={idx} style={{ marginBottom: 4 }}>
+                                {String(doc)}
+                            </li>
+                        );
+                    })}
+                </ul>
+            );
+        }
+
+        // Generic arrays
+        if (Array.isArray(value)) {
+            if (value.length === 0) return "-";
+            // Array of primitives
+            if (value.every((v) => v === null || isPrimitive(v))) {
+                return value
+                    .map((v) => (v === null || v === undefined ? "" : String(v)))
+                    .filter(Boolean)
+                    .join(", ");
+            }
+            // Fallback: render as list of JSON strings
+            return (
+                <ul style={{ margin: 0, paddingLeft: "1.2rem" }}>
+                    {value.map((v, i) => (
+                        <li key={i} style={{ marginBottom: 4 }}>
+                            {typeof v === "object" ? JSON.stringify(v) : String(v)}
+                        </li>
+                    ))}
+                </ul>
+            );
+        }
+
+        // Objects: show stringified for now
+        if (typeof value === "object") {
+            try {
+                return JSON.stringify(value);
+            } catch {
+                return "-";
+            }
+        }
+
+        // Primitives
+        return String(value);
+    };
+
     return (
         <table
             className="table"
@@ -122,14 +199,14 @@ function DynamicTableSection({
                                     idx === keys.length - 1 ? borderRadius : 0,
                             }}
                         >
-                            {section[key] ?? "-"}
+                            {renderValue(section[key], key)}
                         </td>
                     </tr>
                 ))}
             </tbody>
         </table>
     );
-}
+};
 
 const leftMenu = [
     {
@@ -149,7 +226,7 @@ const leftMenu = [
     },
 ];
 
-const DetailView = ({ proposal }: DetailProps) => {
+const DetailView = ({ proposal }: IDetailProps) => {
     const [selected, setSelected] = useState("stakeholder");
 
     useEffect(() => {
@@ -416,27 +493,26 @@ const DetailView = ({ proposal }: DetailProps) => {
                                             return (
                                                 <div
                                                     key={item.key}
-                                                    className={`mb-0 p-3 ${
-                                                        selected === item.key
-                                                            ? "bg-white border"
-                                                            : ""
-                                                    }`}
+                                                    className={`mb-0 p-3 ${selected === item.key
+                                                        ? "bg-white border"
+                                                        : ""
+                                                        }`}
                                                     style={{
                                                         cursor: "pointer",
                                                         boxShadow: boxShadow,
                                                         border:
                                                             selected ===
-                                                            item.key
+                                                                item.key
                                                                 ? undefined
                                                                 : "1px solid #E5E6E8",
                                                         transform:
                                                             selected ===
-                                                            item.key
+                                                                item.key
                                                                 ? "scale(1.04)"
                                                                 : "scale(1)",
                                                         zIndex:
                                                             selected ===
-                                                            item.key
+                                                                item.key
                                                                 ? 2
                                                                 : 1,
                                                         transition:
@@ -447,12 +523,12 @@ const DetailView = ({ proposal }: DetailProps) => {
                                                             idx === 0 ? 8 : 0,
                                                         borderBottomRightRadius:
                                                             idx ===
-                                                            leftMenu.length - 1
+                                                                leftMenu.length - 1
                                                                 ? 8
                                                                 : 0,
                                                         borderBottomLeftRadius:
                                                             idx ===
-                                                            leftMenu.length - 1
+                                                                leftMenu.length - 1
                                                                 ? 8
                                                                 : 0,
                                                         position: "relative",
@@ -479,7 +555,7 @@ const DetailView = ({ proposal }: DetailProps) => {
                                                                         : 0,
                                                                 borderBottomLeftRadius:
                                                                     idx ===
-                                                                    leftMenu.length -
+                                                                        leftMenu.length -
                                                                         1
                                                                         ? 8
                                                                         : 0,
@@ -493,7 +569,7 @@ const DetailView = ({ proposal }: DetailProps) => {
                                                         style={{
                                                             color:
                                                                 selected ===
-                                                                item.key
+                                                                    item.key
                                                                     ? "var(--primary-tjsl)"
                                                                     : "#AAABAE",
                                                             position:
