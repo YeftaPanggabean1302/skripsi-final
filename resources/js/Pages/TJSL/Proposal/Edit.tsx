@@ -217,6 +217,19 @@ const Edit = () => {
                 [field]: value,
             },
         }));
+
+        if (field === "maps") {
+            if (section === "proposal") {
+                const wilayahValue = value?.wilayah || "";
+                setForm((prev) => ({
+                    ...prev,
+                    proposal: {
+                        ...prev.proposal,
+                        wilayah: wilayahValue,
+                    },
+                }));
+            }
+        }
     };
 
     // Required fields (adjust as needed)
@@ -238,7 +251,9 @@ const Edit = () => {
         "stakeholder_id",
         "lembaga_penerima_bantuan_id",
         "program_kegiatan",
-        "maps",
+        "maps.wilayah",
+        "maps.provinsi",
+        "maps.kabupaten",
     ];
 
     const requiredFielDraft = ["no_proposal", "tahun"];
@@ -249,13 +264,46 @@ const Edit = () => {
         field: string,
         message: string | null,
     ) => {
-        setErrors((prev) => ({
-            ...prev,
-            [section]: {
-                ...prev[section],
-                [field]: message,
-            },
-        }));
+        setErrors((prev) => {
+            // handle dot-notation (e.g., "maps.wilayah")
+            if (field.includes(".")) {
+                const parts = field.split(".");
+                const nextSection: any = { ...(prev[section] as any) };
+                let cursor = nextSection;
+                for (let i = 0; i < parts.length - 1; i++) {
+                    const key = parts[i];
+                    cursor[key] = cursor[key] || {};
+                    cursor = cursor[key];
+                }
+                cursor[parts[parts.length - 1]] = message;
+                return {
+                    ...prev,
+                    [section]: nextSection,
+                };
+            }
+
+            // Special handling for nested 'maps' errors when message is an object
+            if (field === "maps" && typeof message === "object" && message !== null) {
+                return {
+                    ...prev,
+                    [section]: {
+                        ...prev[section],
+                        maps: {
+                            ...((prev[section] as any)?.maps || {}),
+                            ...(message as Record<string, any>),
+                        },
+                    },
+                };
+            }
+
+            return {
+                ...prev,
+                [section]: {
+                    ...prev[section],
+                    [field]: message,
+                },
+            };
+        });
     };
 
     // Stakeholder-specific required fields
@@ -2066,7 +2114,11 @@ const Edit = () => {
                                         form.proposal.maps.wilayah
                                     }
                                     readOnly={true}
-                                    errorMessage={errors.proposal?.maps}
+                                    errorMessage={
+                                        (errors.proposal as any)?.wilayah ||
+                                        (errors.proposal as any)?.maps?.wilayah ||
+                                        (errors.proposal as any)?.["maps.wilayah"]
+                                    }
                                 />
                             </div>
                             <div className="col-6 mb-3">
@@ -2082,7 +2134,11 @@ const Edit = () => {
                                         form.proposal.maps.provinsi
                                     }
                                     readOnly={true}
-                                    errorMessage={errors.proposal?.maps}
+                                    errorMessage={
+                                        (errors.proposal as any)?.provinsi ||
+                                        (errors.proposal as any)?.maps?.provinsi ||
+                                        (errors.proposal as any)?.["maps.provinsi"]
+                                    }
                                 />
                             </div>
                         </div>
@@ -2100,7 +2156,11 @@ const Edit = () => {
                                         form.proposal.maps.kabupaten
                                     }
                                     readOnly={true}
-                                    errorMessage={errors.proposal?.maps}
+                                    errorMessage={
+                                        (errors.proposal as any)?.kabupaten ||
+                                        (errors.proposal as any)?.maps?.kabupaten ||
+                                        (errors.proposal as any)?.["maps.kabupaten"]
+                                    }
                                 />
                             </div>
                             <div className="col-6 mb-3">
