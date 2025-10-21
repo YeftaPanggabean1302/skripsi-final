@@ -219,7 +219,7 @@ class DashboardController extends Controller
             })
             ->whereHas('spmPum')
             ->whereHas('maps', function ($query) use ($names) {
-                $query->where('provinsi', $names);
+                $query->where('provinsi', 'like' , '%'.$names.'%');
             })
             ->get();
 
@@ -235,12 +235,12 @@ class DashboardController extends Controller
         // lembaga yang sudah selesai dan dapat di percaya
         $status = StatusTJSL::where('status', 'Selesai')->first()->id;
         $kriteria = KriteriaLembagaPenyalur::where('kriteria', 'Dapat Di Percaya')->first()->id;
-        $lembagaPenerimaBantuan = LembagaPenerimaBantuan::where('provinsi', $names)
+        $lembagaPenerimaBantuan = LembagaPenerimaBantuan::where('provinsi', 'like' , '%'.$names.'%')
             ->where('status_id', $status)->where('kriteria_id', $kriteria)->count() ?? 0;
 
         $totalDanaBantuan = Proposal::with(['spmPum', 'fpkk.termins'])
             ->whereHas('maps', function ($query) use ($names) {
-                $query->where('provinsi', $names);
+                $query->where('provinsi', 'like' , '%'.$names.'%');
             })
             ->where('tahun', $year)
             ->whereHas('spmPum')
