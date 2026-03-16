@@ -35,6 +35,9 @@ interface FormState {
     lat?: number | null;
     lng?: number | null;
     postal_code?: string | null;
+    username?: string;
+    email_akun?: string;
+    password?: string;
 }
 
 interface EditForm {
@@ -60,6 +63,10 @@ interface EditForm {
         latitude?: number | null;
         longitude?: number | null;
         postal_code?: string | null;
+        user?: {
+            username: string;
+            email: string;
+        };
     };
 }
 
@@ -114,6 +121,9 @@ const Edit = ({ details }: EditForm) => {
             JSON.parse(String(details.dokument)).length > 0
                 ? details.dokument
                 : null,
+        username: details.user?.username || "",
+        email_akun: details.user?.email || "",
+        password: "",
     });
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
@@ -133,6 +143,9 @@ const Edit = ({ details }: EditForm) => {
         provinsi: null,
         kota_kabupaten: null,
         dokumen: null,
+        username: null,
+        email_akun: null,
+        password: null,
     });
 
     const setFieldError = (field: string, message: string) => {
@@ -737,6 +750,62 @@ const Edit = ({ details }: EditForm) => {
                         </div>
                     </div>
 
+                    <hr className="my-4" />
+                    <h5 className="text-primary-tjsl mb-3">Informasi Akun Login</h5>
+                    <div className="row justify-content-center text-primary-tjsl fs-9 mb-2">
+                        <div className="col-12 italic">
+                            * Kosongkan password jika tidak ingin mengubah
+                            password. Jika akun belum ada, akun baru akan dibuat otomatis saat password diisi.
+                        </div>
+                    </div>
+                    <div className="row justify-content-center">
+                        <div className="col-4">
+                            <InputForm
+                                type="text"
+                                label="Username"
+                                placeholder={"Masukan Username"}
+                                name="username"
+                                onChange={handleChange("username")}
+                                value={formState.username}
+                                required={true}
+                                errorMessage={errors.username}
+                                maxLength={50}
+                                addClassLabel="text-primary-tjsl fs-8"
+                                className="fs-9"
+                            />
+                        </div>
+                        <div className="col-4">
+                            <InputForm
+                                type="text"
+                                label="Email Akun"
+                                placeholder={"Masukan Email Akun"}
+                                name="email_akun"
+                                onChange={handleChange("email_akun")}
+                                value={formState.email_akun}
+                                required={true}
+                                errorMessage={errors.email_akun}
+                                maxLength={150}
+                                addClassLabel="text-primary-tjsl fs-8"
+                                className="fs-9"
+                            />
+                        </div>
+                        <div className="col-4">
+                            <InputForm
+                                type="password"
+                                label="Password"
+                                placeholder={"Masukan Password"}
+                                name="password"
+                                onChange={handleChange("password")}
+                                value={formState.password}
+                                required={false}
+                                errorMessage={errors.password}
+                                maxLength={50}
+                                addClassLabel="text-primary-tjsl fs-8"
+                                className="fs-9"
+                            />
+                        </div>
+                    </div>
+
                     <div className="row mt-3">
                         <div className="col-6">
                             <FileInputFormsMultiple
@@ -788,6 +857,8 @@ const Edit = ({ details }: EditForm) => {
                                         "wilayah",
                                         "provinsi",
                                         "kota_kabupaten",
+                                        "username",
+                                        "email_akun",
                                     ]}
                                     url={
                                         EndPointRouteTJSL.LembagaPenerimaBantuanUpdate

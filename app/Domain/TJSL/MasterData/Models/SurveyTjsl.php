@@ -15,12 +15,17 @@ class SurveyTjsl extends Model
     protected $fillable = [
         'fsa_id',
         'tanggal_survey',
+        'status_id',
         'lokasi_alamat',
         'longitude',
         'latitude',
+        'kegiatan_survey',
         'dokument',
+        'dokumen_hasil_survey',
         'users_pic_id',
-];
+        'created_by',
+        'updated_by',
+    ];
 
     public function fsa()
     {

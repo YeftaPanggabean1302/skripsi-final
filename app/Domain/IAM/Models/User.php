@@ -10,6 +10,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use App\Domain\TJSL\MasterData\Models\LembagaPenerimaBantuan;
 
 class User extends Authenticatable
 {
@@ -28,6 +29,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role_id',
+        'beneficiary_id',
         'username',
         'division',
         'is_active',
@@ -63,6 +65,16 @@ class User extends Authenticatable
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);
+    }
+
+    /**
+     * Relasi many-to-one ke tabel beneficiaries (untuk LPB Portal)
+     *
+     * @return BelongsTo
+     */
+    public function beneficiary(): BelongsTo
+    {
+        return $this->belongsTo(LembagaPenerimaBantuan::class, 'beneficiary_id');
     }
 
     /**

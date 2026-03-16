@@ -50,4 +50,15 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::TAMBAH_USER . '|' . PermissionConstant::EDIT_USER)->post('/sync-all', 'UserController@syncAll');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_USER . '|' . PermissionConstant::EDIT_USER)->post('/sync-single/{id}', 'UserController@syncSingle');
     });
+
+    Route::group(['prefix' => '/role-permissions', 'namespace' => 'App\Http\Controllers\IAM'], function () {
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_ROLE)->get('/', 'RolePermissionController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_ROLE)->get('/create', 'RolePermissionController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_ROLE)->get('/{id}', 'RolePermissionController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_ROLE)->get('/update/{id}', 'RolePermissionController@edit');
+
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_ROLE)->post('/create', 'RolePermissionController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_ROLE)->put('/update/{id}', 'RolePermissionController@update');
+        Route::middleware('permission:' . PermissionConstant::HAPUS_ROLE)->delete('/delete/{id}', 'RolePermissionController@delete');
+    });
 });

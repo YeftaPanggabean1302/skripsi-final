@@ -272,7 +272,19 @@ class IndexController extends Controller
                 ];
             });
 
-        // Get status list from status_tjsl table
+        // Get beneficiary list for LPB role
+        $beneficiaryList = \App\Domain\MasterData\Models\Beneficiary::query()
+            ->select('id', 'company_name')
+            ->orderBy('company_name')
+            ->get()
+            ->map(function ($b) {
+                return [
+                    'value' => $b->id,
+                    'label' => $b->company_name,
+                ];
+            });
+
+        // Get status list
         $statusList = [
             [
                 'value' => true,
@@ -285,8 +297,9 @@ class IndexController extends Controller
         ];
 
         return Inertia::render('TJSL/UserManagement/Users/Create', [
-            'roleList' => $roleList,
-            'statusList' => $statusList,
+            'roleList'        => $roleList,
+            'statusList'      => $statusList,
+            'beneficiaryList' => $beneficiaryList,
         ]);
     }
 
@@ -295,27 +308,30 @@ class IndexController extends Controller
         try {
 
             $request->validate([
-                'form.email' => 'required|email|max:255',
-                'form.username' => 'required|string|max:255',
-                'form.nama' => 'required|string|max:255',
-                'form.divisi' => 'nullable|string|max:255',
+                'form.email'          => 'required|email|max:255',
+                'form.username'       => 'required|string|max:255',
+                'form.nama'          => 'required|string|max:255',
+                'form.divisi'        => 'nullable|string|max:255',
                 'form.nomor_telepon' => 'nullable|string|max:30',
-                'form.nomor_whatsapp' => 'nullable|string|max:30',
-                'form.peran' => 'required',
-                'form.status' => 'required|string|in:true,false',
-                'form.posisi' => 'nullable|string'
+                'form.nomor_whatsapp'=> 'nullable|string|max:30',
+                'form.peran'         => 'required',
+                'form.status'        => 'required|string|in:true,false',
+                'form.posisi'        => 'nullable|string',
+                'form.password'      => 'required|string|min:6',
             ]);
 
             $user = User::create([
-                'email' => $request->input('form.email'),
-                'username' => $request->input('form.username'),
-                'name' => $request->input('form.nama'),
-                'division' => $request->input('form.divisi'),
-                'phone_numbers' => $request->input('form.nomor_telepon'),
-                'whatsapp_number' => $request->input('form.nomor_whatsapp'),
-                'role_id' => $request->input('form.peran'),
-                'is_active' => $request->input('form.status'),
-                'posisi' => $request->input('form.posisi'),
+                'email'          => $request->input('form.email'),
+                'username'       => $request->input('form.username'),
+                'name'           => $request->input('form.nama'),
+                'division'       => $request->input('form.divisi'),
+                'phone_numbers'  => $request->input('form.nomor_telepon'),
+                'whatsapp_number'=> $request->input('form.nomor_whatsapp'),
+                'role_id'        => $request->input('form.peran'),
+                'is_active'      => $request->input('form.status'),
+                'posisi'         => $request->input('form.posisi'),
+                'beneficiary_id' => $request->input('form.beneficiary_id') ?: null,
+                'password'       => bcrypt($request->input('form.password')),
             ]);
 
             return redirect()->route("tjsl.users-management.index")->with('success', 'Data created successfully.');
@@ -395,10 +411,23 @@ class IndexController extends Controller
             ],
         ];
 
+        // Get beneficiary list for LPB role
+        $beneficiaryList = \App\Domain\MasterData\Models\Beneficiary::query()
+            ->select('id', 'company_name')
+            ->orderBy('company_name')
+            ->get()
+            ->map(function ($b) {
+                return [
+                    'value' => $b->id,
+                    'label' => $b->company_name,
+                ];
+            });
+
         return Inertia::render('TJSL/UserManagement/Users/Edit', [
-            'detail' => $user,
-            'roleList' => $roleList,
-            'statusList' => $statusList,
+            'detail'          => $user,
+            'roleList'        => $roleList,
+            'statusList'      => $statusList,
+            'beneficiaryList' => $beneficiaryList,
         ]);
     }
 
@@ -407,15 +436,16 @@ class IndexController extends Controller
         // Validate the request
         try {
             $request->validate([
-                'form.email' => 'required|email|max:255',
-                'form.username' => 'required|string|max:255',
-                'form.nama' => 'required|string|max:255',
-                'form.division' => 'nullable|string|max:255',
-                'form.nomor_telepon' => 'nullable|string|max:30',
+                'form.email'           => 'required|email|max:255',
+                'form.username'        => 'required|string|max:255',
+                'form.nama'           => 'required|string|max:255',
+                'form.division'       => 'nullable|string|max:255',
+                'form.nomor_telepon'  => 'nullable|string|max:30',
                 'form.nomor_whatsapp' => 'nullable|string|max:30',
-                'form.peran' => 'required',
-                'form.status' => 'required|string|in:true,false',
-                'form.posisi' => 'nullable|string'
+                'form.peran'          => 'required',
+                'form.status'         => 'required|string|in:true,false',
+                'form.posisi'         => 'nullable|string',
+                'form.password'       => 'nullable|string|min:6',
             ]);
 
             $user = User::findOrFail($id);
@@ -426,9 +456,15 @@ class IndexController extends Controller
             $user->division = $request->input('form.division');
             $user->phone_numbers = $request->input('form.phone_numbers');
             $user->whatsapp_number = $request->input('form.whatsapp_number');
-            $user->role_id = $request->input('form.peran');
-            $user->is_active = $request->input('form.status') === 'true' ? true : false;
-            $user->posisi = $request->input('form.posisi');
+            $user->role_id         = $request->input('form.peran');
+            $user->is_active       = $request->input('form.status') === 'true' ? true : false;
+            $user->posisi          = $request->input('form.posisi');
+            $user->beneficiary_id  = $request->input('form.beneficiary_id') ?: null;
+
+            if ($request->filled('form.password')) {
+                $user->password = bcrypt($request->input('form.password'));
+            }
+
             $user->save();
 
             return redirect()->route("tjsl.users-management.index")->with('success', 'Data updated successfully.');

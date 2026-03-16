@@ -14,6 +14,7 @@ import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 import axios from "axios";
 import React from "react";
 import EditPicButton from "@/Components/TJSL/Components/Buttons/EditPicButton";
+import DecisionButton from "@/Components/TJSL/Components/Buttons/DecisionButton";
 import { usePage } from "@inertiajs/inertia-react";
 
 interface DetailProps {
@@ -74,7 +75,7 @@ const Detail = () => {
     const refreshDetails = async () => {
         try {
             const res = await axios.post(
-                `${EndPointRouteTJSL.SuratPernyataanRefreshDetail}/${details.id}`,
+                `${EndPointRouteTJSL.BastRefreshDetail}/${details.id}`,
             );
             if (res.data) {
                 setDetails(res.data.details);
@@ -129,6 +130,14 @@ const Detail = () => {
                                     currentPic={details.users?.name}
                                     addClass="ml-1 btn-sm"
                                 />
+                                {PermissionCheck([
+                                    PermissionTJSL.keputusanBast.toString(),
+                                ]) && (
+                                    <DecisionButton
+                                        addClass="ml-2 btn-sm"
+                                        url={`${RouteTJSL.DecisionBast}/${details.id}`}
+                                    />
+                                )}
                             </>
                         ) : (
                             <>

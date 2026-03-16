@@ -209,7 +209,7 @@ const Landing = (props: TLandingProps): JSX.Element => {
                                     <a href="/tjsl">TJSL</a>
                                 </Button>
                             </div>
-                            <div className="pumk_loc">
+                            {/* <div className="pumk_loc">
                                 <Button
                                     className="btn_tjsl"
                                     type="primary"
@@ -218,7 +218,7 @@ const Landing = (props: TLandingProps): JSX.Element => {
                                 >
                                     <a href="/pumk">PUMK</a>
                                 </Button>
-                            </div>
+                            </div> */}
                         </Row>
                     </Col>
                     <Col
@@ -235,7 +235,7 @@ const Landing = (props: TLandingProps): JSX.Element => {
                             className="text_target_capaian"
                             style={{ alignItems: "center" }}
                         >
-                            Progress Penyaluran Dana TJSL 2024
+                            Progress Penyaluran Dana TJSL 2026
                         </Row>
                         <Row>
                             <Col

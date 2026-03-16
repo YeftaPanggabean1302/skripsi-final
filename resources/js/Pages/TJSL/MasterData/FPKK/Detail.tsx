@@ -2,6 +2,7 @@ import DeleteButton from "@/Components/TJSL/Components/Buttons/DeleteButton";
 import DownloadButton from "@/Components/TJSL/Components/Buttons/DownloadButton";
 import EditButton from "@/Components/TJSL/Components/Buttons/EditButton";
 import EditPicButton from "@/Components/TJSL/Components/Buttons/EditPicButton";
+import DecisionButton from "@/Components/TJSL/Components/Buttons/DecisionButton";
 import CardNoHeader from "@/Components/TJSL/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/TJSL/Components/LogHistoryAno/WorkLogHistory";
 import VerticalTableTJSL from "@/Components/TJSL/Components/Table/VerticalTableTJSL";
@@ -63,6 +64,14 @@ const Detail = () => {
                                     picOptions={picOptions}
                                     currentPic={details.pic_pt_smi}
                                 />
+                                {PermissionCheck([
+                                    PermissionTJSL.keputusanFpkk.toString(),
+                                ]) && (
+                                    <DecisionButton
+                                        addClass="ml-2"
+                                        url={`${RouteTJSL.DecisionFpkk}/${details.id}`}
+                                    />
+                                )}
                             </>
                         ) : (
                             <>

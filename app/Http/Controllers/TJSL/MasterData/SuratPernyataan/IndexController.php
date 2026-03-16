@@ -120,16 +120,16 @@ class IndexController extends Controller
             ->values();
 
         // Efficient retrieval for large datasets
+        $permissions = Auth::user()->role->permissions->pluck('key')->toArray();
         $proposals = [];
-        Proposal::whereHas('assessment', function ($query) {
+        Proposal::whereHas('assessment', function ($query) use ($permissions) {
             $query->whereHas('status', function ($q) {
                 $q->where('status', '!=', 'draft');
-            })
-                ->where('users_pic_id', Auth::user()->id)
-                ->whereIn('memo_penyaluran_ke', function ($sub) {
-                    $sub->select('penyaluran_ke')
-                        ->from('memo_penyaluran_tjsl');
-                });
+            });
+
+            if (!in_array(\App\Domain\IAM\Constants\PermissionConstant::TJSL_SURAT_PERNYATAAN_CHANGE_PIC, $permissions)) {
+                $query->where('users_pic_id', Auth::user()->id);
+            }
         })
             ->whereDoesntHave('suratPernyataan')
             ->select('id', 'no_proposal', 'lembaga_penerima_bantuan_id')
@@ -458,13 +458,17 @@ class IndexController extends Controller
                 'tahun' => 'required',
             ]);
 
-            $getData = $this->getSelectOptions('tahun', $request->input('tahun'));
+            $permissions = Auth::user()->role->permissions->pluck('key')->toArray();
 
             // harus memiliki assessment yang sudah di approve
-            $getData->whereHas('assessment', function ($query) {
+            $getData->whereHas('assessment', function ($query) use ($permissions) {
                 $query->whereHas('status', function ($q) {
                     $q->where('status', '!=', 'draft');
                 });
+
+                if (!in_array(\App\Domain\IAM\Constants\PermissionConstant::TJSL_SURAT_PERNYATAAN_CHANGE_PIC, $permissions)) {
+                    $query->where('users_pic_id', Auth::user()->id);
+                }
             });
 
             $getData->whereDoesntHave('suratPernyataan');
@@ -489,14 +493,16 @@ class IndexController extends Controller
 
             $getData = $this->getProposalById($request->input('proposal_id'));
 
-            $suratPernyataanMemerlukanPKS = getSettingTJSL('suratPernyataanMemerlukanPKS');
-            $suratPernyataanMemerlukanPKS = json_decode($suratPernyataanMemerlukanPKS, true);
+            $suratPernyataanMemerlukanPKSSetting = getSettingTJSL('suratPernyataanMemerlukanPKS');
+            $suratPernyataanMemerlukanPKS = $suratPernyataanMemerlukanPKSSetting ? json_decode($suratPernyataanMemerlukanPKSSetting, true) : null;
+            $threshold = $suratPernyataanMemerlukanPKS['value'] ?? 0;
 
+            $surat_pernyataan_memerlukan_pks = 'tidak';
             if ($getData->suratPernyataan) {
                 $surat_pernyataan_memerlukan_pks = (int)$getData->suratPernyataan->pks === 1 ? 'ya' : 'tidak';
             }
 
-            if ($getData->assessment->jumlah_bantuan_disetujui >= $suratPernyataanMemerlukanPKS['value']) {
+            if ($getData->assessment && $getData->assessment->jumlah_bantuan_disetujui >= $threshold) {
                 $surat_pernyataan_memerlukan_pks = 'ya';
                 $melewati_ambang_batas = true;
             }
@@ -513,11 +519,11 @@ class IndexController extends Controller
                     : null,
                 'sektor_tjsl' => $getData->assessment ? $getData->assessment->tema->tema : null,
                 'program_kegiatan' => $getData->program_kegiatan ? $getData->program_kegiatan : null,
-                'pic_pt_smi' => $getData->suratPernyataan ? $getData->suratPernyataan->users->name : Auth::user()->name,
-                'surat_pernyataan_memerlukan_pks' => $surat_pernyataan_memerlukan_pks ?? 'tidak',
+                'pic_pt_smi' => ($getData->suratPernyataan && $getData->suratPernyataan->users) ? $getData->suratPernyataan->users->name : Auth::user()->name,
+                'surat_pernyataan_memerlukan_pks' => $surat_pernyataan_memerlukan_pks,
                 'tahun' => $getData->tahun ? $getData->tahun : null,
                 'tanggal_surat_pernyataan' => ($getData->suratPernyataan && $getData->suratPernyataan->tanggal_surat) ? Carbon::parse($getData->suratPernyataan->tanggal_surat)->format('Y-m-d') : null,
-                'dokument' => $getData->suratPernyataan ? json_decode($getData->suratPernyataan->dokument, true) : [],
+                'dokument' => ($getData->suratPernyataan && $getData->suratPernyataan->dokument) ? json_decode($getData->suratPernyataan->dokument, true) : [],
                 'melewati_ambang_batas' => $melewati_ambang_batas ?? false,
             ];
         }

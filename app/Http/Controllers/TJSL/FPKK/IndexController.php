@@ -8,6 +8,7 @@ use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
 use App\Domain\TJSL\MasterData\Models\Proposal;
 use App\Domain\TJSL\MasterData\Models\FPKK;
 use App\Domain\TJSL\MasterData\Models\StatusTJSL;
+use App\Domain\IAM\Enums\RoleList;
 use App\Http\Controllers\Controller;
 use App\Services\NotificationService;
 use Illuminate\Http\Request;
@@ -594,6 +595,54 @@ class IndexController extends Controller
                 'message' => 'Failed to update PIC.',
                 'error' => $th->getMessage()
             ], 500);
+        }
+    }
+
+    public function decision($id)
+    {
+        $fpkk = FPKK::with([
+            'proposal.lembagaPenerimaBantuan',
+            'status',
+        ])->findOrFail($id);
+
+        return Inertia::render('TJSL/MasterData/FPKK/Approval', [
+            'active' => 'fpkk',
+            'fpkkData' => $fpkk,
+            'options' => ['Approve', 'Feedback'],
+            'id' => (int) $id,
+        ]);
+    }
+
+    public function approval(Request $request, $id)
+    {
+        $fpkk = FPKK::findOrFail($id);
+        $isApprove = $request->input('is_approve');
+
+        DB::beginTransaction();
+        try {
+            if ($isApprove) {
+                $fpkk->status_id = 4; // Selesai
+                $action = "approved";
+            } else {
+                $fpkk->status_id = 2; // Draft/Feedback
+                $action = "feedback";
+            }
+
+            $fpkk->updated_by = Auth::user()->id;
+            $fpkk->updated_at = now();
+            $fpkk->save();
+
+            $statusString = StatusTJSL::find($fpkk->status_id);
+            $this->saveLog('fpkk_tjsl', $fpkk->id, "record {$action} status : " . ($statusString ? $statusString->status : ''), Auth::user()->id);
+
+            DB::commit();
+
+            $label = $isApprove ? 'disetujui' : 'dikembalikan';
+            return redirect()->route('tjsl.fpkk.index')->with('success', "Data FPKK berhasil {$label}");
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            Log::error('Error FPKK approval: ' . $th->getMessage());
+            return redirect()->route('tjsl.fpkk.index')->with('error', 'Something went wrong!');
         }
     }
 }

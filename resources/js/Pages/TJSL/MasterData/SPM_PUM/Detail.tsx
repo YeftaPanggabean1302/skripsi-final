@@ -13,6 +13,7 @@ import { usePage } from "@inertiajs/inertia-react";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 import TableDetail from "@/Components/TJSL/Components/Table/SPM_PUM/TableDetail";
+import DecisionButton from "@/Components/TJSL/Components/Buttons/DecisionButton";
 
 const Detail = () => {
     const { details, termin_detail, picOptions = [] } = usePage().props as any;
@@ -89,6 +90,15 @@ const Detail = () => {
                                         />
                                     )}
                             </>
+                        )}
+
+                        {PermissionCheck([
+                            PermissionTJSL.keputusanSpmPum.toString(),
+                        ]) && (
+                            <DecisionButton
+                                addClass="ml-2"
+                                url={`${RouteTJSL.DecisionSPM_PUM}/${details.id}`}
+                            />
                         )}
                     </div>
                     <div className="col-12 mt-3">

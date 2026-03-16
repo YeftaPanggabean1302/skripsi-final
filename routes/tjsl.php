@@ -28,6 +28,9 @@ use App\Http\Controllers\TJSL\Stakeholder\StakeholderViewOnlyController as Stake
 use App\Http\Controllers\TJSL\SektorPenyaluran\StakeholderUmum\IndexController as StakeholderUmumController;
 use App\Http\Controllers\TJSL\SektorPenyaluran\StakeholderRegulator\IndexController as StakeholderRegulatorController;
 use App\Http\Controllers\TJSL\MasterData\Covenants\IndexController as CovenantController;
+use App\Http\Controllers\Transaction\LegalReviewController;
+use App\Http\Controllers\Transaction\LegalReviewSubmissionController;
+use App\Http\Controllers\TJSL\LPBPortal\IndexController as LPBPortalController;
 
 
 Route::middleware(['auth', 'remindertjsl'])->group(function () {
@@ -304,6 +307,9 @@ Route::middleware(['auth', 'remindertjsl'])->group(function () {
         Route::get("/historylog/{id}", [FpkkController::class, 'getHistoryLogs']);
         Route::get('/download/{id}', [FpkkController::class, 'download']);
         Route::post('/change-pic/{id}', [FpkkController::class, 'editPic']);
+
+        Route::middleware('permissiontjsl:' . PermissionConstant::KEPUTUSAN_FPKK)->get('/{id}/approval', [FpkkController::class, 'decision'])->name('fpkk.decision');
+        Route::middleware('permissiontjsl:' . PermissionConstant::KEPUTUSAN_FPKK)->post('/{id}/approval', [FpkkController::class, 'approval'])->name('fpkk.approval');
     });
 
     Route::prefix('surat-pernyataan')->group(function () {
@@ -374,6 +380,9 @@ Route::middleware(['auth', 'remindertjsl'])->group(function () {
             ->post('/edit-pic/{id}', [SPM_PUMIndexController::class, 'editPic'])->name("spm_pum.edit-pic");
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SPM_PUM_DELETE)
             ->post('/delete/{id}', [SPM_PUMIndexController::class, 'delete'])->name("spm_pum.delete");
+
+        Route::middleware('permissiontjsl:' . PermissionConstant::KEPUTUSAN_SPMPUM)->get('/{id}/approval', [SPM_PUMIndexController::class, 'decision'])->name('spm_pum.decision');
+        Route::middleware('permissiontjsl:' . PermissionConstant::KEPUTUSAN_SPMPUM)->post('/{id}/approval', [SPM_PUMIndexController::class, 'approval'])->name('spm_pum.approval');
     });
 
     Route::prefix('bast')->group(function () {
@@ -400,6 +409,34 @@ Route::middleware(['auth', 'remindertjsl'])->group(function () {
             ->post('edit-pic/{id}', [BastController::class, 'editPic'])->name("bast.edit-pic");
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_BAST_CHANGE_PIC)
             ->post('/refresh-detail/{id}', [BastController::class, 'refreshDetail'])->name('bast.refresh-detail');
+
+        Route::middleware('permissiontjsl:' . PermissionConstant::KEPUTUSAN_BAST)->get('/{id}/approval', [BastController::class, 'decision'])->name('bast.decision');
+        Route::middleware('permissiontjsl:' . PermissionConstant::KEPUTUSAN_BAST)->post('/{id}/approval', [BastController::class, 'approval'])->name('bast.approval');
+    });
+
+    Route::prefix('legal-review-submissions')->group(function () {
+        Route::middleware('permissiontjsl:' . PermissionConstant::DAFTAR_PENGAJUAN_LEGAL_REVIEW)->get('/', [LegalReviewSubmissionController::class, 'index'])->name('legal-review-submissions.index');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TAMBAH_PENGAJUAN_LEGAL_REVIEW)->get('/create', [LegalReviewSubmissionController::class, 'create'])->name('legal-review-submissions.create');
+        Route::middleware('permissiontjsl:' . PermissionConstant::DETAIL_PENGAJUAN_LEGAL_REVIEW)->get('/{id}', [LegalReviewSubmissionController::class, 'show'])->name('legal-review-submissions.detail');
+        Route::middleware('permissiontjsl:' . PermissionConstant::EDIT_PENGAJUAN_LEGAL_REVIEW)->get('/update/{id}', [LegalReviewSubmissionController::class, 'edit'])->name('legal-review-submissions.edit');
+        Route::middleware('permissiontjsl:' . PermissionConstant::DETAIL_PENGAJUAN_LEGAL_REVIEW . '|' . PermissionConstant::DAFTAR_PENGAJUAN_LEGAL_REVIEW)->get('/{id}/approval', [LegalReviewSubmissionController::class, 'decision'])->name('legal-review-submissions.decision');
+
+        Route::middleware('permissiontjsl:' . PermissionConstant::TAMBAH_PENGAJUAN_LEGAL_REVIEW)->post('/create', [LegalReviewSubmissionController::class, 'store'])->name('legal-review-submissions.store');
+        Route::middleware('permissiontjsl:' . PermissionConstant::EDIT_PENGAJUAN_LEGAL_REVIEW)->post('/update', [LegalReviewSubmissionController::class, 'update'])->name('legal-review-submissions.update');
+        Route::middleware('permissiontjsl:' . PermissionConstant::DETAIL_PENGAJUAN_LEGAL_REVIEW . '|' . PermissionConstant::DAFTAR_PENGAJUAN_LEGAL_REVIEW . '|' . PermissionConstant::KEPUTUSAN_PENGAJUAN_LEGAL_REVIEW)->post('/{id}/approval', [LegalReviewSubmissionController::class, 'approval'])->name('legal-review-submissions.approval');
+        Route::middleware('permissiontjsl:' . PermissionConstant::DETAIL_PENGAJUAN_LEGAL_REVIEW . '|' . PermissionConstant::DAFTAR_PENGAJUAN_LEGAL_REVIEW . '|' . PermissionConstant::PENUNJUKKAN_PIC_LEGAL_REVIEW)->post('/{id}/add-pic-dh', [LegalReviewSubmissionController::class, 'addPicDh'])->name('legal-review-submissions.add-pic-dh');
+    });
+
+    Route::prefix('legal-reviews')->group(function () {
+        Route::middleware('permissiontjsl:' . PermissionConstant::DAFTAR_LEGAL_REVIEW)->get('/', [LegalReviewController::class, 'index'])->name('legal-reviews.index');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TAMBAH_LEGAL_REVIEW)->get('/create', [LegalReviewController::class, 'create'])->name('legal-reviews.create');
+        Route::middleware('permissiontjsl:' . PermissionConstant::DETAIL_LEGAL_REVIEW)->get('/{id}', [LegalReviewController::class, 'show'])->name('legal-reviews.detail');
+        Route::middleware('permissiontjsl:' . PermissionConstant::EDIT_LEGAL_REVIEW)->get('/update/{id}', [LegalReviewController::class, 'edit'])->name('legal-reviews.edit');
+        Route::middleware('permissiontjsl:' . PermissionConstant::DETAIL_LEGAL_REVIEW . '|' . PermissionConstant::DAFTAR_LEGAL_REVIEW . '|' . PermissionConstant::KEPUTUSAN_LEGAL_REVIEW)->get('/{id}/approval', [LegalReviewController::class, 'decision'])->name('legal-reviews.decision');
+
+        Route::middleware('permissiontjsl:' . PermissionConstant::TAMBAH_LEGAL_REVIEW)->post('/create', [LegalReviewController::class, 'store'])->name('legal-reviews.store');
+        Route::middleware('permissiontjsl:' . PermissionConstant::EDIT_LEGAL_REVIEW)->post('/update', [LegalReviewController::class, 'update'])->name('legal-reviews.update');
+        Route::middleware('permissiontjsl:' . PermissionConstant::DETAIL_LEGAL_REVIEW . '|' . PermissionConstant::DAFTAR_LEGAL_REVIEW . '|' . PermissionConstant::KEPUTUSAN_LEGAL_REVIEW)->post('/{id}/approval', [LegalReviewController::class, 'approval'])->name('legal-reviews.approval');
     });
 
     Route::prefix('user-management')->group(function () {
@@ -604,5 +641,15 @@ Route::middleware(['auth', 'remindertjsl'])->group(function () {
 
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_COVENANT_DELETE)
             ->post('/reminder-list/delete/{covenantId}/{detailId}', [CovenantController::class, 'deleteReminder']);
+    });
+
+    // ===== LPB PORTAL =====
+    Route::prefix('lpb-portal')->group(function () {
+        Route::middleware('permissiontjsl:' . PermissionConstant::LPB_PORTAL_VIEW)
+            ->get('/', [LPBPortalController::class, 'dashboard'])->name('lpb-portal.dashboard');
+        Route::middleware('permissiontjsl:' . PermissionConstant::LPB_PORTAL_VIEW)
+            ->get('/proposals', [LPBPortalController::class, 'proposalList'])->name('lpb-portal.proposals');
+        Route::middleware('permissiontjsl:' . PermissionConstant::LPB_PORTAL_VIEW)
+            ->get('/proposal/{id}', [LPBPortalController::class, 'proposalDetail'])->name('lpb-portal.proposal.detail');
     });
 });

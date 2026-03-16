@@ -405,4 +405,7 @@ class PermissionConstant
     const TJSL_COVENANT_EDIT = 'tjsl-covenant-edit';
     const TJSL_COVENANT_DELETE = 'tjsl-covenant-delete';
     const TJSL_COVENANT_APPROVE = 'tjsl-covenant-approve';
+
+    // LPB PORTAL
+    const LPB_PORTAL_VIEW = 'lpb-portal-view';
 }

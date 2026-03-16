@@ -33,6 +33,9 @@ interface FormState {
     lng?: number | null;
     postal_code?: string | null;
     cabang_bank?: string;
+    username?: string;
+    email_akun?: string;
+    password?: string;
 }
 
 interface LocationItem {
@@ -77,6 +80,9 @@ const Create = () => {
         kota_kabupaten: "",
         cabang_bank: "",
         dokumen: null,
+        username: "",
+        email_akun: "",
+        password: "",
     });
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
@@ -96,6 +102,9 @@ const Create = () => {
         kota_kabupaten: null,
         cabang_bank: null,
         dokumen: null,
+        username: null,
+        email_akun: null,
+        password: null,
     });
 
     const setFieldError = (field: string, message: string) => {
@@ -712,6 +721,56 @@ const Create = () => {
                             />
                         </div>
                     </div>
+                    
+                    <hr className="my-4" />
+                    <h5 className="text-primary-tjsl mb-3">Informasi Akun Login</h5>
+                    <div className="row justify-content-center">
+                        <div className="col-4">
+                            <InputForm
+                                type="text"
+                                label="Username"
+                                placeholder={"Masukan Username"}
+                                name="username"
+                                onChange={handleChange("username")}
+                                value={formState.username}
+                                required={true}
+                                errorMessage={errors.username}
+                                maxLength={50}
+                                addClassLabel="text-primary-tjsl fs-8"
+                                className="fs-9"
+                            />
+                        </div>
+                        <div className="col-4">
+                            <InputForm
+                                type="text"
+                                label="Email Akun"
+                                placeholder={"Masukan Email Akun"}
+                                name="email_akun"
+                                onChange={handleChange("email_akun")}
+                                value={formState.email_akun}
+                                required={true}
+                                errorMessage={errors.email_akun}
+                                maxLength={150}
+                                addClassLabel="text-primary-tjsl fs-8"
+                                className="fs-9"
+                            />
+                        </div>
+                        <div className="col-4">
+                            <InputForm
+                                type="password"
+                                label="Password"
+                                placeholder={"Masukan Password"}
+                                name="password"
+                                onChange={handleChange("password")}
+                                value={formState.password}
+                                required={true}
+                                errorMessage={errors.password}
+                                maxLength={50}
+                                addClassLabel="text-primary-tjsl fs-8"
+                                className="fs-9"
+                            />
+                        </div>
+                    </div>
 
                     {/* Buttons */}
                     <div className="row justify-content-center mt-4">
@@ -744,6 +803,9 @@ const Create = () => {
                                         "provinsi",
                                         "kota_kabupaten",
                                         "dokumen",
+                                        "username",
+                                        "email_akun",
+                                        "password",
                                     ]}
                                     url={EndPointRouteTJSL.LembagaPenerimaStore}
                                     redirectUrl={

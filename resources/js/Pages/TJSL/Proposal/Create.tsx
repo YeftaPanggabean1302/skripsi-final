@@ -17,7 +17,7 @@ import axios from "axios";
 import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputForms";
 import FileInputFormsMultiple from "@/Components/TJSL/Components/Forms/FileInputFormsMultiple";
 import SearchEmail from "@/Components/TJSL/Components/MaxFlow/SearchEmail";
-import SelectGoogleMapsTJSL from "@/Components/TJSL/Components/Maps/SelectGoogleMapsTJSL";
+import GoogleAddress from "@/Components/TJSL/Components/Google/GoogleAddress";
 
 // Dynamically build section map from stakeholderOptions
 const getStakeholderSectionMap = (options: any[]) => {
@@ -42,6 +42,7 @@ const Create = () => {
     // Add state for lembaga penerima detail
     const [lembagaPenerimaDetail, setLembagaPenerimaDetail] =
         useState<any>(null);
+    const [isGoogleMapAddress, setIsGoogleMapAddress] = useState(true);
 
     // Centralized form state separated into 3 sections
     const [form, setForm] = useState({
@@ -89,6 +90,7 @@ const Create = () => {
                 wilayah: "",
                 provinsi: "",
                 kabupaten: "",
+                city: "",
                 kodepos: "",
                 lat: null,
                 lng: null,
@@ -134,6 +136,16 @@ const Create = () => {
                     },
                 }));
             }
+        }
+    };
+
+    const handleGoogleAddressChange = (value: any) => {
+        handleFormChange("proposal", "maps", value);
+
+        if (value.postalCode == null || value.postalCode == "") {
+            setIsGoogleMapAddress(false);
+        } else {
+            setIsGoogleMapAddress(true);
         }
     };
 
@@ -1944,30 +1956,35 @@ const Create = () => {
                             </div>
                         </div>
                         <div className="row justify-content-center">
-                            <SelectGoogleMapsTJSL
-                                googleMapsApiKey={props.mapsKey as string}
-                                googleMapsId={props.mapsId as string}
-                                onSelectLocation={(data) => {
-                                    handleFormChange(
-                                        "proposal",
-                                        "maps",
-                                        data,
-                                    );
-                                }}
-                            />
+                            <div className="col-12 mb-3">
+                                <GoogleAddress
+                                    name="address"
+                                    label="Location"
+                                    placeholder="Search address..."
+                                    onChange={handleGoogleAddressChange}
+                                    value={form.proposal.maps?.formattedAddress || ""}
+                                />
+                            </div>
                         </div>
 
 
                         <div className="row justify-content-center">
                             <div className="col-6 mb-3">
-                                <InputForm
-                                    name="Wilayah"
+                                <SelectForm
                                     label="Wilayah"
-                                    placeholder="Masukkan wilayah"
-                                    type="text"
+                                    placeholderOptions="Pilih wilayah"
+                                    items={wilayahOptions}
+                                    onChange={(v) =>
+                                        handleFormChange(
+                                            "proposal",
+                                            "wilayah",
+                                            v,
+                                        )
+                                    }
                                     required={true}
-                                    value={form.proposal.maps && form.proposal.maps?.wilayah}
-                                    readOnly={true}
+                                    value={form.proposal.wilayah}
+                                    errorMessage={errors.proposal.wilayah}
+                                    disabled={isGoogleMapAddress}
                                 />
                             </div>
                             <div className="col-6 mb-3">
@@ -1978,7 +1995,11 @@ const Create = () => {
                                     type="text"
                                     required={true}
                                     value={form.proposal.maps && form.proposal.maps?.provinsi}
-                                    readOnly={true}
+                                    readOnly={isGoogleMapAddress}
+                                    onChange={(v) => {
+                                        const newMaps = { ...form.proposal.maps, provinsi: v };
+                                        handleFormChange("proposal", "maps", newMaps);
+                                    }}
                                 />
                             </div>
                         </div>
@@ -1990,8 +2011,12 @@ const Create = () => {
                                     placeholder="Masukkan kota / kabupaten"
                                     type="text"
                                     required={true}
-                                    value={form.proposal.maps && form.proposal.maps?.kabupaten}
-                                    readOnly={true}
+                                    value={form.proposal.maps && (form.proposal.maps?.kabupaten || form.proposal.maps?.city)}
+                                    readOnly={isGoogleMapAddress}
+                                    onChange={(v) => {
+                                        const newMaps = { ...form.proposal.maps, kabupaten: v, city: v };
+                                        handleFormChange("proposal", "maps", newMaps);
+                                    }}
                                 />
                             </div>
                             <div className="col-6 mb-3">

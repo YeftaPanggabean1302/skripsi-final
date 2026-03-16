@@ -14,6 +14,8 @@ class ListPartai extends Seeder
      */
     public function run()
     {
+        $statusId = DB::table('status_tjsl')->where('status', 'Aktif')->value('id');
+
         $partaiList = [
             ['value' => 'pdip', 'label' => 'PDIP'],
             ['value' => 'golkar', 'label' => 'Golkar'],
@@ -29,7 +31,14 @@ class ListPartai extends Seeder
         foreach ($partaiList as $partai) {
             DB::table('partai_tjsl')->updateOrInsert(
                 ['nama' => $partai['label']],
-                ['nama' => $partai['label'], 'created_by' => 1, 'updated_by' => 1, 'created_at' => now(), 'updated_at' => now()],
+                [
+                    'nama' => $partai['label'],
+                    'created_by' => 1,
+                    'updated_by' => 1,
+                    'status_id' => $statusId,
+                    'created_at' => now(),
+                    'updated_at' => now()
+                ],
             );
         }
     }

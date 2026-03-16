@@ -37,10 +37,9 @@ class DashboardController extends Controller
             ->toArray();
 
         // Get data settings
-        $settingsMaps = DB::table('settings_pumk')->whereIn('name', ['google_maps_api_key', 'google_maps_api_id'])->get()->keyBy('name');
-
-        $mapsKey = $settingsMaps->get('google_maps_api_key')->value ?? '';
-        $mapsId = $settingsMaps->get('google_maps_api_id')->value ?? '';
+        $settingsMaps = DB::table('settings_tjsl')->whereIn('name', ['google_maps_api_key', 'google_maps_api_id'])->get()->keyBy('name');
+        $mapsKey = $settingsMaps->get('google_maps_api_key')->value ?? env('GOOGLE_MAPS_API_KEY', '');
+        $mapsId = $settingsMaps->get('google_maps_api_id')->value ?? env('GOOGLE_MAPS_API_ID', '');
 
         return Inertia::render('TJSL/Dashboard/Index', [
             'active' => $listProvinsi,

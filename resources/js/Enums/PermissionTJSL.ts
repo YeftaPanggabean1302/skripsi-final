@@ -137,6 +137,9 @@ export enum PermissionTJSL {
     tjslBastEdit = 'tjsl-bast-edit',
     tjslBastDelete = 'tjsl-bast-delete',
     tjslBastChangePic = 'tjsl-bast-change-pic',
+    keputusanFpkk = 'keputusan-fpkk',
+    keputusanBast = 'keputusan-bast',
+    keputusanSpmPum = 'keputusan-spmpum',
 
     // Anggaran
     tjslAnggaranViewOnly = 'tjsl-anggaran-view-only',

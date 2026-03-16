@@ -33,4 +33,9 @@ class LembagaPenerimaBantuan extends Model
     {
         return $this->hasMany(Proposal::class, 'lembaga_penerima_bantuan_id');
     }
+
+    public function user()
+    {
+        return $this->hasOne(\App\Domain\IAM\Models\User::class, 'beneficiary_id');
+    }
 }

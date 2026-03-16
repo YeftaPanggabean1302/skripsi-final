@@ -14,6 +14,8 @@ class TemaTJSLSeeder extends Seeder
      */
     public function run()
     {
+        $statusId = DB::table('status_tjsl')->where('status', 'Aktif')->value('id');
+
         $temas = [
             'Bencana Alam',
             'Pendidikan/Pelatihan',
@@ -29,6 +31,8 @@ class TemaTJSLSeeder extends Seeder
             DB::table('tema_tjsl')->updateOrInsert(
                 ['tema' => $tema],
                 [
+                    'tema' => $tema,
+                    'status_id' => $statusId,
                     'updated_at' => now(),
                     'created_at' => now(),
                     'created_by' => 1,

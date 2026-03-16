@@ -211,6 +211,19 @@ class IndexController extends Controller
             // Save data
             $create = FSA::create($save_data);
 
+            // Auto create survey if requested
+            if ($save_data['survei'] == 1) {
+                SurveyTjsl::updateOrCreate(
+                    ['fsa_id' => $create->id],
+                    [
+                        'users_pic_id' => $save_data['users_pic_id'],
+                        'status_id'    => 1, // Baru
+                        'created_by'   => $curUser->id,
+                        'updated_by'   => $curUser->id,
+                    ]
+                );
+            }
+
             // Save Log
             $saveLog = $this->saveLog('form_survey_awal_tjsl', $create->id, "create new record status : " . $status, $curUser->id);
 
@@ -308,6 +321,24 @@ class IndexController extends Controller
         try {
             // update data
             $update = FSA::where('id', $id)->update($save_data);
+
+            // Auto handle survey based on 'survei' flag
+            if ($save_data['survei'] == 1) {
+                // If needs survey, ensure record exists in survey_tjsl
+                $fsa = FSA::find($id);
+                SurveyTjsl::updateOrCreate(
+                    ['fsa_id' => $id],
+                    [
+                        'users_pic_id' => $fsa->users_pic_id,
+                        'status_id'    => 1, // Baru
+                        'updated_by'   => $curUser->id,
+                        // Don't overwrite created_by if it already exists
+                    ]
+                );
+            } else {
+                // If no longer needs survey, delete the record from survey_tjsl
+                SurveyTjsl::where('fsa_id', $id)->delete();
+            }
 
             // Save Log
             $saveLog = $this->saveLog('form_survey_awal_tjsl', $id, "update record status : " . $status, $curUser->id);

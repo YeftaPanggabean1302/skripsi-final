@@ -119,24 +119,35 @@ class IndexController extends Controller
             })
             ->values();
 
+        $curUser = Auth::user();
+        $permissions = [];
+        if ($curUser && $curUser->role && $curUser->role->permissions) {
+            $permissions = $curUser->role->permissions->pluck('key')->toArray();
+        }
+
         $proposals = ModelsProposal::with('lembagaPenerimaBantuan', 'assessment')
-            ->whereHas('assessment', function ($query) {
+            ->whereHas('assessment', function ($query) use ($curUser, $permissions) {
                 $query->whereHas('status', function ($q) {
                     $q->where('status', '!=', 'draft');
-                })->where('users_pic_id', Auth::user()->id);
+                });
+
+                if (!in_array('tjsl-bast-change-pic', $permissions)) {
+                    $query->where('users_pic_id', $curUser->id);
+                }
             })
             ->whereHas('spmPum', function ($q) {
                 $q->whereHas('status', function ($qs) {
-                    $qs->where('status', 'selesai');
+                    $qs->where('status', 'Selesai');
                 });
             })
             ->whereDoesntHave('bast')
-            // ->select('id as proposal_id', 'no_proposal')
             ->get()
             ->map(function ($proposal) {
                 return [
                     'id' => $proposal->id,
-                    'no_proposal' => $proposal->no_proposal . ' - ' . $proposal->lembagaPenerimaBantuan->nama,
+                    'name' => $proposal->no_proposal . ' - ' . ($proposal->lembagaPenerimaBantuan->nama ?? ''),
+                    'beneficiary' => $proposal->lembagaPenerimaBantuan->nama ?? '',
+                    'secondary_party' => $proposal->lembagaPenerimaBantuan->nama_pic ?? '',
                 ];
             });
 
@@ -569,6 +580,54 @@ class IndexController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+        }
+    }
+
+    public function decision($id)
+    {
+        $bast = BastTjsl::with([
+            'proposal.lembagaPenerimaBantuan',
+            'status',
+        ])->findOrFail($id);
+
+        return Inertia::render('TJSL/MasterData/BAST/Approval', [
+            'active' => 'bast',
+            'bastData' => $bast,
+            'options' => ['Approve', 'Feedback'],
+            'id' => (int) $id,
+        ]);
+    }
+
+    public function approval(Request $request, $id)
+    {
+        $bast = BastTjsl::findOrFail($id);
+        $isApprove = $request->input('is_approve');
+
+        DB::beginTransaction();
+        try {
+            if ($isApprove) {
+                $bast->status_id = 4; // Selesai
+                $action = "approved";
+            } else {
+                $bast->status_id = 2; // Draft/Feedback
+                $action = "feedback";
+            }
+
+            $bast->updated_by = Auth::user()->id;
+            $bast->updated_at = now();
+            $bast->save();
+
+            $status_tjsl = DB::table('status_tjsl')->where('id', $bast->status_id)->first();
+            $this->saveLog('bast_tjsl', $bast->id, "record {$action} status : " . ($status_tjsl ? $status_tjsl->status : ''), Auth::user()->id);
+
+            DB::commit();
+
+            $label = $isApprove ? 'disetujui' : 'dikembalikan';
+            return redirect()->route('tjsl.bast.index')->with('success', "Data BAST berhasil {$label}");
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            Log::error('Error BAST approval: ' . $th->getMessage());
+            return redirect()->route('tjsl.bast.index')->with('error', 'Something went wrong!');
         }
     }
 }

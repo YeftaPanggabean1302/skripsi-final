@@ -14,16 +14,18 @@ class JenisStakeHolder extends Seeder
      */
     public function run()
     {
+        $statusId = DB::table('status_tjsl')->where('status', 'Aktif')->value('id');
+
         $data = [
-            ['nama' => 'Regulator', 'created_by' => 1, 'updated_by' => 1],
-            ['nama' => 'DPD', 'created_by' => 1, 'updated_by' => 1],
-            ['nama' => 'Kemenkeu', 'created_by' => 1, 'updated_by' => 1],
-            ['nama' => 'Lembaga Pemerintah', 'created_by' => 1, 'updated_by' => 1],
-            ['nama' => 'Pemda', 'created_by' => 1, 'updated_by' => 1],
-            ['nama' => 'Lembaga Pendidikan', 'created_by' => 1, 'updated_by' => 1],
-            ['nama' => 'NGO/Yayasan', 'created_by' => 1, 'updated_by' => 1],
-            ['nama' => 'Internal', 'created_by' => 1, 'updated_by' => 1],
-            ['nama' => 'Lainnya', 'created_by' => 1, 'updated_by' => 1],
+            ['nama' => 'Regulator', 'created_by' => 1, 'updated_by' => 1, 'status_id' => $statusId],
+            ['nama' => 'DPD', 'created_by' => 1, 'updated_by' => 1, 'status_id' => $statusId],
+            ['nama' => 'Kemenkeu', 'created_by' => 1, 'updated_by' => 1, 'status_id' => $statusId],
+            ['nama' => 'Lembaga Pemerintah', 'created_by' => 1, 'updated_by' => 1, 'status_id' => $statusId],
+            ['nama' => 'Pemda', 'created_by' => 1, 'updated_by' => 1, 'status_id' => $statusId],
+            ['nama' => 'Lembaga Pendidikan', 'created_by' => 1, 'updated_by' => 1, 'status_id' => $statusId],
+            ['nama' => 'NGO/Yayasan', 'created_by' => 1, 'updated_by' => 1, 'status_id' => $statusId],
+            ['nama' => 'Internal', 'created_by' => 1, 'updated_by' => 1, 'status_id' => $statusId],
+            ['nama' => 'Lainnya', 'created_by' => 1, 'updated_by' => 1, 'status_id' => $statusId],
         ];
 
         foreach ($data as $row) {

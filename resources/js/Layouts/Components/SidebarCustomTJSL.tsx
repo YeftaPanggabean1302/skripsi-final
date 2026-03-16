@@ -66,12 +66,12 @@ const SidebarCustomTJSL = () => {
                         className="navbar-brand pumk-navbar-brand d-flex align-items-end"
                         href="/tjsl"
                     >
-                        <img
+                        {/* <img
                             className="sider__logo hidden-lg mx-1"
                             alt="logo"
                             src="/images/sidebar/smi-logo-white.png"
                             style={{ width: "80px" }}
-                        />{" "}
+                        />{" "} */}
                         <img
                             className="sider__logo hidden-lg mx-1"
                             alt="logo"
@@ -490,6 +490,19 @@ const SidebarCustomTJSL = () => {
                                                 havePermission: PermissionCheck(
                                                     [
                                                         PermissionTJSL.tjslFsaView.toString(),
+                                                    ],
+                                                ),
+                                            },
+                                             {
+                                                text: "Survei",
+                                                link: "/tjsl/survei",
+                                                isActive: RouteActiveCheck(
+                                                    urlAfterTjsl,
+                                                    ["survei"],
+                                                ),
+                                                havePermission: PermissionCheck(
+                                                    [
+                                                        PermissionTJSL.tjslSurveyCreate.toString(),
                                                     ],
                                                 ),
                                             },

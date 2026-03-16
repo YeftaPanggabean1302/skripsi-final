@@ -3,15 +3,14 @@ import { SubmitButton } from "@/Components/TJSL/Components/Buttons/SubmitButton"
 import { CardForm } from "@/Components/TJSL/Components/Cards/CardForm";
 import InputForm from "@/Components/TJSL/Components/Forms/InputForms";
 import SelectForm from "@/Components/TJSL/Components/Forms/SelectForms";
-import SearchEmail from "@/Components/TJSL/Components/MaxFlow/SearchEmail";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import React, { useState } from "react";
 import { usePage } from "@inertiajs/inertia-react";
 
 const Create = () => {
-    // Get roleList and statusList from Inertia props
-    const { roleList = [], statusList = [] } = usePage().props as any;
+    // Get roleList, statusList, beneficiaryList from Inertia props
+    const { roleList = [], statusList = [], beneficiaryList = [] } = usePage().props as any;
 
     // Form state
     const [form, setForm] = useState({
@@ -24,14 +23,13 @@ const Create = () => {
         peran: "",
         status: "",
         posisi: "",
+        beneficiary_id: "",
+        password: "",
     });
 
     // Error state (for demonstration, can be extended)
     const [errors, setErrors] = useState({});
 
-    // Email existence state
-    const [mailNotExist, setMailNotExist] = useState(true);
-    const [syncAttempted, setSyncAttempted] = useState(false);
 
     // Generic change handler
     const handleChange = (key: string) => (value: any) => {
@@ -60,39 +58,15 @@ const Create = () => {
             <CardForm formTitle="Tambah Baru Pengguna">
                 <div className="row justify-content-center">
                     <div className="col-6">
-                        <SearchEmail
-                            name="email"
+                        <InputForm
                             label="Email"
+                            name="email"
                             placeholder="Masukkan email"
                             type="text"
-                            onChange={(val) => {
-                                handleChange("email")(val);
-                                setSyncAttempted(false);
-                                setMailNotExist(true);
-                            }}
+                            onChange={handleChange("email")}
                             required={true}
                             value={form.email}
                             errorMessage={errors["email"] || ""}
-                            syncApiUrl={EndPointRouteTJSL.UserMasterSyncMaxFlow}
-                            onSyncSuccess={(data) => {
-                                setSyncAttempted(true);
-                                // Only update if data exists
-                                if (data) {
-                                    setForm((prev) => ({
-                                        ...prev,
-                                        nama: data.name ?? "",
-                                        nomor_telepon: data.nomor_telepon ?? "",
-                                        nomor_whatsapp:
-                                            data.nomor_telepon ?? "",
-                                        divisi: data.divisi ?? "",
-                                        username: data.username ?? "",
-                                        posisi: data.position ?? "",
-                                    }));
-                                    setMailNotExist(false);
-                                } else {
-                                    setMailNotExist(true);
-                                }
-                            }}
                         />
                     </div>
                     <div className="col-6">
@@ -174,6 +148,21 @@ const Create = () => {
                 </div>
 
                 <div className="row justify-content-center mt-4">
+                    <div className="col-12">
+                        <InputForm
+                            label="Password"
+                            name="password"
+                            placeholder="Masukkan password"
+                            type="password"
+                            onChange={handleChange("password")}
+                            required={true}
+                            value={form.password}
+                            errorMessage={errors["password"] || ""}
+                        />
+                    </div>
+                </div>
+
+                <div className="row justify-content-center mt-4">
                     <div className="col-6">
                         <SelectForm
                             label="Peran"
@@ -203,6 +192,30 @@ const Create = () => {
                     </div>
                 </div>
 
+                {/* Conditional: Beneficiary field for LPB role */}
+                {(() => {
+                    const selectedRole = roleList.find((r: any) => String(r.value) === String(form.peran));
+                    const isLPB = selectedRole?.label?.toLowerCase().includes("lembaga penerima");
+                    if (!isLPB) return null;
+                    return (
+                        <div className="row justify-content-center mt-4">
+                            <div className="col-12">
+                                <SelectForm
+                                    label="Lembaga Penerima Bantuan"
+                                    placeholderOptions="Pilih lembaga penerima bantuan"
+                                    onChange={(value) =>
+                                        handleSelectChange("beneficiary_id", value)
+                                    }
+                                    required={true}
+                                    value={form.beneficiary_id}
+                                    items={beneficiaryList}
+                                    errorMessage={errors["beneficiary_id"] || ""}
+                                />
+                            </div>
+                        </div>
+                    );
+                })()}
+
                 <div className="row justify-content-center mt-4">
                     <div className="col-12">
                         <div className="form-group">
@@ -219,10 +232,11 @@ const Create = () => {
                                     "nama",
                                     "peran",
                                     "status",
+                                    "password",
                                 ]}
                                 url={EndPointRouteTJSL.UserMasterStore}
                                 setFieldError={setFieldError}
-                                disabled={syncAttempted ? mailNotExist : true}
+                                disabled={false}
                             />
                         </div>
                     </div>

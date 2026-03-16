@@ -8,7 +8,7 @@ interface InputFormProperty {
     value?: string | number;
     placeholder?: string;
     className?: string; // Optional additional class
-    type?: "text" | "number" | "date" | "month"; // Restrict type to 'text' or 'number'
+    type?: "text" | "number" | "date" | "month" | "password"; // Restrict type to allowed inputs
     onChange?: (value: string | number) => void;
     readOnly?: boolean;
     required?: boolean; // New prop to indicate if the field dibutuhkan

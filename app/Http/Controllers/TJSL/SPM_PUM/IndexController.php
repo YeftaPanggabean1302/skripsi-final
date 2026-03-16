@@ -135,6 +135,12 @@ class IndexController extends Controller
 
         $proposalOptions = [];
 
+        $curUser = Auth::user();
+        $permission = collect();
+        if (!empty($curUser) && !empty($curUser->role) && !empty($curUser->role->permissions)) {
+            $permission = $curUser->role->permissions->pluck('key');
+        }
+
         Proposal::with([
             'lembagaPenerimaBantuan',
             'assessment',
@@ -148,8 +154,10 @@ class IndexController extends Controller
                 $query->where('status_id', 4);
             })
             ->whereNotIn('id', $usedProposalIds)
-            ->whereHas('assessment', function ($query) {
-                $query->where('users_pic_id', Auth::id());
+            ->whereHas('assessment', function ($query) use ($curUser, $permission) {
+                if (!$permission->contains('tjsl-spmpum-change-pic')) {
+                    $query->where('users_pic_id', $curUser->id);
+                }
             })
             ->select('id', 'no_proposal', 'lembaga_penerima_bantuan_id', 'tahun', 'program_kegiatan', 'tema_id', 'users_pic_id')
             ->chunk(1000, function ($proposals) use (&$proposalOptions) {
@@ -761,5 +769,67 @@ class IndexController extends Controller
                 'updated_at' => now(),
                 'updated_by' => auth()->id()
             ]);
+    }
+
+    public function decision($id)
+    {
+        $spm_pum = Spm_Pum::with([
+            'proposal.lembagaPenerimaBantuan',
+            'status',
+        ])->findOrFail($id);
+
+        return Inertia::render('TJSL/MasterData/SPM_PUM/Approval', [
+            'active' => 'spm_pum',
+            'spmPumData' => $spm_pum,
+            'options' => ['Approve', 'Feedback'],
+            'id' => (int) $id,
+        ]);
+    }
+
+    public function approval(Request $request, $id)
+    {
+        $spm_pum = Spm_Pum::findOrFail($id);
+        $isApprove = $request->input('is_approve');
+
+        DB::beginTransaction();
+        try {
+            if ($isApprove) {
+                $spm_pum->status_id = 4; // Selesai
+                $action = "approved";
+                
+                // Add realisasi calculation if approved
+                $proposal = Proposal::with('assessment')->findOrFail($spm_pum->proposal_id);
+                $anggaran = AnggaranTjsl::where('tahun', $proposal->assessment->tahun_penyaluran)->first();
+                if ($anggaran) {
+                    $total_nominal = $proposal->fpkk->termins->sum('nominal');
+                    $this->calculateRealisasi($anggaran, $total_nominal, $proposal->assessment->tema_id, $proposal->assessment->tahun_penyaluran);
+                    
+                    $anggaran->update([
+                        'total_realisasi' => $anggaran->total_realisasi + $total_nominal,
+                        'updated_at' => now(),
+                        'updated_by' => Auth::user()->id,
+                    ]);
+                }
+            } else {
+                $spm_pum->status_id = 2; // Draft/Feedback
+                $action = "feedback";
+            }
+
+            $spm_pum->updated_by = Auth::user()->id;
+            $spm_pum->updated_at = now();
+            $spm_pum->save();
+
+            $statusString = StatusTJSL::find($spm_pum->status_id);
+            $this->saveLog('spm_pum_tjsl', $spm_pum->id, "record {$action} status : " . ($statusString ? $statusString->status : ''), Auth::user()->id);
+
+            DB::commit();
+
+            $label = $isApprove ? 'disetujui' : 'dikembalikan';
+            return redirect()->route('tjsl.spm_pum.index')->with('success', "Data SPM/PUM berhasil {$label}");
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            Log::error('Error SPM/PUM approval: ' . $th->getMessage());
+            return redirect()->route('tjsl.spm_pum.index')->with('error', 'Something went wrong!');
+        }
     }
 }

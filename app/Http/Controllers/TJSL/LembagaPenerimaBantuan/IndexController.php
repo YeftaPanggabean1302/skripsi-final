@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\TJSL\LembagaPenerimaBantuan;
 
+use App\Http\Controllers\Controller;
+
 use App\Domain\MasterData\Models\Location;
 use App\Domain\TJSL\LogHistory\Models\LogHistoryTjsl;
 use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
@@ -9,7 +11,8 @@ use App\Domain\TJSL\MasterData\Models\KriteriaLembagaPenyalur;
 use App\Domain\TJSL\MasterData\Models\LembagaPenerimaBantuan;
 use App\Domain\TJSL\MasterData\Models\Proposal;
 use App\Domain\TJSL\MasterData\Models\Wilayah;
-use App\Http\Controllers\Controller;
+use App\Domain\IAM\Models\Role;
+use App\Domain\IAM\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -205,6 +208,21 @@ class IndexController extends Controller
             // Save data
             $create = LembagaPenerimaBantuan::create($save_data);
 
+            // Handle User Account Creation if provided
+            if (!empty($formData['username']) && !empty($formData['email_akun']) && !empty($formData['password'])) {
+                $role = Role::where('key', 'lembaga-penerima-bantuan')->first();
+                
+                User::create([
+                    'email'          => $formData['email_akun'],
+                    'username'       => $formData['username'],
+                    'name'           => $formData['nama_lembaga_penerima_bantuan'],
+                    'role_id'        => $role ? $role->id : null,
+                    'is_active'      => true,
+                    'beneficiary_id' => $create->id,
+                    'password'       => bcrypt($formData['password']),
+                ]);
+            }
+
             // Save Log
             $saveLog = $this->saveLog('lembaga_penerima_bantuan_tjsl', $create->id, "create new record status : " . $status, $curUser->id);
 
@@ -280,7 +298,7 @@ class IndexController extends Controller
         return Inertia::render('TJSL/MasterData/LembagaPenerimaBantuan/Edit', [
             'listWilayah' => $mappedWilayah, // send as array of ['wilayah' => ..., 'region' => ...]
             'locations' => $locations,
-            'details' => $details,
+            'details' => $details->load('user'),
         ]);
     }
 
@@ -370,7 +388,35 @@ class IndexController extends Controller
 
         try {
             // Save data
-            $edit = LembagaPenerimaBantuan::where('id', $id)->update($save_data);
+            $lembaga = LembagaPenerimaBantuan::findOrFail($id);
+            $lembaga->update($save_data);
+
+            // Handle User Account Update/Creation
+            if (!empty($formData['email_akun']) && !empty($formData['username'])) {
+                $role = Role::where('key', 'lembaga-penerima-bantuan')->first();
+                $user = User::where('beneficiary_id', $id)->first();
+
+                $userData = [
+                    'email'          => $formData['email_akun'],
+                    'username'       => $formData['username'],
+                    'name'           => $formData['nama_lembaga_penerima_bantuan'],
+                    'role_id'        => $role ? $role->id : null,
+                    'is_active'      => true,
+                    'beneficiary_id' => $id,
+                ];
+
+                if (!empty($formData['password'])) {
+                    $userData['password'] = bcrypt($formData['password']);
+                }
+
+                if ($user) {
+                    $user->update($userData);
+                } else {
+                    if (!empty($formData['password'])) {
+                        User::create($userData);
+                    }
+                }
+            }
 
             // Save Log
             $saveLog = $this->saveLog('lembaga_penerima_bantuan_tjsl', $id, "update record status : " . $status, $curUser->id);

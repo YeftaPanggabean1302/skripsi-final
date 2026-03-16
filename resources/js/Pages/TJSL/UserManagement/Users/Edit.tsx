@@ -3,15 +3,14 @@ import { SubmitButton } from "@/Components/TJSL/Components/Buttons/SubmitButton"
 import { CardForm } from "@/Components/TJSL/Components/Cards/CardForm";
 import InputForm from "@/Components/TJSL/Components/Forms/InputForms";
 import SelectForm from "@/Components/TJSL/Components/Forms/SelectForms";
-import SearchEmail from "@/Components/TJSL/Components/MaxFlow/SearchEmail";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import React, { useState } from "react";
 import { usePage } from "@inertiajs/inertia-react";
 
 const Edit = () => {
-    // Get user, roleList and statusList from Inertia props
-    const { detail, roleList = [], statusList = [] } = usePage().props as any;
+    // Get user, roleList, statusList and beneficiaryList from Inertia props
+    const { detail, roleList = [], statusList = [], beneficiaryList = [] } = usePage().props as any;
 
     // Form state, initialized with user data
     const [form, setForm] = useState({
@@ -24,14 +23,13 @@ const Edit = () => {
         peran: detail?.role_id || "",
         status: detail?.is_active !== undefined ? String(detail.is_active) : "",
         posisi: detail?.posisi || "",
+        beneficiary_id: detail?.beneficiary_id || "",
+        password: "", // password optional on edit
     });
 
     // Error state (for demonstration, can be extended)
     const [errors, setErrors] = useState({});
 
-    // Email existence state for sync
-    const [mailNotExist, setMailNotExist] = useState(false);
-    const [syncAttempted, setSyncAttempted] = useState(false);
 
     // Generic change handler
     const handleChange = (key: string) => (value: any) => {
@@ -63,39 +61,15 @@ const Edit = () => {
             <CardForm formTitle="Edit Pengguna">
                 <div className="row justify-content-center">
                     <div className="col-6">
-                        <SearchEmail
-                            name="email"
+                        <InputForm
                             label="Email"
+                            name="email"
                             placeholder="Masukkan email"
                             type="text"
-                            onChange={(val) => {
-                                handleChange("email")(val);
-                                setSyncAttempted(false);
-                                setMailNotExist(false);
-                            }}
+                            onChange={handleChange("email")}
                             required={true}
                             value={form.email}
                             errorMessage={errors["email"] || ""}
-                            syncApiUrl={EndPointRouteTJSL.UserMasterSyncMaxFlow}
-                            onSyncSuccess={(data) => {
-                                setSyncAttempted(true);
-                                // Only update if data exists
-                                if (data) {
-                                    setForm((prev) => ({
-                                        ...prev,
-                                        nama: data.name ?? "",
-                                        phone_numbers: data.nomor_telepon ?? "",
-                                        whatsapp_number:
-                                            data.nomor_telepon ?? "",
-                                        division: data.divisi ?? "",
-                                        username: data.username ?? "",
-                                        posisi: data.position ?? "",
-                                    }));
-                                    setMailNotExist(false);
-                                } else {
-                                    setMailNotExist(true);
-                                }
-                            }}
                         />
                     </div>
                     <div className="col-6">
@@ -208,6 +182,44 @@ const Edit = () => {
 
                 <div className="row justify-content-center mt-4">
                     <div className="col-12">
+                        <InputForm
+                            label="Password (Kosongkan jika tidak ingin mengubah)"
+                            name="password"
+                            placeholder="Masukkan password baru"
+                            type="password"
+                            onChange={handleChange("password")}
+                            value={form.password}
+                            errorMessage={errors["password"] || ""}
+                        />
+                    </div>
+                </div>
+
+                {/* Conditional: Beneficiary field for LPB role */}
+                {(() => {
+                    const selectedRole = roleList.find((r: any) => String(r.value) === String(form.peran));
+                    const isLPB = selectedRole?.label?.toLowerCase().includes("lembaga penerima");
+                    if (!isLPB) return null;
+                    return (
+                        <div className="row justify-content-center mt-4">
+                            <div className="col-12">
+                                <SelectForm
+                                    label="Lembaga Penerima Bantuan"
+                                    placeholderOptions="Pilih lembaga penerima bantuan"
+                                    onChange={(value) =>
+                                        handleSelectChange("beneficiary_id", value)
+                                    }
+                                    required={true}
+                                    value={form.beneficiary_id}
+                                    items={beneficiaryList}
+                                    errorMessage={errors["beneficiary_id"] || ""}
+                                />
+                            </div>
+                        </div>
+                    );
+                })()}
+
+                <div className="row justify-content-center mt-4">
+                    <div className="col-12">
                         <div className="form-group">
                             <CancelButton />
                             <SubmitButton
@@ -225,7 +237,7 @@ const Edit = () => {
                                 ]}
                                 url={`${EndPointRouteTJSL.UserMasterUpdate}/${detail?.id}`}
                                 setFieldError={setFieldError}
-                                disabled={syncAttempted ? mailNotExist : false}
+                                disabled={false}
                             />
                         </div>
                     </div>

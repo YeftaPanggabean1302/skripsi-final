@@ -68,6 +68,11 @@ class IndexController extends Controller
             ->leftJoin('users as u', 'u.id', '=', 'proposal_tjsl.users_pic_id')
             ->leftJoin('status_tjsl as st', 'st.id', '=', 'proposal_tjsl.status_proposal_id');
 
+        // Restrict LPB visibility
+        if (Auth::user()->role?->key === 'lembaga-penerima-bantuan') {
+            $query->where('proposal_tjsl.lembaga_penerima_bantuan_id', Auth::user()->beneficiary_id);
+        }
+
         // Filter by search term if provided
         if ($request->has('search') || !empty($request->input("search"))) {
 
@@ -113,6 +118,11 @@ class IndexController extends Controller
             ->leftJoin('lembaga_penerima_bantuan_tjsl as pl', 'pl.id', '=', 'proposal_tjsl.lembaga_penerima_bantuan_id')
             ->leftJoin('users as u', 'u.id', '=', 'proposal_tjsl.users_pic_id')
             ->leftJoin('status_tjsl as st', 'st.id', '=', 'proposal_tjsl.status_proposal_id');
+
+        // Restrict LPB visibility
+        if (Auth::user()->role?->key === 'lembaga-penerima-bantuan') {
+            $query->where('proposal_tjsl.lembaga_penerima_bantuan_id', Auth::user()->beneficiary_id);
+        }
 
         // Filter by search term if provided
         if ($request->has('search') || !empty($request->input("search"))) {
@@ -185,6 +195,11 @@ class IndexController extends Controller
             ->leftJoin('lembaga_penerima_bantuan_tjsl as pl', 'pl.id', '=', 'proposal_tjsl.lembaga_penerima_bantuan_id')
             ->leftJoin('users as u', 'u.id', '=', 'proposal_tjsl.users_pic_id')
             ->leftJoin('status_tjsl as st', 'st.id', '=', 'proposal_tjsl.status_proposal_id');
+
+        // Restrict LPB visibility
+        if (Auth::user()->role?->key === 'lembaga-penerima-bantuan') {
+            $query->where('proposal_tjsl.lembaga_penerima_bantuan_id', Auth::user()->beneficiary_id);
+        }
 
         // Filter by permission
         if (empty($request->input('status')) && $permission->isNotEmpty() && $permission->contains('tjsl-proposal-signature')) {
@@ -313,6 +328,11 @@ class IndexController extends Controller
             ->leftJoin('status_tjsl as st', 'st.id', '=', 'proposal_tjsl.status_proposal_id')
             ->whereIn('st.status', ['Disetujui', 'Ditolak', 'Diproses']);
 
+        // Restrict LPB visibility
+        if (Auth::user()->role?->key === 'lembaga-penerima-bantuan') {
+            $query->where('proposal_tjsl.lembaga_penerima_bantuan_id', Auth::user()->beneficiary_id);
+        }
+
         // Filter by permission
         if (empty($request->input('status')) && $permission->isNotEmpty() && $permission->contains('tjsl-proposal-signature')) {
             $query->whereIn('proposal_tjsl.status_proposal_id', [3, 5, 6]); // Ditolak
@@ -398,6 +418,11 @@ class IndexController extends Controller
 
         if (!$proposal) {
             return redirect()->route('tjsl.proposal.index')->with('error', 'Proposal not found.');
+        }
+
+        // Restrict LPB access
+        if (Auth::user()->role?->key === 'lembaga-penerima-bantuan' && $proposal->lembaga_penerima_bantuan_id !== Auth::user()->beneficiary_id) {
+            return redirect()->route('tjsl.lpb-portal.dashboard')->with('error', 'Unauthorized access to proposal.');
         }
 
         $jenisStakeholder = $proposal->stakeholder->jenis_stakeholder->nama ?? '';
@@ -563,6 +588,11 @@ class IndexController extends Controller
             return redirect()->route('tjsl.proposal-view.index')->with('error', 'Proposal not found.');
         }
 
+        // Restrict LPB access
+        if (Auth::user()->role?->key === 'lembaga-penerima-bantuan' && $proposal->lembaga_penerima_bantuan_id !== Auth::user()->beneficiary_id) {
+            return redirect()->route('tjsl.lpb-portal.dashboard')->with('error', 'Unauthorized access to proposal.');
+        }
+
         $jenisStakeholder = $proposal->stakeholder->jenis_stakeholder->nama ?? '';
         $jenisStakeholderId = $proposal->stakeholder->jenis_stakeholder_id ?? null;
         $stakeholder = $proposal->stakeholder;
@@ -726,6 +756,11 @@ class IndexController extends Controller
             return redirect()->route('tjsl.proposal.index')->with('error', 'Proposal not found.');
         }
 
+        // Restrict LPB access
+        if (Auth::user()->role?->key === 'lembaga-penerima-bantuan' && $proposal->lembaga_penerima_bantuan_id !== Auth::user()->beneficiary_id) {
+            return redirect()->route('tjsl.lpb-portal.dashboard')->with('error', 'Unauthorized access to proposal.');
+        }
+
         $jenisStakeholder = $proposal->stakeholder->jenis_stakeholder->nama ?? '';
         $jenisStakeholderId = $proposal->stakeholder->jenis_stakeholder_id ?? null;
         $stakeholder = $proposal->stakeholder;
@@ -884,10 +919,9 @@ class IndexController extends Controller
 
     public function edit($id)
     {
-        $settingsMaps = DB::table('settings_pumk')->whereIn('name', ['google_maps_api_key', 'google_maps_api_id'])->get()->keyBy('name');
-
-        $mapsKey = $settingsMaps->get('google_maps_api_key')->value ?? '';
-        $mapsId = $settingsMaps->get('google_maps_api_id')->value ?? '';
+        $settingsMaps = DB::table('settings_tjsl')->whereIn('name', ['google_maps_api_key', 'google_maps_api_id'])->get()->keyBy('name');
+        $mapsKey = $settingsMaps->get('google_maps_api_key')->value ?? env('GOOGLE_MAPS_API_KEY', '');
+        $mapsId = $settingsMaps->get('google_maps_api_id')->value ?? env('GOOGLE_MAPS_API_ID', '');
 
         $status = StatusTJSL::where('status', 'Aktif')->first();
 
@@ -1099,10 +1133,9 @@ class IndexController extends Controller
 
     public function create()
     {
-        $settingsMaps = DB::table('settings_pumk')->whereIn('name', ['google_maps_api_key', 'google_maps_api_id'])->get()->keyBy('name');
-
-        $mapsKey = $settingsMaps->get('google_maps_api_key')->value ?? '';
-        $mapsId = $settingsMaps->get('google_maps_api_id')->value ?? '';
+        $settingsMaps = DB::table('settings_tjsl')->whereIn('name', ['google_maps_api_key', 'google_maps_api_id'])->get()->keyBy('name');
+        $mapsKey = $settingsMaps->get('google_maps_api_key')->value ?? env('GOOGLE_MAPS_API_KEY', '');
+        $mapsId = $settingsMaps->get('google_maps_api_id')->value ?? env('GOOGLE_MAPS_API_ID', '');
 
         $status = StatusTJSL::where('status', 'Aktif')->first();
 
