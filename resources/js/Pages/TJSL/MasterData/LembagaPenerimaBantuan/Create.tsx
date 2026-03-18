@@ -12,6 +12,7 @@ import Axios from "axios";
 import React, { useEffect, useState } from "react";
 import Select from "react-dropdown-select";
 
+
 interface FormState {
     nama_lembaga_penerima_bantuan: string;
     alamat_lembaga_penerima_bantuan: string;
@@ -47,11 +48,8 @@ interface LocationItem {
 
 const Create = () => {
     const { props } = usePage();
-    const [filteredProvinces, setFilteredProvinces] = useState<string[]>([]);
-    const [filteredKotaKab, setFilteredKotaKab] = useState<string[]>([]);
-    const [listWilayah, setListWilayah] = useState<
-        { wilayah: string; region: string }[]
-    >([]);
+    const [listWilayah, setListWilayah] = useState<{ wilayah: string; region: string }[]>([]);
+
     const [isGoogleMapAddress, setIsGoogleMapAddress] =
         useState<boolean>(false);
 
@@ -136,58 +134,19 @@ const Create = () => {
         }
     }, [formState.postal_code]);
 
-    // When wilayah changes, fetch provinces from backend using wilayah_region
-    useEffect(() => {
-        if (!isGoogleMapAddress && formState.wilayah_region) {
-            setFilteredProvinces([]);
-            setFilteredKotaKab([]);
-            setFormState((prev) => ({
-                ...prev,
-                provinsi: "",
-                kota_kabupaten: "",
-            }));
-            setLoading(true);
-            Axios.get(EndPointRouteTJSL.LembagaPenerimaGetProvinces, {
-                params: { region: formState.wilayah_region },
-            })
-                .then((res) => {
-                    setFilteredProvinces(res.data);
-                })
-                .finally(() => setLoading(false));
-        }
-    }, [formState.wilayah_region]);
 
-    // When provinsi changes, fetch cities from backend
-    useEffect(() => {
-        if (
-            !isGoogleMapAddress &&
-            formState.wilayah_region &&
-            formState.provinsi
-        ) {
-            setFilteredKotaKab([]);
-            setFormState((prev) => ({
-                ...prev,
-                kota_kabupaten: "",
-            }));
-            setLoading(true);
-            Axios.get(EndPointRouteTJSL.LembagaPenerimaGetCities, {
-                params: {
-                    region: formState.wilayah_region,
-                    province: formState.provinsi,
-                },
-            })
-                .then((res) => {
-                    setFilteredKotaKab(res.data);
-                })
-                .finally(() => setLoading(false));
-        }
-    }, [formState.provinsi, formState.wilayah_region]);
 
     const handleChange = (key: keyof FormState) => (value: any) => {
-        setFormState((prevState) => ({
-            ...prevState,
-            [key]: value,
-        }));
+        setFormState((prevState) => {
+            const newState = {
+                ...prevState,
+                [key]: value,
+            };
+            if (key === "email") {
+                newState.email_akun = value;
+            }
+            return newState;
+        });
     };
 
     const handleFileChange = (selectedFiles: File[] | null) => {
@@ -197,19 +156,7 @@ const Create = () => {
         }));
     };
 
-    function extractProvinceAndCity(address: string) {
-        // This is a simple example, you may want to use a more robust solution
-        const parts = address.split(",");
-        const trimmed = parts.map((p) => p.trim());
-        // Usually, city is second last, province is last or third last
-        let city = "";
-        let province = "";
-        if (trimmed.length >= 3) {
-            city = trimmed[trimmed.length - 3] || "";
-            province = trimmed[trimmed.length - 2] || "";
-        }
-        return { city, province };
-    }
+
 
     const handleGoogleAddressChange = (value: {
         address: string;
@@ -243,6 +190,7 @@ const Create = () => {
                 titleLinks={[RouteTJSL.LembagaPenerimaBantuan]}
             >
                 <CardForm formTitle="Tambah Baru Lembaga Penerima Bantuan">
+                    {/* section 1: identitas utama */}
                     <div className="row justify-content-center">
                         <div className="col-12">
                             <InputForm
@@ -266,6 +214,93 @@ const Create = () => {
                             />
                         </div>
                     </div>
+
+                    <hr className="my-4" />
+                    <h5 className="text-primary-tjsl mb-3">Informasi Pengelola Akun & PIC</h5>
+                    <div className="row justify-content-center mt-3">
+                        <div className="col-6">
+                            <InputForm
+                                type="text"
+                                label="Nama PIC"
+                                placeholder={"Masukan Nama PIC"}
+                                name="nama_pic"
+                                onChange={handleChange("nama_pic")}
+                                value={formState.nama_pic}
+                                required={true}
+                                errorMessage={errors.nama_pic}
+                                maxLength={150}
+                                addClassLabel="text-primary-tjsl fs-8"
+                                className="fs-9"
+                            />
+                        </div>
+                        <div className="col-6">
+                            <InputForm
+                                type="text"
+                                label="Nomor Kontak PIC"
+                                placeholder={"Masukan Nomor Kontak PIC"}
+                                name="nomor_kontak_pic"
+                                onChange={handleChange("nomor_kontak_pic")}
+                                value={formState.nomor_kontak_pic}
+                                required={true}
+                                errorMessage={errors.nomor_kontak_pic}
+                                addClassLabel="text-primary-tjsl fs-8"
+                                className="fs-9"
+                                maxLength={13}
+                            />
+                        </div>
+                    </div>
+                    <div className="row justify-content-center mt-3">
+                        <div className="col-12">
+                            <InputForm
+                                type="text"
+                                label="Email"
+                                placeholder={"Masukan Email"}
+                                name="email"
+                                onChange={handleChange("email")}
+                                value={formState.email}
+                                required={true}
+                                errorMessage={errors.email}
+                                maxLength={150}
+                                addClassLabel="text-primary-tjsl fs-8"
+                                className="fs-9"
+                            />
+                        </div>
+                    </div>
+                    <div className="row justify-content-center mt-3">
+                        <div className="col-6">
+                            <InputForm
+                                type="text"
+                                label="Username"
+                                placeholder={"Masukan Username"}
+                                name="username"
+                                onChange={handleChange("username")}
+                                value={formState.username}
+                                required={true}
+                                errorMessage={errors.username}
+                                maxLength={50}
+                                addClassLabel="text-primary-tjsl fs-8"
+                                className="fs-9"
+                            />
+                        </div>
+                        <div className="col-6">
+                            <InputForm
+                                type="password"
+                                label="Password"
+                                placeholder={"Masukan Password"}
+                                name="password"
+                                onChange={handleChange("password")}
+                                value={formState.password}
+                                required={true}
+                                errorMessage={errors.password}
+                                maxLength={50}
+                                addClassLabel="text-primary-tjsl fs-8"
+                                className="fs-9"
+                            />
+                        </div>
+                    </div>
+
+                    <hr className="my-4" />
+                    <h5 className="text-primary-tjsl mb-3">Alamat & Lokasi</h5>
                     <div className="row justify-content-center mt-3">
                         <div className="col-12">
                             <GoogleAddress
@@ -292,6 +327,128 @@ const Create = () => {
                             />
                         </div>
                     </div>
+                    <div className="row justify-content-center mt-3">
+                        <div className="col-4">
+                            <InputForm
+                                type="text"
+                                label="Provinsi"
+                                placeholder={"Otomatis"}
+                                name="provinsi"
+                                onChange={handleChange("provinsi")}
+                                value={formState.provinsi}
+                                required={true}
+                                errorMessage={errors.provinsi}
+                                addClassLabel="text-primary-tjsl fs-8"
+                                className="fs-9"
+                                readOnly={true}
+                                maxLength={150}
+                            />
+                        </div>
+                        <div className="col-4">
+                            <InputForm
+                                type="text"
+                                label="Kota/Kabupaten"
+                                placeholder="Otomatis"
+                                name="kota_kabupaten"
+                                onChange={handleChange("kota_kabupaten")}
+                                value={formState.kota_kabupaten}
+                                required={true}
+                                errorMessage={errors.kota_kabupaten}
+                                addClassLabel="text-primary-tjsl fs-8"
+                                className="fs-9"
+                                readOnly={true}
+                                maxLength={150}
+                            />
+                        </div>
+                        <div className="col-4">
+                            {isGoogleMapAddress ? (
+                                <InputForm
+                                    type="text"
+                                    label="Wilayah"
+                                    placeholder={"Masukan Wilayah"}
+                                    name="wilayah"
+                                    onChange={handleChange("wilayah")}
+                                    value={formState.wilayah}
+                                    required={true}
+                                    errorMessage={errors.wilayah}
+                                    maxLength={150}
+                                    addClassLabel="text-primary-tjsl fs-8"
+                                    className="fs-9"
+                                    readOnly={true}
+                                />
+                            ) : (
+                                <div className="form-group mb-0">
+                                    <label className="text-primary-tjsl fs-8">
+                                        <span>{"Wilayah"}</span>
+                                        <span style={{ color: "red" }}> *</span>
+                                    </label>
+                                    <Select
+                                        multi={false}
+                                        placeholder="Pilih Wilayah"
+                                        values={
+                                            formState.wilayah
+                                                ? [
+                                                      {
+                                                          value: formState.wilayah,
+                                                          label:
+                                                              listWilayah.find(
+                                                                  (w) =>
+                                                                      w.wilayah ===
+                                                                      formState.wilayah,
+                                                              )?.wilayah ||
+                                                              formState.wilayah,
+                                                      },
+                                                  ]
+                                                : []
+                                        }
+                                        onChange={(selected) => {
+                                            const wilayahObj = listWilayah.find(
+                                                (w) =>
+                                                    w.wilayah ===
+                                                    selected[0]?.value,
+                                            );
+                                            setFormState((prev) => ({
+                                                ...prev,
+                                                wilayah:
+                                                    wilayahObj?.wilayah || "",
+                                                wilayah_region:
+                                                    wilayahObj?.region || "",
+                                                provinsi: "",
+                                                kota_kabupaten: "",
+                                            }));
+                                        }}
+                                        options={listWilayah.map((w) => ({
+                                            value: w.wilayah,
+                                            label: w.wilayah,
+                                        }))}
+                                        loading={loading}
+                                        clearOnBlur={true}
+                                        style={{
+                                            minWidth: "17vw",
+                                            backgroundColor: "#FFFFFF",
+                                            borderRadius: "8px",
+                                            fontSize: "0.9rem",
+                                        }}
+                                        labelField="label"
+                                        valueField="value"
+                                        className={`${
+                                            errors.wilayah
+                                                ? "form-control is-invalid"
+                                                : ""
+                                        }`}
+                                    />
+                                    {errors.wilayah && (
+                                        <div className="invalid-feedback d-block fs-10">
+                                            {errors.wilayah}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    <hr className="my-4" />
+                    <h5 className="text-primary-tjsl mb-3">Detail & Legalitas Lembaga</h5>
                     <div className="row justify-content-center mt-3">
                         <div className="col-12">
                             <TextAreaForm
@@ -359,54 +516,10 @@ const Create = () => {
                             />
                         </div>
                     </div>
+
+                    <hr className="my-4" />
+                    <h5 className="text-primary-tjsl mb-3">Informasi Rekening Bank</h5>
                     <div className="row justify-content-center mt-3">
-                        <div className="col-6">
-                            <InputForm
-                                type="text"
-                                label="Nama PIC"
-                                placeholder={"Masukan Nama PIC"}
-                                name="nama_pic"
-                                onChange={handleChange("nama_pic")}
-                                value={formState.nama_pic}
-                                required={true}
-                                errorMessage={errors.nama_pic}
-                                maxLength={150}
-                                addClassLabel="text-primary-tjsl fs-8"
-                                className="fs-9"
-                            />
-                        </div>
-                        <div className="col-6">
-                            <InputForm
-                                type="text"
-                                label="Nomor Kontak PIC"
-                                placeholder={"Masukan Nomor Kontak PIC"}
-                                name="nomor_kontak_pic"
-                                onChange={handleChange("nomor_kontak_pic")}
-                                value={formState.nomor_kontak_pic}
-                                required={true}
-                                errorMessage={errors.nomor_kontak_pic}
-                                addClassLabel="text-primary-tjsl fs-8"
-                                className="fs-9"
-                                maxLength={13}
-                            />
-                        </div>
-                    </div>
-                    <div className="row justify-content-center mt-3">
-                        <div className="col-6">
-                            <InputForm
-                                type="text"
-                                label="Email"
-                                placeholder={"Masukan Email"}
-                                name="email"
-                                onChange={handleChange("email")}
-                                value={formState.email}
-                                required={true}
-                                errorMessage={errors.email}
-                                maxLength={150}
-                                addClassLabel="text-primary-tjsl fs-8"
-                                className="fs-9"
-                            />
-                        </div>
                         <div className="col-6">
                             <InputForm
                                 type="text"
@@ -422,8 +535,6 @@ const Create = () => {
                                 maxLength={150}
                             />
                         </div>
-                    </div>
-                    <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputForm
                                 type="text"
@@ -439,6 +550,8 @@ const Create = () => {
                                 className="fs-9"
                             />
                         </div>
+                    </div>
+                    <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputForm
                                 type="text"
@@ -458,8 +571,6 @@ const Create = () => {
                                 className="fs-9"
                             />
                         </div>
-                    </div>
-                    <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputForm
                                 type="text"
@@ -477,236 +588,12 @@ const Create = () => {
                                 maxLength={50}
                             />
                         </div>
-                        <div className="col-6">
-                            {isGoogleMapAddress ? (
-                                <InputForm
-                                    type="text"
-                                    label="Wilayah"
-                                    placeholder={"Masukan Wilayah"}
-                                    name="wilayah"
-                                    onChange={handleChange("wilayah")}
-                                    value={formState.wilayah}
-                                    required={true}
-                                    errorMessage={errors.wilayah}
-                                    maxLength={150}
-                                    addClassLabel="text-primary-tjsl fs-8"
-                                    className="fs-9"
-                                    readOnly={true}
-                                />
-                            ) : (
-                                <div className="form-group mb-0">
-                                    <label className="text-primary-tjsl fs-8">
-                                        <span>{"Wilayah"}</span>
-                                        <span style={{ color: "red" }}> *</span>
-                                    </label>
-                                    <Select
-                                        multi={false}
-                                        placeholder="Pilih Wilayah"
-                                        values={
-                                            formState.wilayah
-                                                ? [
-                                                      {
-                                                          value: formState.wilayah,
-                                                          label:
-                                                              listWilayah.find(
-                                                                  (w) =>
-                                                                      w.region ===
-                                                                      formState.wilayah,
-                                                              )?.wilayah ||
-                                                              formState.wilayah,
-                                                      },
-                                                  ]
-                                                : []
-                                        }
-                                        onChange={(selected) => {
-                                            const wilayahObj = listWilayah.find(
-                                                (w) =>
-                                                    w.wilayah ===
-                                                    selected[0]?.value,
-                                            );
-                                            setFormState((prev) => ({
-                                                ...prev,
-                                                wilayah:
-                                                    wilayahObj?.wilayah || "",
-                                                wilayah_region:
-                                                    wilayahObj?.region || "",
-                                                provinsi: "",
-                                                kota_kabupaten: "",
-                                            }));
-                                        }}
-                                        options={listWilayah.map((w) => ({
-                                            value: w.wilayah,
-                                            label: w.wilayah,
-                                        }))}
-                                        loading={loading}
-                                        clearOnBlur={true}
-                                        style={{
-                                            minWidth: "17vw",
-                                            backgroundColor: "#FFFFFF",
-                                            borderRadius: "8px",
-                                            fontSize: "0.9rem",
-                                        }}
-                                        labelField="label"
-                                        valueField="value"
-                                        className={`${
-                                            errors.wilayah
-                                                ? "form-control is-invalid"
-                                                : ""
-                                        }`}
-                                    />
-                                    {errors.wilayah && (
-                                        <div className="invalid-feedback d-block fs-10">
-                                            {errors.wilayah}
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-                        </div>
                     </div>
 
-                    <div className="row justify-content-center mt-3">
-                        <div className="col-6">
-                            {isGoogleMapAddress ? (
-                                <InputForm
-                                    type="text"
-                                    label="Provinsi"
-                                    placeholder={"Masukan Provinsi"}
-                                    name="provinsi"
-                                    onChange={handleChange("provinsi")}
-                                    value={formState.provinsi}
-                                    required={true}
-                                    errorMessage={errors.provinsi}
-                                    addClassLabel="text-primary-tjsl fs-8"
-                                    className="fs-9"
-                                    readOnly={true}
-                                    maxLength={150}
-                                />
-                            ) : (
-                                <div className="form-group mb-0">
-                                    <label className="text-primary-tjsl fs-8">
-                                        <span>{"Provinsi"}</span>
-                                        <span style={{ color: "red" }}> *</span>
-                                    </label>
-                                    <Select
-                                        multi={false}
-                                        placeholder="Pilih Provinsi"
-                                        values={
-                                            formState.provinsi
-                                                ? [
-                                                      {
-                                                          value: formState.provinsi,
-                                                          label: formState.provinsi,
-                                                      },
-                                                  ]
-                                                : []
-                                        }
-                                        onChange={(selected) =>
-                                            handleChange("provinsi")(
-                                                selected[0]?.value || "",
-                                            )
-                                        }
-                                        options={filteredProvinces.map((p) => ({
-                                            value: p,
-                                            label: p,
-                                        }))}
-                                        loading={loading}
-                                        clearOnBlur={true}
-                                        // disabled={!formState.wilayah}
-                                        style={{
-                                            minWidth: "17vw",
-                                            backgroundColor: "#FFFFFF",
-                                            borderRadius: "8px",
-                                            fontSize: "0.9rem",
-                                        }}
-                                        labelField="label"
-                                        valueField="value"
-                                        className={`${
-                                            errors.provinsi
-                                                ? "form-control is-invalid"
-                                                : ""
-                                        }`}
-                                    />
-                                    {errors.provinsi && (
-                                        <div className="invalid-feedback d-block fs-10">
-                                            {errors.provinsi}
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-                        </div>
-                        <div className="col-6">
-                            {isGoogleMapAddress ? (
-                                <InputForm
-                                    type="text"
-                                    label="Kota/Kabupaten"
-                                    placeholder="Pilih Kota/Kabupaten"
-                                    name="kota_kabupaten"
-                                    onChange={handleChange("kota_kabupaten")}
-                                    value={formState.kota_kabupaten}
-                                    required={true}
-                                    errorMessage={errors.kota_kabupaten}
-                                    addClassLabel="text-primary-tjsl fs-8"
-                                    className="fs-9"
-                                    readOnly={true}
-                                    maxLength={150}
-                                />
-                            ) : (
-                                <div className="form-group mb-0">
-                                    <label className="text-primary-tjsl fs-8">
-                                        <span>{"Kota/Kabupaten"}</span>
-                                        <span style={{ color: "red" }}> *</span>
-                                    </label>
-                                    <Select
-                                        multi={false}
-                                        placeholder="Pilih Kota/Kabupaten"
-                                        values={
-                                            formState.kota_kabupaten
-                                                ? [
-                                                      {
-                                                          value: formState.kota_kabupaten,
-                                                          label: formState.kota_kabupaten,
-                                                      },
-                                                  ]
-                                                : []
-                                        }
-                                        onChange={(selected) =>
-                                            handleChange("kota_kabupaten")(
-                                                selected[0]?.value || "",
-                                            )
-                                        }
-                                        options={filteredKotaKab.map((k) => ({
-                                            value: k,
-                                            label: k,
-                                        }))}
-                                        loading={loading}
-                                        clearOnBlur={true}
-                                        // disabled={!formState.provinsi}
-                                        style={{
-                                            minWidth: "17vw",
-                                            backgroundColor: "#FFFFFF",
-                                            borderRadius: "8px",
-                                            fontSize: "0.9rem",
-                                        }}
-                                        labelField="label"
-                                        valueField="value"
-                                        className={`${
-                                            errors.kota_kabupaten
-                                                ? "form-control is-invalid"
-                                                : ""
-                                        }`}
-                                    />
-                                    {errors.kota_kabupaten && (
-                                        <div className="invalid-feedback d-block fs-10">
-                                            {errors.kota_kabupaten}
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-                        </div>
-                    </div>
-
+                    <hr className="my-4" />
+                    <h5 className="text-primary-tjsl mb-1">Lampiran</h5>
                     <div className="row mt-3">
-                        <div className="col-6">
+                        <div className="col-12">
                             <FileInputFormsMultiple
                                 label="Dokumen Pendukung Lembaga / Yayasan"
                                 placeholder={"Masukkan dokumen"}
@@ -718,56 +605,6 @@ const Create = () => {
                                 addClassFile="fs-9"
                                 multiple={true}
                                 maxSize={100}
-                            />
-                        </div>
-                    </div>
-                    
-                    <hr className="my-4" />
-                    <h5 className="text-primary-tjsl mb-3">Informasi Akun Login</h5>
-                    <div className="row justify-content-center">
-                        <div className="col-4">
-                            <InputForm
-                                type="text"
-                                label="Username"
-                                placeholder={"Masukan Username"}
-                                name="username"
-                                onChange={handleChange("username")}
-                                value={formState.username}
-                                required={true}
-                                errorMessage={errors.username}
-                                maxLength={50}
-                                addClassLabel="text-primary-tjsl fs-8"
-                                className="fs-9"
-                            />
-                        </div>
-                        <div className="col-4">
-                            <InputForm
-                                type="text"
-                                label="Email Akun"
-                                placeholder={"Masukan Email Akun"}
-                                name="email_akun"
-                                onChange={handleChange("email_akun")}
-                                value={formState.email_akun}
-                                required={true}
-                                errorMessage={errors.email_akun}
-                                maxLength={150}
-                                addClassLabel="text-primary-tjsl fs-8"
-                                className="fs-9"
-                            />
-                        </div>
-                        <div className="col-4">
-                            <InputForm
-                                type="password"
-                                label="Password"
-                                placeholder={"Masukan Password"}
-                                name="password"
-                                onChange={handleChange("password")}
-                                value={formState.password}
-                                required={true}
-                                errorMessage={errors.password}
-                                maxLength={50}
-                                addClassLabel="text-primary-tjsl fs-8"
-                                className="fs-9"
                             />
                         </div>
                     </div>
@@ -804,7 +641,6 @@ const Create = () => {
                                         "kota_kabupaten",
                                         "dokumen",
                                         "username",
-                                        "email_akun",
                                         "password",
                                     ]}
                                     url={EndPointRouteTJSL.LembagaPenerimaStore}
