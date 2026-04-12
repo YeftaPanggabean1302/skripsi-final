@@ -197,6 +197,7 @@ export const EndPointRouteTJSL = {
     ProposalSearchUserMaxflow: "/tjsl/proposal/get-max-flow-user",
     ProposalRejectLetter: "/tjsl/proposal/download-surat-penolakan",
     ProposalChangeStatus: "/tjsl/proposal/changestatus",
+    ProposalChangeFinancialPic: "/tjsl/proposal/change-financial-pic",
 
     ProposalListViewOnly: "/tjsl/rekap-penyaluran/proposal-view/list",
 

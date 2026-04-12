@@ -11,6 +11,7 @@ import { usePage } from "@inertiajs/inertia-react";
 import Axios from "axios";
 import React, { useEffect, useState } from "react";
 import Select from "react-dropdown-select";
+import UploadInstructions from "@/Components/TJSL/Sections/UploadInstructions";
 
 
 interface FormState {
@@ -592,6 +593,11 @@ const Create = () => {
 
                     <hr className="my-4" />
                     <h5 className="text-primary-tjsl mb-1">Lampiran</h5>
+                    <div className="row mt-1">
+                        <div className="col-12">
+                            <UploadInstructions />
+                        </div>
+                    </div>
                     <div className="row mt-3">
                         <div className="col-12">
                             <FileInputFormsMultiple

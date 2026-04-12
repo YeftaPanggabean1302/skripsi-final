@@ -2,234 +2,167 @@
 
 namespace App\Http\Controllers\TJSL\LPBPortal;
 
-use App\Domain\IAM\Models\User;
-use App\Domain\MasterData\Models\Beneficiary;
-use App\Domain\Proposal\Enums\ProposalPhaseType;
-use App\Domain\Proposal\Models\Assessment;
-use App\Domain\Proposal\Models\Fsa;
-use App\Domain\Proposal\Models\Proposal;
-use App\Domain\Proposal\Models\Survey;
 use App\Http\Controllers\Controller;
+use App\Domain\TJSL\MasterData\Models\Proposal;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Auth;
 
 class IndexController extends Controller
 {
-    /**
-     * Halaman utama portal LPB — menampilkan ringkasan proposal
-     */
-    public function dashboard()
+    public function dashboard(Request $request)
     {
-        /** @var User $user */
         $user = Auth::user();
-
-        $beneficiary = $user->beneficiary;
-
-        if (!$beneficiary) {
-            return redirect('/tjsl')->withErrors(['error' => 'Akun ini belum dikaitkan dengan Lembaga Penerima Bantuan.']);
+        $proposals = collect();
+        
+        if ($user && $user->beneficiary_id) {
+            $proposals = Proposal::with(['status', 'tema'])->where('lembaga_penerima_bantuan_id', $user->beneficiary_id)->latest()->get();
         }
 
-        $proposals = Proposal::where('beneficiary_id', $beneficiary->id)
-            ->withoutTrashed()
-            ->get();
+        $totalProposals = $proposals->count();
+        $completedProposals = $proposals->filter(function($p) {
+            return $p->status && strtolower($p->status->status) === 'selesai';
+        })->count();
+        $activeProposals = $totalProposals - $completedProposals;
 
-        $summary = [
-            'total'    => $proposals->count(),
-            'aktif'    => $proposals->whereNotIn('phase', [ProposalPhaseType::DONE, ProposalPhaseType::REJECTED])->count(),
-            'selesai'  => $proposals->where('phase', ProposalPhaseType::DONE)->count(),
-            'ditolak'  => $proposals->where('phase', ProposalPhaseType::REJECTED)->count(),
-        ];
-
-        return Inertia::render('TJSL/LPBPortal/Dashboard', [
-            'active'      => 'lpb-portal',
-            'beneficiary' => $beneficiary,
-            'summary'     => $summary,
-        ]);
-    }
-
-    /**
-     * API: Daftar proposal milik LPB yang login
-     */
-    public function proposalList(Request $request)
-    {
-        /** @var User $user */
-        $user = Auth::user();
-        $beneficiary = $user->beneficiary;
-
-        if (!$beneficiary) {
-            return response()->json(['data' => []]);
-        }
-
-        $query = Proposal::where('beneficiary_id', $beneficiary->id)
-            ->withoutTrashed()
-            ->select('id', 'proposal_number', 'title', 'phase', 'is_rejected', 'created_at', 'updated_at');
-
-        if ($request->has('search') && !empty($request->search)) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('proposal_number', 'like', "%{$search}%")
-                  ->orWhere('title', 'like', "%{$search}%");
-            });
-        }
-
-        $query->orderBy('updated_at', 'desc');
-
-        $data = $query->paginate($request->get('per_page', 10));
-
-        $data->getCollection()->transform(function ($proposal) {
+        $recentProposals = $proposals->take(5)->map(function($p) {
             return [
-                'id'               => $proposal->id,
-                'proposal_number'  => $proposal->proposal_number,
-                'title'            => $proposal->title,
-                'phase'            => $proposal->phase,
-                'phase_label'      => $this->getPhaseLabel($proposal->phase, $proposal->is_rejected),
-                'status'           => $proposal->is_rejected ? 'Ditolak' : $this->getPhaseLabel($proposal->phase, $proposal->is_rejected),
-                'created_at'       => $proposal->created_at,
-                'updated_at'       => $proposal->updated_at,
+                'id' => $p->id,
+                'no_proposal' => $p->no_proposal,
+                'judul_kegiatan' => $p->judul_kegiatan ?? $p->judul_program ?? '-',
+                'tema' => $p->tema ? $p->tema->nama : '-',
+                'status' => $p->status ? $p->status->status : 'Draft',
+                'tanggal' => $p->created_at ? $p->created_at->format('d M Y') : '-',
             ];
         });
 
-        return ['data' => $data];
-    }
-
-    /**
-     * Detail proposal dengan timeline tahapan
-     */
-    public function proposalDetail($id)
-    {
-        /** @var User $user */
-        $user = Auth::user();
-        $beneficiary = $user->beneficiary;
-
-        if (!$beneficiary) {
-            return redirect()->route('tjsl.lpb-portal.dashboard');
-        }
-
-        $proposal = Proposal::where('beneficiary_id', $beneficiary->id)
-            ->withoutTrashed()
-            ->with(['fsa', 'survey', 'assessment', 'pks', 'fpkk', 'bast', 'spm'])
-            ->findOrFail($id);
-
-        $timeline = $this->buildTimeline($proposal);
-
-        return Inertia::render('TJSL/LPBPortal/ProposalDetail', [
-            'active'          => 'lpb-portal',
-            'proposal'        => [
-                'id'              => $proposal->id,
-                'proposal_number' => $proposal->proposal_number,
-                'title'           => $proposal->title,
-                'phase'           => $proposal->phase,
-                'phase_label'     => $this->getPhaseLabel($proposal->phase, $proposal->is_rejected),
-                'proposed_budget' => $proposal->proposed_budget,
-                'approved_budget' => $proposal->approved_budget,
-                'is_rejected'     => $proposal->is_rejected,
-                'created_at'      => $proposal->created_at,
+        return Inertia::render('TJSL/LPBPortal/Dashboard', [
+            'active' => 'lpb-portal',
+            'stats' => [
+                'total' => $totalProposals,
+                'active' => $activeProposals,
+                'completed' => $completedProposals,
             ],
-            'timeline'        => $timeline,
-            'beneficiary'     => $beneficiary,
+            'recent_proposals' => $recentProposals,
         ]);
     }
 
-    /**
-     * Membangun data timeline untuk ditampilkan di frontend
-     */
-    private function buildTimeline(Proposal $proposal): array
+    public function proposalList(Request $request)
     {
-        $steps = [
-            [
-                'key'    => 'proposal',
-                'label'  => 'Proposal Masuk',
-                'icon'   => 'file',
-                'done'   => true,
-                'date'   => $proposal->created_at?->format('d M Y'),
-                'status' => 'Selesai',
-            ],
-            [
-                'key'    => 'fsa',
-                'label'  => 'FSA (Field Site Assessment)',
-                'icon'   => 'search',
-                'done'   => $proposal->fsa !== null,
-                'date'   => $proposal->fsa?->date ?? null,
-                'status' => $proposal->fsa?->status ?? 'Belum Dimulai',
-            ],
-        ];
-
-        // Survei (opsional — hanya jika need_a_survey = true)
-        if ($proposal->need_a_survey) {
-            $steps[] = [
-                'key'    => 'survey',
-                'label'  => 'Survei Lapangan',
-                'icon'   => 'map',
-                'done'   => $proposal->survey !== null,
-                'date'   => $proposal->survey?->tanggal_survei ?? null,
-                'status' => $proposal->survey?->status ?? 'Belum Dimulai',
-            ];
+        $user = Auth::user();
+        $query = Proposal::with(['status', 'tema']);
+        
+        if ($user && $user->beneficiary_id) {
+            $query->where('lembaga_penerima_bantuan_id', $user->beneficiary_id);
+        } else {
+            $query->where('id', 0); // No beneficiary id mapped
         }
 
-        $steps[] = [
-            'key'    => 'assessment',
-            'label'  => 'Assessment',
-            'icon'   => 'clipboard',
-            'done'   => $proposal->assessment !== null,
-            'date'   => $proposal->assessment?->tanggal_assessment ?? null,
-            'status' => $proposal->assessment?->status ?? 'Belum Dimulai',
-        ];
+        $proposals = $query->latest()->get()->map(function($p) {
+            return [
+                'id' => $p->id,
+                'no_proposal' => $p->no_proposal,
+                'judul_kegiatan' => $p->judul_kegiatan ?? $p->judul_program ?? '-',
+                'tema' => $p->tema ? $p->tema->nama : '-',
+                'status' => $p->status ? $p->status->status : 'Draft',
+                'tanggal' => $p->created_at ? $p->created_at->format('d M Y') : '-',
+            ];
+        });
 
-        $steps[] = [
-            'key'    => 'pks',
-            'label'  => 'Penandatanganan PKS',
-            'icon'   => 'pen',
-            'done'   => $proposal->pks->isNotEmpty(),
-            'date'   => $proposal->pks->first()?->tanggal ?? null,
-            'status' => $proposal->pks->isNotEmpty() ? 'Selesai' : 'Belum Dimulai',
-        ];
-
-        $steps[] = [
-            'key'    => 'fpkk',
-            'label'  => 'Pencairan Dana (FPKK)',
-            'icon'   => 'dollar',
-            'done'   => $proposal->fpkk->isNotEmpty(),
-            'date'   => $proposal->fpkk->first()?->tanggal ?? null,
-            'status' => $proposal->fpkk->isNotEmpty() ? 'Selesai' : 'Belum Dimulai',
-        ];
-
-        $steps[] = [
-            'key'    => 'spm',
-            'label'  => 'SPM / PUM',
-            'icon'   => 'receipt',
-            'done'   => $proposal->spm->isNotEmpty(),
-            'date'   => $proposal->spm->first()?->tanggal ?? null,
-            'status' => $proposal->spm->isNotEmpty() ? 'Selesai' : 'Belum Dimulai',
-        ];
-
-        $steps[] = [
-            'key'    => 'bast',
-            'label'  => 'Serah Terima (BAST)',
-            'icon'   => 'handshake',
-            'done'   => $proposal->bast->isNotEmpty(),
-            'date'   => $proposal->bast->first()?->tanggal_bast ?? null,
-            'status' => $proposal->bast->isNotEmpty() ? 'Selesai' : 'Belum Dimulai',
-            'final'  => true,
-        ];
-
-        return $steps;
+        return Inertia::render('TJSL/LPBPortal/Proposals', [
+            'active' => 'lpb-portal',
+            'proposals' => $proposals,
+        ]);
     }
 
-    /**
-     * Helper: label fase proposal
-     */
-    private function getPhaseLabel(string $phase, bool $isRejected): string
+    public function create()
     {
-        if ($isRejected) return 'Ditolak';
+        return Inertia::render('TJSL/LPBPortal/ProposalCreate');
+    }
 
-        return match ($phase) {
-            ProposalPhaseType::FSA        => 'FSA',
-            ProposalPhaseType::SURVEY      => 'Survei',
-            ProposalPhaseType::ASSESSMENT  => 'Assessment',
-            ProposalPhaseType::DONE        => 'Selesai',
-            ProposalPhaseType::REJECTED    => 'Ditolak',
-            default                        => ucfirst(strtolower($phase)),
-        };
+    public function store(Request $request)
+    {
+        // Placeholder for store proposal from LPB side
+        return redirect()->back();
+    }
+
+    public function proposalDetail($id)
+    {
+        $proposal = Proposal::with([
+            'fsaOne.status',
+            'fsaOne.surveyOne.status',
+            'assessment.status',
+            'suratPernyataan.status',
+            'suratPernyataan.perjanjianKerjaSama.status',
+            'fpkk.status',
+            'spmPum.status',
+            'bast.status',
+            'lembagaPenerimaBantuan',
+            'tema',
+        ])->findOrFail($id);
+
+        $documents = [
+            [
+                'id' => 1,
+                'name' => 'Form Screening Awal (FSA)',
+                'status' => $proposal->fsaOne ? ($proposal->fsaOne->status ? $proposal->fsaOne->status->status : 'Draft') : 'Belum Tersedia',
+                'date' => $proposal->fsaOne && $proposal->fsaOne->updated_at ? $proposal->fsaOne->updated_at->format('d M Y') : null,
+            ],
+            [
+                'id' => 2,
+                'name' => 'Survei',
+                'status' => ($proposal->fsaOne && $proposal->fsaOne->surveyOne) ? ($proposal->fsaOne->surveyOne->status ? $proposal->fsaOne->surveyOne->status->status : 'Draft') : 'Belum Tersedia',
+                'date' => ($proposal->fsaOne && $proposal->fsaOne->surveyOne && $proposal->fsaOne->surveyOne->updated_at) ? $proposal->fsaOne->surveyOne->updated_at->format('d M Y') : null,
+            ],
+            [
+                'id' => 3,
+                'name' => 'Assessment',
+                'status' => $proposal->assessment ? ($proposal->assessment->status ? $proposal->assessment->status->status : 'Draft') : 'Belum Tersedia',
+                'date' => $proposal->assessment && $proposal->assessment->updated_at ? $proposal->assessment->updated_at->format('d M Y') : null,
+            ],
+            [
+                'id' => 4,
+                'name' => 'Surat Pernyataan',
+                'status' => $proposal->suratPernyataan ? ($proposal->suratPernyataan->status ? $proposal->suratPernyataan->status->status : 'Draft') : 'Belum Tersedia',
+                'date' => $proposal->suratPernyataan && $proposal->suratPernyataan->updated_at ? $proposal->suratPernyataan->updated_at->format('d M Y') : null,
+            ],
+            [
+                'id' => 5,
+                'name' => 'Perjanjian Kerja Sama (PKS)',
+                'status' => ($proposal->suratPernyataan && $proposal->suratPernyataan->perjanjianKerjaSama) ? ($proposal->suratPernyataan->perjanjianKerjaSama->status ? $proposal->suratPernyataan->perjanjianKerjaSama->status->status : 'Draft') : 'Belum Tersedia',
+                'date' => ($proposal->suratPernyataan && $proposal->suratPernyataan->perjanjianKerjaSama && $proposal->suratPernyataan->perjanjianKerjaSama->updated_at) ? $proposal->suratPernyataan->perjanjianKerjaSama->updated_at->format('d M Y') : null,
+            ],
+            [
+                'id' => 6,
+                'name' => 'FPKK',
+                'status' => $proposal->fpkk ? ($proposal->fpkk->status ? $proposal->fpkk->status->status : 'Draft') : 'Belum Tersedia',
+                'date' => $proposal->fpkk && $proposal->fpkk->updated_at ? $proposal->fpkk->updated_at->format('d M Y') : null,
+            ],
+            [
+                'id' => 7,
+                'name' => 'SPM / PUM',
+                'status' => $proposal->spmPum ? ($proposal->spmPum->status ? $proposal->spmPum->status->status : 'Draft') : 'Belum Tersedia',
+                'date' => $proposal->spmPum && $proposal->spmPum->updated_at ? $proposal->spmPum->updated_at->format('d M Y') : null,
+            ],
+            [
+                'id' => 8,
+                'name' => 'BAST',
+                'status' => $proposal->bast ? ($proposal->bast->status ? $proposal->bast->status->status : 'Draft') : 'Belum Tersedia',
+                'date' => $proposal->bast && $proposal->bast->updated_at ? $proposal->bast->updated_at->format('d M Y') : null,
+            ],
+        ];
+
+        return Inertia::render('TJSL/LPBPortal/ProposalDetail', [
+            'active' => 'lpb-portal',
+            'proposal' => [
+                'id' => $proposal->id,
+                'no_proposal' => $proposal->no_proposal,
+                'judul_kegiatan' => $proposal->judul_kegiatan ?? $proposal->judul_program ?? '-',
+                'lembaga' => $proposal->lembagaPenerimaBantuan ? $proposal->lembagaPenerimaBantuan->nama : '-',
+                'tema' => $proposal->tema ? $proposal->tema->nama : '-',
+                'status_proposal' => $proposal->status ? $proposal->status->status : '-',
+            ],
+            'documents' => $documents,
+        ]);
     }
 }

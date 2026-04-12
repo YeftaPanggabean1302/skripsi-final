@@ -90,7 +90,12 @@ const Login = (): JSX.Element => {
                 style={{ height: "100%", flexDirection: "column" }}
               >
                 <Row justify="center" style={{ marginTop: "1rem" }}>
-                  <img src="/images/logo_smi.png" alt="" />
+                  <Typography.Title
+                    level={3}
+                    style={{ fontWeight: "bold", margin: 0 }}
+                  >
+                    PT.XYZ
+                  </Typography.Title>
                 </Row>
                 <Row justify="center">
                   <Typography.Title

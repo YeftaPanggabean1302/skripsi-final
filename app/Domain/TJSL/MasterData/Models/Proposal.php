@@ -92,6 +92,11 @@ class Proposal extends Model
         return $this->hasOne(Spm_Pum::class, 'proposal_id', 'id');
     }
 
+    public function financialPic()
+    {
+        return $this->belongsTo(User::class, 'financial_pic_id', 'id');
+    }
+
     public function maps()
     {
         return $this->morphMany(MapsTjsl::class, 'requestable');

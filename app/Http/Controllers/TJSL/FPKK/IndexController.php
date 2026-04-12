@@ -59,8 +59,11 @@ class IndexController extends Controller
             );
 
 
-        if (!$permission->contains('tjsl-assessment-change-pic')) {
-            $query->where('fpkk_tjsl.users_pic_id', $curUser->id);
+        if (!$permission->contains('tjsl-fpkk-change-pic')) {
+            $query->where(function($q) use ($curUser) {
+                $q->where('fpkk_tjsl.users_pic_id', $curUser->id)
+                  ->orWhere('proposal.financial_pic_id', $curUser->id);
+            });
         }
 
         if ($request->has('search') && !empty($request->input("search"))) {
@@ -154,23 +157,35 @@ class IndexController extends Controller
 
     public function create()
     {
+        $curUser = Auth::user();
+        $permission = collect();
+        if (!empty($curUser) && !empty($curUser->role) && !empty($curUser->role->permissions)) {
+            $permission = $curUser->role->permissions->pluck('key');
+        }
+
         // Get Proposal that has assessment (status_id = 4), and has not been used by other FPKK
         // Use chunking and select only necessary fields to optimize performance for large datasets
         $proposalOptions = [];
 
-        Proposal::with([
+        $query = Proposal::with([
             'lembagaPenerimaBantuan',
             'assessment',
             'suratPernyataan',
-        ])
-            ->whereHas('assessment', function ($query) {
-                $query->where('status_id', 4);
-            })
-            ->whereHas('suratPernyataan', function ($query) {
-                $curUser = Auth::user();
+        ]);
 
-                $query->where('users_pic_id', $curUser->id)
-                    ->where('status_id', 4)
+        if (!$permission->contains('tjsl-fpkk-change-pic')) {
+            $query->where(function ($query) use ($curUser) {
+                $query->whereHas('suratPernyataan', function ($q) use ($curUser) {
+                    $q->where('users_pic_id', $curUser->id);
+                })->orWhere('financial_pic_id', $curUser->id);
+            });
+        }
+
+        $query->whereHas('assessment', function ($query) {
+            $query->where('status_id', 4);
+        })
+            ->whereHas('suratPernyataan', function ($query) {
+                $query->where('status_id', 4)
                     ->where(function ($q) {
                         // If PKS exists, its status_id must be 4
                         $q->whereDoesntHave('perjanjianKerjaSama')
@@ -301,6 +316,7 @@ class IndexController extends Controller
             'termin_pencairan' => $formData['termin_pencairan'],
             'nomor_fpkk' => $formData['nomor_fpkk'],
             'users_pic_id' => $formData['users_pic_id'],
+            'financial_pic_id' => \App\Domain\TJSL\MasterData\Models\Proposal::find($formData['proposal_id'])->financial_pic_id ?? null,
             'dokument' => json_encode($fileName),
             'status_id' => $status,
             'created_by' => $curUser->id,
@@ -383,6 +399,7 @@ class IndexController extends Controller
             'termin_pencairan' => $formData['termin_pencairan'] ?? $fpkk->termin_pencairan,
             'nomor_fpkk' => $formData['nomor_fpkk'] ?? $fpkk->nomor_fpkk,
             'users_pic_id' => $formData['users_pic_id'] ?? $fpkk->users_pic_id,
+            'financial_pic_id' => \App\Domain\TJSL\MasterData\Models\Proposal::find($formData['proposal_id'] ?? $fpkk->proposal_id)->financial_pic_id ?? $fpkk->financial_pic_id,
             'status_id' => $status,
             'updated_by' => $curUser->id,
             'updated_at' => now(),

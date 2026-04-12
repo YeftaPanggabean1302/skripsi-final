@@ -310,6 +310,7 @@ return [
         PermissionConstant::TJSL_FPKK_EDIT,
         PermissionConstant::TJSL_FPKK_DELETE,
         PermissionConstant::TJSL_FPKK_CHANGE_PIC,
+        PermissionConstant::TJSL_FPKK_APPROVE,
     ],
     'TJSL - PKS' => [
         PermissionConstant::TJSL_PKS_VIEW,
@@ -322,6 +323,7 @@ return [
         PermissionConstant::TJSL_SPM_PUM_EDIT,
         PermissionConstant::TJSL_SPM_PUM_DELETE,
         PermissionConstant::TJSL_SPM_PUM_CHANGE_PIC,
+        PermissionConstant::TJSL_SPM_PUM_APPROVE,
     ],
     'TJSL - BAST' => [
         PermissionConstant::TJSL_BAST_VIEW,
@@ -329,6 +331,7 @@ return [
         PermissionConstant::TJSL_BAST_EDIT,
         PermissionConstant::TJSL_BAST_DELETE,
         PermissionConstant::TJSL_BAST_CHANGE_PIC,
+        PermissionConstant::TJSL_BAST_APPROVE,
     ],
     'TJSL - ANGGARAN' => [
         PermissionConstant::TJSL_ANGGARAN_VIEW_ONLY,

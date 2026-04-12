@@ -131,7 +131,7 @@ const Detail = () => {
                                     addClass="ml-1 btn-sm"
                                 />
                                 {PermissionCheck([
-                                    PermissionTJSL.keputusanBast.toString(),
+                                    PermissionTJSL.tjslBastApprove.toString(),
                                 ]) && (
                                     <DecisionButton
                                         addClass="ml-2 btn-sm"

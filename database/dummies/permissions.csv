@@ -138,6 +138,7 @@ TJSL FPKK, Tjsl FPKK Create
 TJSL FPKK, Tjsl FPKK Edit
 TJSL FPKK, Tjsl FPKK Delete
 TJSL FPKK, Tjsl FPKK Change Pic
+TJSL FPKK, Tjsl FPKK Approve
 TJSL PKS, Tjsl PKS View
 TJSL PKS, Tjsl PKS Edit
 TJSL PKS, Tjsl PKS Change Pic
@@ -146,11 +147,13 @@ TJSL SPM/PUM, Tjsl SPM/PUM Create
 TJSL SPM/PUM, Tjsl SPM/PUM Edit
 TJSL SPM/PUM, Tjsl SPM/PUM Delete
 TJSL SPM/PUM, Tjsl SPM/PUM Change Pic
+TJSL SPM/PUM, Tjsl SPM/PUM Approve
 TJSL BAST, Tjsl BAST View
 TJSL BAST, Tjsl BAST Create
 TJSL BAST, Tjsl BAST Edit
 TJSL BAST, Tjsl BAST Delete
 TJSL BAST, Tjsl BAST Change Pic
+TJSL BAST, Tjsl BAST Approve
 TJSL Anggaran, Tjsl Anggaran View Only
 TJSL Anggaran, Tjsl Anggaran View
 TJSL Anggaran, Tjsl Anggaran Create

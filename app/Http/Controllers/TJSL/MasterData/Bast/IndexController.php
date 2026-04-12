@@ -51,12 +51,14 @@ class IndexController extends Controller
                 'bast_tjsl.created_at',
                 'bast_tjsl.updated_at',
                 'users.name as pic_pt_smi'
-            )->when(
-                !in_array('tjsl-bast-change-pic', $permissions),
-                function ($q) use ($users_pic_id) {
-                    $q->where('bast_tjsl.users_pic_id', $users_pic_id);
-                }
             );
+
+        if (!in_array('tjsl-bast-change-pic', $permissions)) {
+            $query->where(function ($q) use ($users_pic_id) {
+                $q->where('bast_tjsl.users_pic_id', $users_pic_id)
+                    ->orWhere('proposal_tjsl.financial_pic_id', $users_pic_id);
+            });
+        }
 
         // Filter by search term if provided
         if ($request->has('search') && !empty($request->input("search"))) {
@@ -126,16 +128,20 @@ class IndexController extends Controller
         }
 
         $proposals = ModelsProposal::with('lembagaPenerimaBantuan', 'assessment')
-            ->whereHas('assessment', function ($query) use ($curUser, $permissions) {
+            ->whereHas('assessment', function ($query) {
                 $query->whereHas('status', function ($q) {
                     $q->where('status', '!=', 'draft');
                 });
+            });
 
-                if (!in_array('tjsl-bast-change-pic', $permissions)) {
-                    $query->where('users_pic_id', $curUser->id);
-                }
-            })
-            ->whereHas('spmPum', function ($q) {
+        if (!in_array('tjsl-bast-change-pic', $permissions)) {
+            $proposals->where(function ($query) use ($curUser) {
+                $query->where('users_pic_id', $curUser->id)
+                    ->orWhere('financial_pic_id', $curUser->id);
+            });
+        }
+
+        $proposals = $proposals->whereHas('spmPum', function ($q) {
                 $q->whereHas('status', function ($qs) {
                     $qs->where('status', 'Selesai');
                 });
@@ -608,6 +614,15 @@ class IndexController extends Controller
             if ($isApprove) {
                 $bast->status_id = 4; // Selesai
                 $action = "approved";
+
+                // Update Proposal status to Selesai (4)
+                if ($bast->proposal) {
+                    $bast->proposal->update([
+                        'status_proposal_id' => 4,
+                        'updated_by' => Auth::user()->id,
+                        'updated_at' => now(),
+                    ]);
+                }
             } else {
                 $bast->status_id = 2; // Draft/Feedback
                 $action = "feedback";

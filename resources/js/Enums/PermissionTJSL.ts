@@ -118,6 +118,7 @@ export enum PermissionTJSL {
     tjslFpkkEdit = 'tjsl-fpkk-edit',
     tjslFpkkDelete = 'tjsl-fpkk-delete',
     tjslFpkkChangePic = 'tjsl-fpkk-change-pic',
+    tjslFpkkApprove = 'tjsl-fpkk-approve',
 
     // PKS
     tjslPksView = 'tjsl-pks-view',
@@ -130,6 +131,7 @@ export enum PermissionTJSL {
     tjslSpmPumEdit = 'tjsl-spmpum-edit',
     tjslSpmPumDelete = 'tjsl-spmpum-delete',
     tjslSpmPumChangePic = 'tjsl-spmpum-change-pic',
+    tjslSpmPumApprove = 'tjsl-spmpum-approve',
 
     // BAST
     tjslBastView = 'tjsl-bast-view',
@@ -137,6 +139,7 @@ export enum PermissionTJSL {
     tjslBastEdit = 'tjsl-bast-edit',
     tjslBastDelete = 'tjsl-bast-delete',
     tjslBastChangePic = 'tjsl-bast-change-pic',
+    tjslBastApprove = 'tjsl-bast-approve',
     keputusanFpkk = 'keputusan-fpkk',
     keputusanBast = 'keputusan-bast',
     keputusanSpmPum = 'keputusan-spmpum',

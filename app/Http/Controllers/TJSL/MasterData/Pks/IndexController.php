@@ -158,7 +158,6 @@ class IndexController extends Controller
             'pic_pt_smi' => $getDataSP->suratPernyataan->users->name ?? null,
             'upload_file_legal_review' => $getDataSP->file_legal_review ?? null,
             'upload_file_pks' => $getDataSP->file_pks ?? null,
-
         ];
 
         if (empty($details)) {

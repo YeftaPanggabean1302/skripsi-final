@@ -33,6 +33,7 @@ export const SubmitButton = ({
 
     const validateData = () => {
         let errorFound = false;
+        const missingFields: string[] = [];
 
         if (setFieldError) {
             requiredFields.forEach((field) => setFieldError(field, null));
@@ -43,44 +44,16 @@ export const SubmitButton = ({
             let errorMessage = null;
 
             if (fieldValue == null || fieldValue === "") {
-                errorMessage = `"${field
-                    .replace(
-                        /_./g,
-                        (match) => " " + match.charAt(1).toUpperCase(),
-                    )
-                    .replace(/^./, (match) =>
-                        match.toUpperCase(),
-                    )}" dibutuhkan.`;
+                errorMessage = `"${field}" dibutuhkan.`;
             } else if (
                 fieldValue instanceof FileList &&
                 fieldValue.length === 0
             ) {
-                errorMessage = `"${field
-                    .replace(
-                        /_./g,
-                        (match) => " " + match.charAt(1).toUpperCase(),
-                    )
-                    .replace(/^./, (match) =>
-                        match.toUpperCase(),
-                    )}" dibutuhkan.`;
+                errorMessage = `"${field}" dibutuhkan.`;
             } else if (typeof fieldValue === "string" && !fieldValue.trim()) {
-                errorMessage = `"${field
-                    .replace(
-                        /_./g,
-                        (match) => " " + match.charAt(1).toUpperCase(),
-                    )
-                    .replace(/^./, (match) =>
-                        match.toUpperCase(),
-                    )}" dibutuhkan.`;
+                errorMessage = `"${field}" dibutuhkan.`;
             } else if (Array.isArray(fieldValue) && fieldValue.length === 0) {
-                errorMessage = `"${field
-                    .replace(
-                        /_./g,
-                        (match) => " " + match.charAt(1).toUpperCase(),
-                    )
-                    .replace(/^./, (match) =>
-                        match.toUpperCase(),
-                    )}" dibutuhkan.`;
+                errorMessage = `"${field}" dibutuhkan.`;
             } else if (
                 typeof fieldValue === "object" &&
                 fieldValue !== null &&
@@ -88,25 +61,23 @@ export const SubmitButton = ({
                 "value" in fieldValue &&
                 (fieldValue.value === "" || fieldValue.value == null)
             ) {
-                errorMessage = `"${field
-                    .replace(
-                        /_./g,
-                        (match) => " " + match.charAt(1).toUpperCase(),
-                    )
-                    .replace(/^./, (match) =>
-                        match.toUpperCase(),
-                    )}" dibutuhkan.`;
+                errorMessage = `"${field}" dibutuhkan.`;
             }
 
             if (errorMessage) {
                 errorFound = true;
+                missingFields.push(
+                    field
+                        .replace(/_/g, " ")
+                        .replace(/\b\w/g, (c) => c.toUpperCase()),
+                );
                 if (setFieldError) {
                     setFieldError(field, errorMessage);
                 }
             }
         }
 
-        return !errorFound;
+        return { isValid: !errorFound, missingFields };
     };
 
     const validateNomorMemoUnique = async (): Promise<boolean> => {
@@ -192,8 +163,18 @@ export const SubmitButton = ({
             if (!allow) return;
         }
 
-        const isValid = validateData();
-        if (!isValid) return;
+        const { isValid, missingFields } = validateData();
+
+        if (!isValid) {
+            Swal.fire({
+                title: "Harap lengkapi semua bidang yang diperlukan",
+                html: `<div class="text-start fs-10">Bidang berikut masih kosong:<br/><ul>${missingFields.map((f) => `<li>${f}</li>`).join("")}</ul></div>`,
+                icon: "error",
+                confirmButtonColor: "#0096F2",
+                confirmButtonText: "OK",
+            });
+            return;
+        }
 
         const [isNomorMemoValid, isTanggalMemoValid, isNpwpValid, isNibValid] =
             await Promise.all([

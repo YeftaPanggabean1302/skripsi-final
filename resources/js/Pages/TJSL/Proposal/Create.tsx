@@ -18,6 +18,7 @@ import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputForms";
 import FileInputFormsMultiple from "@/Components/TJSL/Components/Forms/FileInputFormsMultiple";
 import SearchEmail from "@/Components/TJSL/Components/MaxFlow/SearchEmail";
 import GoogleAddress from "@/Components/TJSL/Components/Google/GoogleAddress";
+import UploadInstructions from "@/Components/TJSL/Sections/UploadInstructions";
 
 // Dynamically build section map from stakeholderOptions
 const getStakeholderSectionMap = (options: any[]) => {
@@ -86,6 +87,8 @@ const Create = () => {
             nama_pic_pt_smi: "",
             proposal_pic_id: null,
             dokumen_proposal: [],
+            file_surat_pernyataan: null,
+            file_pks: null,
             maps: {
                 wilayah: "",
                 provinsi: "",
@@ -140,7 +143,19 @@ const Create = () => {
     };
 
     const handleGoogleAddressChange = (value: any) => {
-        handleFormChange("proposal", "maps", value);
+        const updatedMaps = {
+            ...form.proposal.maps,
+            wilayah: value.wilayah || "",
+            provinsi: value.province || "",
+            kabupaten: value.city || "",
+            city: value.city || "",
+            kodepos: value.postalCode || "",
+            lat: value.lat,
+            lng: value.lng,
+            formattedAddress: value.address || "",
+        };
+
+        handleFormChange("proposal", "maps", updatedMaps);
 
         if (value.postalCode == null || value.postalCode == "") {
             setIsGoogleMapAddress(false);
@@ -165,9 +180,14 @@ const Create = () => {
         "email_pic_pt_smi",
         "nama_pic_pt_smi",
         "dokumen_proposal",
+        "file_surat_pernyataan",
+        "file_pks",
         "stakeholder_id",
         "lembaga_penerima_bantuan_id",
         "program_kegiatan",
+        "maps.wilayah",
+        "maps.provinsi",
+        "maps.kabupaten",
     ];
 
     const requiredFielDraft = ["no_proposal", "tahun"];
@@ -1482,6 +1502,9 @@ const Create = () => {
         ...formObj.stakeholder,
         ...formObj.lembagaPenerimaBantuan,
         ...formObj.proposal,
+        "maps.wilayah": formObj.proposal.maps?.wilayah,
+        "maps.provinsi": formObj.proposal.maps?.provinsi,
+        "maps.kabupaten": formObj.proposal.maps?.kabupaten,
     });
 
     // Fetch lembaga penerima detail by id
@@ -1984,7 +2007,6 @@ const Create = () => {
                                     required={true}
                                     value={form.proposal.wilayah}
                                     errorMessage={errors.proposal.wilayah}
-                                    disabled={isGoogleMapAddress}
                                 />
                             </div>
                             <div className="col-6 mb-3">
@@ -1996,6 +2018,7 @@ const Create = () => {
                                     required={true}
                                     value={form.proposal.maps && form.proposal.maps?.provinsi}
                                     readOnly={isGoogleMapAddress}
+                                    errorMessage={errors.proposal["maps.provinsi"]}
                                     onChange={(v) => {
                                         const newMaps = { ...form.proposal.maps, provinsi: v };
                                         handleFormChange("proposal", "maps", newMaps);
@@ -2005,6 +2028,7 @@ const Create = () => {
                         </div>
                         <div className="row justify-content-center">
                             <div className="col-6 mb-3">
+                                
                                 <InputForm
                                     name="Kota / Kabupaten"
                                     label="Kota / Kabupaten"
@@ -2013,6 +2037,7 @@ const Create = () => {
                                     required={true}
                                     value={form.proposal.maps && (form.proposal.maps?.kabupaten || form.proposal.maps?.city)}
                                     readOnly={isGoogleMapAddress}
+                                    errorMessage={errors.proposal["maps.kabupaten"]}
                                     onChange={(v) => {
                                         const newMaps = { ...form.proposal.maps, kabupaten: v, city: v };
                                         handleFormChange("proposal", "maps", newMaps);
@@ -2156,6 +2181,11 @@ const Create = () => {
                             </div>
                         </div>
                         <div className="row">
+                            <div className="col-12">
+                                <UploadInstructions />
+                            </div>
+                        </div>
+                        <div className="row">
                             <div className="col-6 mb-3">
                                 <FileInputFormsMultiple
                                     label="Upload File Proposal"
@@ -2174,6 +2204,50 @@ const Create = () => {
                                     addClassLabel="text-primary-tjsl fs-8"
                                     addClassFile="fs-9"
                                     multiple={true}
+                                    required={true}
+                                />
+                            </div>
+                        </div>
+                        <div className="row justify-content-center">
+                            <div className="col-6 mb-3">
+                                <FileInputForms
+                                    label="Upload File Surat Pernyataan"
+                                    placeholder={"Masukkan file surat pernyataan"}
+                                    onChange={(files) =>
+                                        handleFormChange(
+                                            "proposal",
+                                            "file_surat_pernyataan",
+                                            files ? files[0] : null,
+                                        )
+                                    }
+                                    acceptTypes={"pdf"}
+                                    errorMessage={
+                                        errors.proposal.file_surat_pernyataan
+                                    }
+                                    addClassLabel="text-primary-tjsl fs-8"
+                                    addClassFile="fs-9"
+                                    multiple={false}
+                                    required={true}
+                                />
+                            </div>
+                            <div className="col-6 mb-3">
+                                <FileInputForms
+                                    label="Upload File PKS"
+                                    placeholder={"Masukkan file PKS"}
+                                    onChange={(files) =>
+                                        handleFormChange(
+                                            "proposal",
+                                            "file_pks",
+                                            files ? files[0] : null,
+                                        )
+                                    }
+                                    acceptTypes={"pdf"}
+                                    errorMessage={
+                                        errors.proposal.file_pks
+                                    }
+                                    addClassLabel="text-primary-tjsl fs-8"
+                                    addClassFile="fs-9"
+                                    multiple={false}
                                     required={true}
                                 />
                             </div>

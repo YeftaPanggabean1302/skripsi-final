@@ -28,6 +28,7 @@ export const SubmitButton = ({
 
     const validateData = () => {
         let errorFound = false;
+        const missingFields: string[] = [];
 
         // Clear previous errors if setFieldError is provided
         if (setFieldError) {
@@ -41,90 +42,22 @@ export const SubmitButton = ({
 
             // Check for required field validation
             if (fieldValue == null || fieldValue === "") {
-                errorMessage = `"${field
-                    .replace(/pt_smi/gi, "PT SMI")
-                    .replace(/pks/gi, "PKS")
-                    .replace(/fpkk/gi, "FPKK")
-                    .replace(/pumk/gi, "PUMK")
-                    .replace(/tjsl/gi, "TJSL")
-                    .replace(/smi/gi, "SMI")
-                    .replace(/npwp/gi, "NPWP")
-                    .replace(/nib/gi, "NIB")
-                    .replace(/pic/gi, "PIC")
-                    .replace(/kota_kabupaten/gi, "Kota/Kabupaten")
-                    .replace(
-                        /_./g,
-                        (match) => " " + match.charAt(1).toUpperCase(),
-                    )
-                    .replace(/^./, (match) =>
-                        match.toUpperCase(),
-                    )}" dibutuhkan.`;
+                errorMessage = `"${field}" dibutuhkan.`;
             }
             // Handle FileList
             else if (
                 fieldValue instanceof FileList &&
                 fieldValue.length === 0
             ) {
-                errorMessage = `"${field
-                    .replace(/pt_smi/gi, "PT SMI")
-                    .replace(/pks/gi, "PKS")
-                    .replace(/fpkk/gi, "FPKK")
-                    .replace(/pumk/gi, "PUMK")
-                    .replace(/tjsl/gi, "TJSL")
-                    .replace(/smi/gi, "SMI")
-                    .replace(/npwp/gi, "NPWP")
-                    .replace(/nib/gi, "NIB")
-                    .replace(/pic/gi, "PIC")
-                    .replace(/kota_kabupaten/gi, "Kota/Kabupaten")
-                    .replace(
-                        /_./g,
-                        (match) => " " + match.charAt(1).toUpperCase(),
-                    )
-                    .replace(/^./, (match) =>
-                        match.toUpperCase(),
-                    )}" dibutuhkan.`;
+                errorMessage = `"${field}" dibutuhkan.`;
             }
             // Handle string
             else if (typeof fieldValue === "string" && !fieldValue.trim()) {
-                errorMessage = `"${field
-                    .replace(/pt_smi/gi, "PT SMI")
-                    .replace(/pks/gi, "PKS")
-                    .replace(/fpkk/gi, "FPKK")
-                    .replace(/pumk/gi, "PUMK")
-                    .replace(/tjsl/gi, "TJSL")
-                    .replace(/smi/gi, "SMI")
-                    .replace(/npwp/gi, "NPWP")
-                    .replace(/nib/gi, "NIB")
-                    .replace(/pic/gi, "PIC")
-                    .replace(/kota_kabupaten/gi, "Kota/Kabupaten")
-                    .replace(
-                        /_./g,
-                        (match) => " " + match.charAt(1).toUpperCase(),
-                    )
-                    .replace(/^./, (match) =>
-                        match.toUpperCase(),
-                    )}" dibutuhkan.`;
+                errorMessage = `"${field}" dibutuhkan.`;
             }
             // Handle array
             else if (Array.isArray(fieldValue) && fieldValue.length === 0) {
-                errorMessage = `"${field
-                    .replace(/pt_smi/gi, "PT SMI")
-                    .replace(/pks/gi, "PKS")
-                    .replace(/fpkk/gi, "FPKK")
-                    .replace(/pumk/gi, "PUMK")
-                    .replace(/tjsl/gi, "TJSL")
-                    .replace(/smi/gi, "SMI")
-                    .replace(/npwp/gi, "NPWP")
-                    .replace(/nib/gi, "NIB")
-                    .replace(/pic/gi, "PIC")
-                    .replace(/kota_kabupaten/gi, "Kota/Kabupaten")
-                    .replace(
-                        /_./g,
-                        (match) => " " + match.charAt(1).toUpperCase(),
-                    )
-                    .replace(/^./, (match) =>
-                        match.toUpperCase(),
-                    )}" dibutuhkan.`;
+                errorMessage = `"${field}" dibutuhkan.`;
             }
             // Handle object with value property (e.g. { id: 0, value: "" })
             else if (
@@ -134,44 +67,39 @@ export const SubmitButton = ({
                 "value" in fieldValue &&
                 (fieldValue.value === "" || fieldValue.value == null)
             ) {
-                errorMessage = `"${field
-                    .replace(/pt_smi/gi, "PT SMI")
-                    .replace(/pks/gi, "PKS")
-                    .replace(/fpkk/gi, "FPKK")
-                    .replace(/pumk/gi, "PUMK")
-                    .replace(/tjsl/gi, "TJSL")
-                    .replace(/smi/gi, "SMI")
-                    .replace(/npwp/gi, "NPWP")
-                    .replace(/nib/gi, "NIB")
-                    .replace(/pic/gi, "PIC")
-                    .replace(/kota_kabupaten/gi, "Kota/Kabupaten")
-                    .replace(
-                        /_./g,
-                        (match) => " " + match.charAt(1).toUpperCase(),
-                    )
-                    .replace(/^./, (match) =>
-                        match.toUpperCase(),
-                    )}" dibutuhkan.`;
+                errorMessage = `"${field}" dibutuhkan.`;
             }
 
             // If there's an error, trigger setFieldError to display it in InputForm (if setFieldError is provided)
             if (errorMessage) {
                 errorFound = true;
+                missingFields.push(
+                    field
+                        .replace(/_/g, " ")
+                        .replace(/\b\w/g, (c) => c.toUpperCase()),
+                );
                 if (setFieldError) {
                     setFieldError(field, errorMessage);
                 }
             }
         }
 
-        return !errorFound;
+        return { isValid: !errorFound, missingFields };
     };
 
     const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
         // Validate the form data
 
-        const isValid = validateData();
+        const { isValid, missingFields } = validateData();
 
         if (!isValid) {
+            Swal.fire({
+                title: "Harap lengkapi semua bidang yang diperlukan",
+                html: `<div class="text-start fs-10">Bidang berikut masih kosong:<br/><ul>${missingFields.map((f) => `<li>${f}</li>`).join("")}</ul></div>`,
+                icon: "error",
+                confirmButtonColor: "#0096F2",
+                confirmButtonText: "OK",
+            });
             return; // Stop the form submission process
         } else {
             Swal.fire({

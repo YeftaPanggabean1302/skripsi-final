@@ -18,6 +18,7 @@ import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputForms";
 import SearchEmail from "@/Components/TJSL/Components/MaxFlow/SearchEmail";
 import FileInputFormsMultiple from "@/Components/TJSL/Components/Forms/FileInputFormsMultiple";
 import GoogleAddress from "@/Components/TJSL/Components/Google/GoogleAddress";
+import UploadInstructions from "@/Components/TJSL/Sections/UploadInstructions";
 
 // Dynamically build section map from stakeholderOptions
 const getStakeholderSectionMap = (options: any[]) => {
@@ -59,6 +60,8 @@ const Edit = () => {
         nama_pic_pt_smi?: any;
         users_pic_id?: any;
         dokument?: any;
+        file_surat_pernyataan?: any;
+        file_pks?: any;
         maps?: {
             wilayah: any,
             provinsi: any,
@@ -183,16 +186,18 @@ const Edit = () => {
             dokumen_proposal: proposalData.dokument
                 ? proposalData.dokument.split(";")
                 : [],
+            file_surat_pernyataan: proposalData.file_surat_pernyataan || null,
+            file_pks: proposalData.file_pks || null,
             maps: {
-                wilayah: "",
-                provinsi: "",
-                kabupaten: "",
-                city: "",
-                kodepos: "",
+                wilayah: (proposalData.maps as any)?.wilayah || "",
+                provinsi: (proposalData.maps as any)?.provinsi || "",
+                kabupaten: (proposalData.maps as any)?.kabupaten || "",
+                city: (proposalData.maps as any)?.city || "",
+                kodepos: (proposalData.maps as any)?.kodepos || "",
                 lat: proposalData.maps?.lat || null,
                 lng: proposalData.maps?.lng || null,
                 formattedAddress: (proposalData.maps as any)?.formattedAddress || "",
-                placeId: null,
+                placeId: (proposalData.maps as any)?.placeId || null,
             },
         },
     });
@@ -238,7 +243,19 @@ const Edit = () => {
     };
 
     const handleGoogleAddressChange = (value: any) => {
-        handleFormChange("proposal", "maps", value);
+        const updatedMaps = {
+            ...form.proposal.maps,
+            wilayah: value.wilayah || "",
+            provinsi: value.province || "",
+            kabupaten: value.city || "",
+            city: value.city || "",
+            kodepos: value.postalCode || "",
+            lat: value.lat,
+            lng: value.lng,
+            formattedAddress: value.address || "",
+        };
+
+        handleFormChange("proposal", "maps", updatedMaps);
 
         if (value.postalCode == null || value.postalCode == "") {
             setIsGoogleMapAddress(false);
@@ -263,6 +280,8 @@ const Edit = () => {
         "email_pic_pt_smi",
         "nama_pic_pt_smi",
         "dokumen_proposal",
+        "file_surat_pernyataan",
+        "file_pks",
         "stakeholder_id",
         "lembaga_penerima_bantuan_id",
         "program_kegiatan",
@@ -1623,6 +1642,9 @@ const Edit = () => {
         ...formObj.stakeholder,
         ...formObj.lembagaPenerimaBantuan,
         ...formObj.proposal,
+        "maps.wilayah": formObj.proposal.maps?.wilayah,
+        "maps.provinsi": formObj.proposal.maps?.provinsi,
+        "maps.kabupaten": formObj.proposal.maps?.kabupaten,
     });
 
     // Fetch lembaga penerima detail by id
@@ -2126,7 +2148,6 @@ const Edit = () => {
                                     required={true}
                                     value={form.proposal.wilayah}
                                     errorMessage={(errors.proposal as any)?.wilayah}
-                                    disabled={isGoogleMapAddress}
                                 />
                             </div>
                             <div className="col-6 mb-3">
@@ -2313,6 +2334,11 @@ const Edit = () => {
                                         errors.proposal.program_kegiatan
                                     }
                                 />
+                            </div>
+                        </div>
+                        <div className="row">
+                            <div className="col-12">
+                                <UploadInstructions />
                             </div>
                         </div>
                         <div className="row">

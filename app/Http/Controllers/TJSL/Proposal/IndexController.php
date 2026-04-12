@@ -207,7 +207,7 @@ class IndexController extends Controller
         }
 
         if (empty($request->input('status')) && $permission->isNotEmpty() && $permission->contains('tjsl-proposal-approve')) {
-            $query->whereIn('proposal_tjsl.status_proposal_id', [3, 5, 6]); // For approval
+            $query->whereIn('proposal_tjsl.status_proposal_id', [3, 5, 6, 18]); // For approval including Revisi
         }
 
         // Filter by search term if provided
@@ -326,7 +326,7 @@ class IndexController extends Controller
             ->leftJoin('lembaga_penerima_bantuan_tjsl as pl', 'pl.id', '=', 'proposal_tjsl.lembaga_penerima_bantuan_id')
             ->leftJoin('users as u', 'u.id', '=', 'proposal_tjsl.users_pic_id')
             ->leftJoin('status_tjsl as st', 'st.id', '=', 'proposal_tjsl.status_proposal_id')
-            ->whereIn('st.status', ['Disetujui', 'Ditolak', 'Diproses']);
+            ->whereIn('st.status', ['Disetujui', 'Ditolak', 'Diproses', 'Revisi']);
 
         // Restrict LPB visibility
         if (Auth::user()->role?->key === 'lembaga-penerima-bantuan') {
@@ -339,7 +339,7 @@ class IndexController extends Controller
         }
 
         if (empty($request->input('status')) && $permission->isNotEmpty() && $permission->contains('tjsl-proposal-approve')) {
-            $query->whereIn('proposal_tjsl.status_proposal_id', [3, 5, 6]); // For approval
+            $query->whereIn('proposal_tjsl.status_proposal_id', [3, 5, 6, 18]); // For approval including Revisi
         }
 
         // Filter by search term if provided
@@ -566,6 +566,8 @@ class IndexController extends Controller
             // "dokument" => (empty($proposal->dokument)) ? "" : implode(";", json_decode($proposal->dokument)),
             "tanggal_proposal" => Carbon::parse($proposal->tanggal_proposal)->format('d-m-Y'),
             "users_pic_id" => $proposal->users_pic_id,
+            "financial_pic_id" => $proposal->financial_pic_id,
+            "nama_financial_pic" => $proposal->financialPic->name ?? '-',
             "nama_lembaga_penerima_bantuan" => $proposal->lembagaPenerimaBantuan->nama ?? '',
             "email_lembaga_penerima_bantuan" => $proposal->lembagaPenerimaBantuan->email ?? '',
             "program_kegiatan" => $proposal->program_kegiatan ?? '',
@@ -574,9 +576,20 @@ class IndexController extends Controller
             "dokumen_penolakan" => 'Surat_Penolakan_' . ($proposal->lembagaPenerimaBantuan->nama ?? 'proposal') . '.pdf'
         ];
 
+        // Get Financial PIC options (Staff DAA)
+        $financialPicOptions = User::whereHas('role', function($q) {
+            $q->where('key', 'staff-daa');
+        })->get()->map(function($user) {
+            return [
+                'value' => $user->id,
+                'label' => $user->name
+            ];
+        });
+
         return Inertia::render('TJSL/Proposal/Detail', [
             'active'      => 'proposal',
             'proposal'    => $render,
+            'financialPicOptions' => $financialPicOptions,
         ]);
     }
 
@@ -739,7 +752,15 @@ class IndexController extends Controller
             "program_kegiatan" => $proposal->program_kegiatan ?? '',
             "lembaga_penerima_section" => $lembaga_penerima_section,
             "jumlah_bantuan_diajukan" => $this->formatRupiah($jumlah_bantuan_diajukan),
-            "dokumen_penolakan" => 'Surat_Penolakan_' . ($proposal->lembagaPenerimaBantuan->nama ?? 'proposal') . '.pdf'
+            "dokumen_penolakan" => 'Surat_Penolakan_' . ($proposal->lembagaPenerimaBantuan->nama ?? 'proposal') . '.pdf',
+            "file_surat_pernyataan" => $proposal->file_surat_pernyataan ? [
+                'name' => $proposal->file_surat_pernyataan,
+                'url' => Storage::url('tjsl/uploads/proposal/' . $proposal->file_surat_pernyataan)
+            ] : null,
+            "file_pks" => $proposal->file_pks ? [
+                'name' => $proposal->file_pks,
+                'url' => Storage::url('tjsl/uploads/proposal/' . $proposal->file_pks)
+            ] : null,
         ];
 
         return Inertia::render('TJSL/Proposal/ViewOnly/Detail', [
@@ -1115,6 +1136,8 @@ class IndexController extends Controller
             "jumlah_bantuan_diajukan" => $this->formatRupiah($jumlah_bantuan_diajukan),
             "dokumen_penolakan" => 'Surat_Penolakan_' . ($proposal->lembagaPenerimaBantuan->nama ?? 'proposal') . '.pdf',
             "maps" => $maps ?? [],
+            "file_surat_pernyataan" => $proposal->file_surat_pernyataan,
+            "file_pks" => $proposal->file_pks,
         ];
 
         return Inertia::render('TJSL/Proposal/Edit', [
@@ -1172,17 +1195,29 @@ class IndexController extends Controller
         $fileData   = $request->file('form');
         $status     = $request->input('status');
         $fileNames  = [];
+        $fileSP     = null;
+        $filePKS    = null;
         $latestProposal = $this->generateProposalCode();
         $maps       = $forms['maps'];
 
         if (empty($forms) && empty($fileData)) return;
 
         // Handle file uploads
-        if (!empty($fileData) && isset($fileData["dokumen_proposal"])) {
-            foreach ($fileData["dokumen_proposal"] as $value) {
-                $newName = fileUploadNameUnix($value->getClientOriginalName());
-                $fileNames[] = $newName;
-                $value->storeAs('tjsl/uploads/proposal', $newName, 'public');
+        if (!empty($fileData)) {
+            if (isset($fileData["dokumen_proposal"])) {
+                foreach ($fileData["dokumen_proposal"] as $value) {
+                    $newName = fileUploadNameUnix($value->getClientOriginalName());
+                    $fileNames[] = $newName;
+                    $value->storeAs('tjsl/uploads/proposal', $newName, 'public');
+                }
+            }
+            if (isset($fileData["file_surat_pernyataan"])) {
+                $fileSP = fileUploadNameUnix($fileData["file_surat_pernyataan"]->getClientOriginalName());
+                $fileData["file_surat_pernyataan"]->storeAs('tjsl/uploads/proposal', $fileSP, 'public');
+            }
+            if (isset($fileData["file_pks"])) {
+                $filePKS = fileUploadNameUnix($fileData["file_pks"]->getClientOriginalName());
+                $fileData["file_pks"]->storeAs('tjsl/uploads/proposal', $filePKS, 'public');
             }
         }
 
@@ -1225,6 +1260,8 @@ class IndexController extends Controller
             "users_pic_id"                => $usersPic ? $usersPic->id : null,
             "stakeholder_id"              => (int)$stakeholderId,
             "dokument"                    => json_encode($fileNames),
+            "file_surat_pernyataan"       => $fileSP,
+            "file_pks"                    => $filePKS,
             "jumlah_bantuan"              => $this->parseToDecimal($forms['jumlah_bantuan_yang_diajukan']),
             "jumlah_penerima_bantuan"     => $forms['jumlah_penerima_bantuan'],
             "program_kegiatan"            => $forms['program_kegiatan'],
@@ -1313,6 +1350,8 @@ class IndexController extends Controller
         $fileData   = $request->file('form');
         $status     = $request->input('status');
         $fileNames  = [];
+        $fileSP     = null;
+        $filePKS    = null;
         $maps       = $forms['maps'];
 
         if (empty($forms) || empty($id)) return;
@@ -1324,12 +1363,34 @@ class IndexController extends Controller
         }
 
         // Handle file uploads if any
-        if (!empty($fileData) && isset($fileData["dokumen_proposal"])) {
-            foreach ($fileData["dokumen_proposal"] as $value) {
-                $newName = fileUploadNameUnix($value->getClientOriginalName());
-                $fileNames[] = $newName;
-                $value->storeAs('tjsl/uploads/proposal', $newName, 'public');
+        if (!empty($fileData)) {
+            if (isset($fileData["dokumen_proposal"])) {
+                foreach ($fileData["dokumen_proposal"] as $value) {
+                    $newName = fileUploadNameUnix($value->getClientOriginalName());
+                    $fileNames[] = $newName;
+                    $value->storeAs('tjsl/uploads/proposal', $newName, 'public');
+                }
+            } else {
+                $fileNames = json_decode($proposal->dokument);
             }
+
+            if (isset($fileData["file_surat_pernyataan"])) {
+                $fileSP = fileUploadNameUnix($fileData["file_surat_pernyataan"]->getClientOriginalName());
+                $fileData["file_surat_pernyataan"]->storeAs('tjsl/uploads/proposal', $fileSP, 'public');
+            } else {
+                $fileSP = $proposal->file_surat_pernyataan;
+            }
+
+            if (isset($fileData["file_pks"])) {
+                $filePKS = fileUploadNameUnix($fileData["file_pks"]->getClientOriginalName());
+                $fileData["file_pks"]->storeAs('tjsl/uploads/proposal', $filePKS, 'public');
+            } else {
+                $filePKS = $proposal->file_pks;
+            }
+        } else {
+            $fileNames = json_decode($proposal->dokument);
+            $fileSP = $proposal->file_surat_pernyataan;
+            $filePKS = $proposal->file_pks;
         }
 
         // Status Information
@@ -1361,6 +1422,8 @@ class IndexController extends Controller
             "users_pic_id"                => $usersPic ? $usersPic->id : null,
             "stakeholder_id"              => (int)$stakeholderId,
             "dokument"                    => json_encode($fileNames),
+            "file_surat_pernyataan"       => $fileSP,
+            "file_pks"                    => $filePKS,
             "jumlah_bantuan"              => $this->parseToDecimal($forms['jumlah_bantuan_yang_diajukan']),
             "jumlah_penerima_bantuan"     => $forms['jumlah_penerima_bantuan'],
             "program_kegiatan"            => $forms['program_kegiatan'],
@@ -1496,7 +1559,9 @@ class IndexController extends Controller
             $lembagaPenerima = LembagaPenerimaBantuan::find($proposal->lembaga_penerima_bantuan_id);
 
             if ($lembagaPenerima) :
-                $lembagaPenerima->status_id = 4; // 4 is the status for "selesai" check status_tjsl table
+                if ($status_proposal != 18) {
+                    $lembagaPenerima->status_id = 4; // 4 is the status for "selesai" check status_tjsl table
+                }
                 $lembagaPenerima->kriteria_id = $status;
                 $lembagaPenerima->alasan_penolakan = $extraReason; // Save the reason for rejection
                 $lembagaPenerima->updated_by = Auth::user()->id;
@@ -1524,6 +1589,14 @@ class IndexController extends Controller
 
                 $kadiv = getRoleIdsByPermissionKey('tjsl-proposal-signature');
                 (new ProposalApprovalNotificationService())->sendSystemNotification($proposal, $kadiv, $message);
+            }
+
+            if ($status_proposal == 18) {
+                $logMsg = "change status proposal to Revisi";
+
+                $reasonText = !empty($extraReason) ? ' Alasan: ' . $extraReason : '';
+                $message = 'Proposal ' . ($proposal->no_proposal ?? '') . ' perlu <b style="color: orange;">Direvisi</b>. ' . $reasonText . ". <a style='color: #007bff;' href='" . route('tjsl.proposal.detail', $proposal->id) . "'>Lihat Detail</a>";
+                (new ProposalApprovalNotificationService())->sendSystemNotification($proposal, $recipients, $message);
             }
 
             $this->saveLog('proposal_tjsl', $id, $logMsg, Auth::user()->id);
@@ -1791,5 +1864,25 @@ class IndexController extends Controller
 
         // Return PDF as download
         return $pdf->download($filename);
+    }
+
+    public function changeFinancialPic(Request $request, $id)
+    {
+        $request->validate([
+            'financial_pic_id' => 'required|exists:users,id',
+        ]);
+
+        $proposal = ProposalModels::findOrFail($id);
+        $proposal->financial_pic_id = $request->input('financial_pic_id');
+        $proposal->save();
+
+        // Log the change
+        $financialPic = User::find($proposal->financial_pic_id);
+        $this->saveLog('proposal_tjsl', $proposal->id, "assigned financial PIC to : " . ($financialPic->name ?? '-'), Auth::user()->id);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Financial PIC assigned successfully.'
+        ]);
     }
 }

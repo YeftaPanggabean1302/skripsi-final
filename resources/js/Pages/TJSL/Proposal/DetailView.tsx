@@ -1,12 +1,15 @@
 import DownloadButton from "@/Components/TJSL/Components/Buttons/DownloadButton";
 import ApproveButton from "@/Components/TJSL/Components/Buttons/Proposal/ApproveButton";
 import RejectButton from "@/Components/TJSL/Components/Buttons/Proposal/RejectButton";
+import RevisionButton from "@/Components/TJSL/Components/Buttons/Proposal/RevisionButton";
+import EditButton from "@/Components/TJSL/Components/Buttons/EditButton";
+import DeleteButton from "@/Components/TJSL/Components/Buttons/DeleteButton";
 import CardNoHeader from "@/Components/TJSL/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/TJSL/Components/LogHistoryAno/WorkLogHistory";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import DetailTJSL from "@/Layouts/Components/DetailTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
-// import { usePage } from "@inertiajs/inertia-react";
+import { usePage } from "@inertiajs/inertia-react";
 import React, { useState, useEffect } from "react";
 import { Inertia } from "@inertiajs/inertia";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
@@ -51,6 +54,13 @@ interface IProposalDetail {
     stakeholder_pengusul?: string | number;
     stakeholder_jenis_id?: string | number;
     dokumen_penolakan?: string; // <-- added property for rejected proposals
+}
+
+interface ICurrentUser {
+    info: {
+        id: number;
+        name: string;
+    };
 }
 
 interface IDetailProps {
@@ -227,6 +237,8 @@ const leftMenu = [
 ];
 
 const DetailView = ({ proposal }: IDetailProps) => {
+    const { props } = usePage();
+    const curUser = props.user as ICurrentUser;
     const [selected, setSelected] = useState("stakeholder");
 
     useEffect(() => {
@@ -408,6 +420,16 @@ const DetailView = ({ proposal }: IDetailProps) => {
                                         {proposal.status}
                                     </button>
                                 )}
+
+                                {proposal.status === "Revisi" && (
+                                    <button
+                                        type="button"
+                                        className="badge badge-warning-tjsl ml-2"
+                                        style={{ pointerEvents: "none" }}
+                                    >
+                                        {proposal.status}
+                                    </button>
+                                )}
                             </>
                         )}
                     </div>
@@ -430,9 +452,13 @@ const DetailView = ({ proposal }: IDetailProps) => {
                             </>
                         ) : (
                             <>
-                                {proposal.status === "Diproses" && (
+                                {(proposal.status === "Diproses" || proposal.status === "Revisi") && (
                                     <>
                                         <ApproveButton
+                                            addClass="mr-2"
+                                            proposalId={proposal.id}
+                                        />
+                                        <RevisionButton
                                             addClass="mr-2"
                                             proposalId={proposal.id}
                                         />
@@ -441,6 +467,31 @@ const DetailView = ({ proposal }: IDetailProps) => {
                                         />
                                     </>
                                 )}
+
+                                {curUser.info.id == proposal.users_pic_id &&
+                                    (proposal.status === "Draft" ||
+                                        proposal.status === "Revisi") && (
+                                        <>
+                                            {PermissionCheck([
+                                                PermissionTJSL.tjslProposalEdit.toString(),
+                                            ]) && (
+                                                    <EditButton
+                                                        label={" Proposal"}
+                                                        addClass="mr-2"
+                                                        url={`${RouteTJSL.EditProposal}/${proposal.id}`}
+                                                    />
+                                                )}
+                                            {PermissionCheck([
+                                                PermissionTJSL.tjslProposalDelete.toString(),
+                                            ]) && (
+                                                    <DeleteButton
+                                                        addClass="mr-2"
+                                                        apiUrl={`${EndPointRouteTJSL.ProposalDelete}/${proposal.id}`}
+                                                        redirectUrl={`${RouteTJSL.Proposal}`}
+                                                    />
+                                                )}
+                                        </>
+                                    )}
 
                                 {proposal.status == "Disetujui" && (
                                     <DownloadButton

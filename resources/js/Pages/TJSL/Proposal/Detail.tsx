@@ -12,7 +12,10 @@ import DetailTJSL from "@/Layouts/Components/DetailTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { usePage } from "@inertiajs/inertia-react";
-import React from "react";
+import React, { useState } from "react";
+import Select from "react-dropdown-select";
+import Axios from "axios";
+import Swal from "sweetalert2";
 
 interface ProposalDetail {
     id: number;
@@ -42,6 +45,8 @@ interface ProposalDetail {
     // Add for mapping
     stakeholder_pengusul?: string | number;
     stakeholder_jenis_id?: string | number;
+    financial_pic_id: number;
+    nama_financial_pic: string;
     dokumen_penolakan?: string; // <-- added property for rejected proposals
 }
 
@@ -54,9 +59,10 @@ interface CurrentUser {
 
 interface DetailProps {
     proposal: ProposalDetail;
+    financialPicOptions: { value: number; label: string }[];
 }
 
-const Detail = ({ proposal }: DetailProps) => {
+const Detail = ({ proposal, financialPicOptions }: DetailProps) => {
     const { props } = usePage();
     const curUser = props.user as CurrentUser;
 
@@ -86,11 +92,69 @@ const Detail = ({ proposal }: DetailProps) => {
         jumlah_penerima_bantuan: proposal.jumlah_penerima_bantuan,
         email_pic: proposal.email_pic,
         nama_pic_pt_smi: proposal.nama_pic_pt_smi,
+        pic_keuangan: proposal.nama_financial_pic || "-",
         dokumen_proposal: proposal.dokument,
         program_kegiatan: proposal.program_kegiatan,
         jumlah_bantuan_diajukan: proposal.jumlah_bantuan_diajukan, // <-- add this
         dokumen_penolakan:
             proposal.status === "Ditolak" ? proposal.dokumen_penolakan : "",
+    };
+
+    const [selectedFinancialPic, setSelectedFinancialPic] = useState<any>(
+        proposal.financial_pic_id
+            ? [
+                {
+                    value: proposal.financial_pic_id,
+                    label: proposal.nama_financial_pic,
+                },
+            ]
+            : [],
+    );
+
+    const handleChangeFinancialPic = async (values: any) => {
+        setSelectedFinancialPic(values);
+        if (values.length > 0) {
+            const result = await Swal.fire({
+                title: "Apakah Anda Yakin?",
+                text: `Anda akan menunjuk ${values[0].label} sebagai PIC Keuangan untuk proposal ini.`,
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#3085d6",
+                cancelButtonColor: "#d33",
+                confirmButtonText: "Ya, Tunjuk!",
+                cancelButtonText: "Batal",
+            });
+
+            if (result.isConfirmed) {
+                try {
+                    const response = await Axios.post(
+                        `${EndPointRouteTJSL.ProposalChangeFinancialPic}/${proposal.id}`,
+                        {
+                            financial_pic_id: values[0].value,
+                        },
+                    );
+
+                    if (response.data.success) {
+                        Swal.fire({
+                            title: "Berhasil!",
+                            text: "PIC Keuangan berhasil ditunjuk.",
+                            icon: "success",
+                            timer: 2000,
+                            showConfirmButton: false,
+                        }).then(() => {
+                            window.location.reload();
+                        });
+                    }
+                } catch (error: any) {
+                    Swal.fire(
+                        "Gagal!",
+                        error.response?.data?.message ||
+                        "Terjadi kesalahan saat menunjuk PIC Keuangan.",
+                        "error",
+                    );
+                }
+            }
+        }
     };
 
     return (
@@ -153,6 +217,16 @@ const Detail = ({ proposal }: DetailProps) => {
                                 {proposal.status}
                             </button>
                         )}
+
+                        {proposal.status === "Revisi" && (
+                            <button
+                                type="button"
+                                className="badge badge-warning-tjsl ml-2"
+                                style={{ pointerEvents: "none" }}
+                            >
+                                {proposal.status}
+                            </button>
+                        )}
                     </div>
                     <div className="col-6 d-flex justify-content-end">
                         {proposal.status === "Draft" &&
@@ -176,7 +250,8 @@ const Detail = ({ proposal }: DetailProps) => {
                         />
 
                         {curUser.info.id == proposal.users_pic_id &&
-                            proposal.status === "Draft" && (
+                            (proposal.status === "Draft" ||
+                                proposal.status === "Revisi") && (
                                 <>
                                     {PermissionCheck([
                                         PermissionTJSL.tjslProposalEdit.toString(),
@@ -345,6 +420,10 @@ const Detail = ({ proposal }: DetailProps) => {
                                                 key: "nama_pic_pt_smi",
                                             },
                                             {
+                                                label: "PIC Keuangan (Staff DAA)",
+                                                key: "pic_keuangan",
+                                            },
+                                            {
                                                 label: "Program Kegiatan",
                                                 key: "program_kegiatan",
                                             },
@@ -399,6 +478,10 @@ const Detail = ({ proposal }: DetailProps) => {
                                                 key: "nama_pic_pt_smi",
                                             },
                                             {
+                                                label: "PIC Keuangan (Staff DAA)",
+                                                key: "pic_keuangan",
+                                            },
+                                            {
                                                 label: "Program Kegiatan",
                                                 key: "program_kegiatan",
                                             },
@@ -417,6 +500,46 @@ const Detail = ({ proposal }: DetailProps) => {
                                 dateFormatColumn={[]}
                                 dokumentColumn={["dokumen_proposal"]}
                             />
+
+                            {PermissionCheck([
+                                PermissionTJSL.tjslProposalChangePic.toString(),
+                            ]) && (
+                                    <div className="col-12 mt-4">
+                                        <hr />
+                                        <label
+                                            style={{
+                                                color: "var(--primary-tjsl)",
+                                                fontSize: "large",
+                                            }}
+                                        >
+                                            <b>Penunjukan PIC Keuangan (Staff DAA)</b>
+                                        </label>
+                                        <div className="row mt-2">
+                                            <div className="col-6">
+                                                <Select
+                                                    options={financialPicOptions}
+                                                    values={selectedFinancialPic}
+                                                    onChange={
+                                                        handleChangeFinancialPic
+                                                    }
+                                                    placeholder="Pilih Staff DAA..."
+                                                    style={{
+                                                        borderRadius: "8px",
+                                                        border: "1px solid #ced4da",
+                                                    }}
+                                                />
+                                            </div>
+                                            <div className="col-6">
+                                                <small className="text-muted">
+                                                    * Penunjukan ini akan memberikan akses
+                                                    kepada Staff DAA tersebut untuk
+                                                    membuat FPKK, SPM/PUM, dan BAST untuk
+                                                    proposal ini.
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
                         </CardNoHeader>
                     </div>
                 </div>

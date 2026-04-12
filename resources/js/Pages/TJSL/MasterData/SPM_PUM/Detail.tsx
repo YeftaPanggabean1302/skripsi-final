@@ -93,7 +93,7 @@ const Detail = () => {
                         )}
 
                         {PermissionCheck([
-                            PermissionTJSL.keputusanSpmPum.toString(),
+                            PermissionTJSL.tjslSpmPumApprove.toString(),
                         ]) && (
                             <DecisionButton
                                 addClass="ml-2"

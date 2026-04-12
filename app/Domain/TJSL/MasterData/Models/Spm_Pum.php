@@ -31,6 +31,11 @@ class Spm_Pum extends Model
         return $this->belongsTo(User::class, 'users_pic_id', 'id');
     }
 
+    public function financialPic()
+    {
+        return $this->belongsTo(User::class, 'financial_pic_id', 'id');
+    }
+
     public function status()
     {
         return $this->belongsTo(StatusTJSL::class, 'status_id', 'id');

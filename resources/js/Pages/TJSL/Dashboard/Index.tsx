@@ -6,7 +6,7 @@ import { EndPointRouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import { YearListNum } from "@/Enums/YearList";
 import CardNoHeader from "@/Components/TJSL/Components/Cards/CardNoHeader";
 import ProgressBar from "./ProgressBar";
-import GoogleMapsTJSL from "@/Components/PUMK/Components/Maps/GoogleMapsTJSL";
+import LeafletMapTJSL from "@/Components/PUMK/Components/Maps/LeafletMapTJSL";
 import Axios from "axios";
 import DonutChart from "./DonutChart";
 import BarChart from "./BarChart";
@@ -143,15 +143,12 @@ const Index = () => {
                                 <div className="donut-loading-spinner" />
                             </div>
                         ) : (
-                            <GoogleMapsTJSL
-                                googleMapsApiKey={props.mapsKey as string}
-                                googleMapsId={props.mapsId as string}
+                            <LeafletMapTJSL
                                 activeMarker={activeProvince ?? []}
                                 yearFilter={yearFilter}
                                 customStyle={{
                                     width: "100%",
                                     height: "500px",
-                                    backgroundColor: "#73D4E8" // biru laut
                                 }}
                             />
                         )}
@@ -249,7 +246,7 @@ const Index = () => {
                     {/* End Progress Bar */}
 
                     {/* Persentase Alokasi Anggaran TJSL */}
-                    <div className="col-4 pl-0">
+                    <div className="col-6 pl-0">
                         <CardNoHeader
                             addClassCard="mt-3"
                             addStyle={{
@@ -269,28 +266,10 @@ const Index = () => {
 
                     {/* End Persentase Alokasi Anggaran TJSL */}
 
-                    {/* Wilayah Section */}
-                    <div className="col-4">
-                        <CardNoHeader
-                            addClassCard="mt-3"
-                            addStyle={{
-                                boxShadow:
-                                    "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 0px 20px",
-                            }}
-                        >
-                            <label>
-                                <b>Persentase Komitmen Anggaran Bantuan TJSL</b>
-                            </label>
-                            <DonutChart
-                                chartData={donutData.komitmen}
-                                loading={donutLoading}
-                            />
-                        </CardNoHeader>
-                    </div>
-                    {/* End Wilayah Section */}
+
 
                     {/* Sector Section */}
-                    <div className="col-4 pr-0">
+                    <div className="col-6 pr-0">
                         <CardNoHeader
                             addClassCard="mt-3"
                             addStyle={{

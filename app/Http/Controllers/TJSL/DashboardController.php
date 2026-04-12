@@ -74,15 +74,34 @@ class DashboardController extends Controller
     public function getProgressBar(Request $request)
     {
         $year = $request->input('year', date('Y'));
-        $month = $request->input('month', date('m'));
-        if (strlen($month) === 1) {
-            $month = '0' . $month;
-        }
-        $monthYear = $year . '_' . $month;
+        $month = $request->input('month');
+        $anggaran = null;
 
-        $anggaran = DB::table('anggaran_tjsl_backup')
-            ->where('month_year', $monthYear)
-            ->first();
+        if (!empty($month)) {
+            if (strlen($month) === 1) {
+                $month = '0' . $month;
+            }
+            $monthYear = $year . '_' . $month;
+
+            $anggaran = DB::table('anggaran_tjsl_backup')
+                ->where('month_year', $monthYear)
+                ->first();
+        }
+
+        // Fallback to main table if backup is empty or no month specified
+        if (!$anggaran) {
+            $mainAnggaran = DB::table('anggaran_tjsl')
+                ->where('tahun', $year)
+                ->first();
+            
+            if ($mainAnggaran) {
+                $anggaran = (object)[
+                    'total_alokasi' => $mainAnggaran->total_alokasi,
+                    'total_realisasi' => $mainAnggaran->total_realisasi,
+                    'updated_at' => $mainAnggaran->updated_at
+                ];
+            }
+        }
 
         $data = [
             'year' => $year,
@@ -99,7 +118,7 @@ class DashboardController extends Controller
                 'realisasi' => $totalRealisasi ?? 0,
                 'komitmen' => $totalAnggaran ?? 0,
                 'percentage' => $totalAnggaran > 0 ? round(($totalRealisasi / $totalAnggaran) * 100, 2) : 0,
-                'latestUpdate' => $anggaran && $anggaran->updated_at ? \Carbon\Carbon::parse($anggaran->updated_at)->format('d F Y H:i') . ' WIB' : null,
+                'latestUpdate' => $anggaran && isset($anggaran->updated_at) ? \Carbon\Carbon::parse($anggaran->updated_at)->format('d F Y H:i') . ' WIB' : null,
                 'year' => $year,
             ];
         }

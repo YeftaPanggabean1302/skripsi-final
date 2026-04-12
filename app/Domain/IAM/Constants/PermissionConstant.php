@@ -366,6 +366,7 @@ class PermissionConstant
     const TJSL_FPKK_EDIT = 'tjsl-fpkk-edit';
     const TJSL_FPKK_DELETE = 'tjsl-fpkk-delete';
     const TJSL_FPKK_CHANGE_PIC = 'tjsl-fpkk-change-pic';
+    const TJSL_FPKK_APPROVE = 'tjsl-fpkk-approve';
 
     const TJSL_PKS_VIEW = 'tjsl-pks-view';
     const TJSL_PKS_EDIT = 'tjsl-pks-edit';
@@ -376,12 +377,14 @@ class PermissionConstant
     const TJSL_SPM_PUM_EDIT = 'tjsl-spmpum-edit';
     const TJSL_SPM_PUM_DELETE = 'tjsl-spmpum-delete';
     const TJSL_SPM_PUM_CHANGE_PIC = 'tjsl-spmpum-change-pic';
+    const TJSL_SPM_PUM_APPROVE = 'tjsl-spmpum-approve';
 
     const TJSL_BAST_VIEW = 'tjsl-bast-view';
     const TJSL_BAST_CREATE = 'tjsl-bast-create';
     const TJSL_BAST_EDIT = 'tjsl-bast-edit';
     const TJSL_BAST_DELETE = 'tjsl-bast-delete';
     const TJSL_BAST_CHANGE_PIC = 'tjsl-bast-change-pic';
+    const TJSL_BAST_APPROVE = 'tjsl-bast-approve';
 
     // ANGGARAN
     const TJSL_ANGGARAN_VIEW_ONLY = 'tjsl-anggaran-view-only';

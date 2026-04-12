@@ -68,7 +68,10 @@ class IndexController extends Controller
 
 
         if (!$permission->contains('tjsl-spmpum-change-pic')) {
-            $query->where('spm_pum_tjsl.users_pic_id', $curUser->id);
+            $query->where(function($q) use ($curUser) {
+                $q->where('spm_pum_tjsl.users_pic_id', $curUser->id)
+                  ->orWhere('proposal.financial_pic_id', $curUser->id);
+            });
         }
 
         if ($request->has('search') && !empty($request->input("search"))) {
@@ -141,24 +144,27 @@ class IndexController extends Controller
             $permission = $curUser->role->permissions->pluck('key');
         }
 
-        Proposal::with([
+        $query = Proposal::with([
             'lembagaPenerimaBantuan',
             'assessment',
             'suratPernyataan',
             'fpkk',
             'tema',
             'users'
+        ]);
 
-        ])
-            ->whereHas('fpkk', function ($query) {
-                $query->where('status_id', 4);
-            })
+        if (!$permission->contains('tjsl-spmpum-change-pic')) {
+            $query->where(function ($query) use ($curUser) {
+                $query->whereHas('assessment', function ($q) use ($curUser) {
+                    $q->where('users_pic_id', $curUser->id);
+                })->orWhere('financial_pic_id', $curUser->id);
+            });
+        }
+
+        $query->whereHas('fpkk', function ($query) {
+            $query->where('status_id', 4);
+        })
             ->whereNotIn('id', $usedProposalIds)
-            ->whereHas('assessment', function ($query) use ($curUser, $permission) {
-                if (!$permission->contains('tjsl-spmpum-change-pic')) {
-                    $query->where('users_pic_id', $curUser->id);
-                }
-            })
             ->select('id', 'no_proposal', 'lembaga_penerima_bantuan_id', 'tahun', 'program_kegiatan', 'tema_id', 'users_pic_id')
             ->chunk(1000, function ($proposals) use (&$proposalOptions) {
                 foreach ($proposals as $proposal) {
@@ -221,6 +227,7 @@ class IndexController extends Controller
             'proposal_id' => $formData['proposal_id'],
             'no_proposal' => $formData['no_proposal'],
             'users_pic_id' => $formData['users_pic_id'],
+            'financial_pic_id' => \App\Domain\TJSL\MasterData\Models\Proposal::find($formData['proposal_id'])->financial_pic_id ?? null,
             'status_id' => $status,
             'created_by' => $curUser->id,
             'updated_by' => $curUser->id,
@@ -459,6 +466,7 @@ class IndexController extends Controller
             'nilai_pencairan' => $formData['nilai_pencairan'] ?? $spm_pum->nilai_pencairan,
             'termin_pencairan' => $formData['termin_pencairan'] ?? $spm_pum->termin_pencairan,
             'users_pic_id' => $formData['users_pic_id'] ?? $spm_pum->users_pic_id,
+            'financial_pic_id' => \App\Domain\TJSL\MasterData\Models\Proposal::find($formData['proposal_id'] ?? $spm_pum->proposal_id)->financial_pic_id ?? $spm_pum->financial_pic_id,
             'status_id' => $status,
             'updated_by' => $curUser->id,
             'updated_at' => now(),

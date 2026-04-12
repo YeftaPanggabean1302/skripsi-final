@@ -11,6 +11,7 @@ export const StatusListProposal = [
     { value: "6", label: "Ditolak" },
     { value: "9", label: "Menunggu Persutujuan" },
     { value: "10", label: "Sudah Di Tanda Tangan" },
+    { value: "18", label: "Revisi" },
 ];
 
 export const StatusListProposalAdmin = [
@@ -18,7 +19,8 @@ export const StatusListProposalAdmin = [
     { value: "2", label: "Draft" },
     { value: "3", label: "Diproses" },
     { value: "5", label: "Disetujui" },
-    { value: "6", label: "Ditolak" }
+    { value: "6", label: "Ditolak" },
+    { value: "18", label: "Revisi" },
 ];
 
 export const StatusListNotifikasi = [
@@ -39,16 +41,17 @@ export const StatusLembagaList = [
     { value: "3", label: "Blacklist" },
 ];
 
-export const StatusSurveiList=[
-    {value:"Baru", label: "Baru"},
-    {value:"Tidak Survei", label: "Tidak Survei"},
-    {value:"Survei", label: "Survei"},
+export const StatusSurveiList = [
+    { value: "Baru", label: "Baru" },
+    { value: "Tidak Survei", label: "Tidak Survei" },
+    { value: "Survei", label: "Survei" },
 ];
 
 export const StatusProposalTL = [
     { value: 3, label: "Menunggu Persetujuan" },
     { value: 5, label: "Disetujui" },
     { value: 6, label: "Ditolak" },
+    { value: 18, label: "Revisi" },
 ];
 
 export const StatusProposalKadiv = [

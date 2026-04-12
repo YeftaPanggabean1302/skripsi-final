@@ -1,154 +1,131 @@
 import React from "react";
-import MainTJSL from "@/Layouts/MainTJSL";
-import { usePage, Link } from "@inertiajs/inertia-react";
-import { RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
+import { Main } from "@/Layouts/Main";
+import MainContent from "@/Components/Container/MainContent";
+import { Row, Col, Card, Statistic, Table, Typography, Tag, Space, Button } from "antd";
+import { ContainerOutlined, CheckCircleOutlined, SyncOutlined, EyeOutlined } from "@ant-design/icons";
+import { Link } from "@inertiajs/inertia-react";
 
-interface Summary {
-    total: number;
-    aktif: number;
-    selesai: number;
-    ditolak: number;
-}
-
-interface Beneficiary {
+interface ProposalLite {
     id: number;
-    company_name: string;
-    pic_name1: string;
-    address: string;
+    no_proposal: string;
+    judul_kegiatan: string;
+    tema: string;
+    status: string;
+    tanggal: string;
 }
 
-const Dashboard = () => {
-    const { summary, beneficiary } = usePage().props as {
-        summary: Summary;
-        beneficiary: Beneficiary;
+interface DashboardProps {
+    stats: {
+        total: number;
+        active: number;
+        completed: number;
+    };
+    recent_proposals: ProposalLite[];
+    active: string;
+}
+
+export default function Dashboard({ stats, recent_proposals }: DashboardProps) {
+    const getStatusColor = (status: string) => {
+        const s = status.toLowerCase();
+        if (s.includes("selesai") || s.includes("approve")) return "green";
+        if (s.includes("draft")) return "default";
+        if (s.includes("revisi") || s.includes("ditolak")) return "red";
+        return "blue";
     };
 
-    const cards = [
+    const columns = [
         {
-            label: "Total Proposal",
-            value: summary.total,
-            color: "#4f46e5",
-            bg: "#eef2ff",
-            icon: "📋",
+            title: "No. Proposal",
+            dataIndex: "no_proposal",
+            key: "no_proposal",
         },
         {
-            label: "Sedang Proses",
-            value: summary.aktif,
-            color: "#0891b2",
-            bg: "#ecfeff",
-            icon: "⏳",
+            title: "Judul Kegiatan",
+            dataIndex: "judul_kegiatan",
+            key: "judul_kegiatan",
         },
         {
-            label: "Selesai",
-            value: summary.selesai,
-            color: "#16a34a",
-            bg: "#f0fdf4",
-            icon: "✅",
+            title: "Tema",
+            dataIndex: "tema",
+            key: "tema",
         },
         {
-            label: "Ditolak",
-            value: summary.ditolak,
-            color: "#dc2626",
-            bg: "#fef2f2",
-            icon: "❌",
+            title: "Status",
+            dataIndex: "status",
+            key: "status",
+            render: (status: string) => <Tag color={getStatusColor(status)}>{status}</Tag>,
+        },
+        {
+            title: "Aksi",
+            key: "action",
+            render: (_: any, record: ProposalLite) => (
+                <Link href={`/tjsl/lpb-portal/proposal/${record.id}`}>
+                    <Button type="link" icon={<EyeOutlined />}>Lihat Detail</Button>
+                </Link>
+            ),
         },
     ];
 
     return (
-        <MainTJSL
-            header="Portal LPB"
-            title="Portal Lembaga Penerima Bantuan"
-            secondTitle=""
-            hasSecondTitle={false}
-        >
-            {/* Welcome Card */}
-            <div
-                style={{
-                    background: "linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)",
-                    borderRadius: "16px",
-                    padding: "32px",
-                    color: "white",
-                    marginBottom: "28px",
-                }}
-            >
-                <div style={{ fontSize: "13px", opacity: 0.85, marginBottom: "4px" }}>
-                    Selamat Datang
+        <Main title="Dashboard - LPB Portal">
+            <MainContent>
+                <div style={{ marginBottom: "2rem" }}>
+                    <Typography.Title level={3}>Ringkasan Proposal</Typography.Title>
+                    <Typography.Text type="secondary">
+                        Pantau keseluruhan status proposal serta dokumen penyaluran Anda dari ringkasan di bawah ini.
+                    </Typography.Text>
                 </div>
-                <h1 style={{ fontSize: "24px", fontWeight: 700, margin: "0 0 4px" }}>
-                    {beneficiary?.company_name ?? "-"}
-                </h1>
-                <div style={{ fontSize: "13px", opacity: 0.75 }}>
-                    PIC: {beneficiary?.pic_name1 ?? "-"}
-                </div>
-            </div>
 
-            {/* Summary Cards */}
-            <div
-                style={{
-                    display: "grid",
-                    gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
-                    gap: "16px",
-                    marginBottom: "32px",
-                }}
-            >
-                {cards.map((card) => (
-                    <div
-                        key={card.label}
-                        style={{
-                            background: card.bg,
-                            border: `1.5px solid ${card.color}22`,
-                            borderRadius: "14px",
-                            padding: "20px 24px",
-                        }}
-                    >
-                        <div style={{ fontSize: "28px", marginBottom: "8px" }}>{card.icon}</div>
-                        <div
-                            style={{
-                                fontSize: "32px",
-                                fontWeight: 800,
-                                color: card.color,
-                                lineHeight: 1,
-                            }}
-                        >
-                            {card.value}
-                        </div>
-                        <div
-                            style={{
-                                fontSize: "13px",
-                                color: card.color,
-                                marginTop: "4px",
-                                opacity: 0.85,
-                            }}
-                        >
-                            {card.label}
-                        </div>
-                    </div>
-                ))}
-            </div>
+                <Row gutter={[24, 24]}>
+                    <Col xs={24} sm={8}>
+                        <Card bordered={false} style={{ borderRadius: "8px", boxShadow: "0 2px 8px rgba(0,0,0,0.05)", background: "#F0F5FF" }}>
+                            <Statistic
+                                title={<Typography.Text strong>Total Proposal</Typography.Text>}
+                                value={stats.total}
+                                valueStyle={{ color: "#1890ff", fontWeight: "bold" }}
+                                prefix={<ContainerOutlined />}
+                            />
+                        </Card>
+                    </Col>
+                    <Col xs={24} sm={8}>
+                        <Card bordered={false} style={{ borderRadius: "8px", boxShadow: "0 2px 8px rgba(0,0,0,0.05)", background: "#FFFBE6" }}>
+                            <Statistic
+                                title={<Typography.Text strong>Proposal Aktif / Diproses</Typography.Text>}
+                                value={stats.active}
+                                valueStyle={{ color: "#faad14", fontWeight: "bold" }}
+                                prefix={<SyncOutlined spin />}
+                            />
+                        </Card>
+                    </Col>
+                    <Col xs={24} sm={8}>
+                        <Card bordered={false} style={{ borderRadius: "8px", boxShadow: "0 2px 8px rgba(0,0,0,0.05)", background: "#F6FFED" }}>
+                            <Statistic
+                                title={<Typography.Text strong>Proposal Selesai</Typography.Text>}
+                                value={stats.completed}
+                                valueStyle={{ color: "#52c41a", fontWeight: "bold" }}
+                                prefix={<CheckCircleOutlined />}
+                            />
+                        </Card>
+                    </Col>
 
-            {/* CTA */}
-            <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
-                <a
-                    href="/tjsl/lpb-portal/proposals"
-                    style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "8px",
-                        background: "#4f46e5",
-                        color: "white",
-                        padding: "12px 24px",
-                        borderRadius: "10px",
-                        fontWeight: 600,
-                        fontSize: "14px",
-                        textDecoration: "none",
-                        transition: "opacity 0.2s",
-                    }}
-                >
-                    📋 Lihat Semua Proposal
-                </a>
-            </div>
-        </MainTJSL>
+                    <Col span={24}>
+                        <Card 
+                            title="Proposal Terbaru" 
+                            bordered={false} 
+                            style={{ borderRadius: "8px", boxShadow: "0 2px 8px rgba(0,0,0,0.05)", marginTop: "1rem" }}
+                            extra={<Link href="/tjsl/lpb-portal/proposals">Lihat Semua</Link>}
+                        >
+                            <Table 
+                                columns={columns} 
+                                dataSource={recent_proposals} 
+                                pagination={false} 
+                                rowKey="id"
+                                size="middle"
+                            />
+                        </Card>
+                    </Col>
+                </Row>
+            </MainContent>
+        </Main>
     );
-};
-
-export default Dashboard;
+}

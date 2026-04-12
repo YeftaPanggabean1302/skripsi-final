@@ -20,7 +20,7 @@ if (empty($path)) {
     <script src="{{ mix('/js/vendor.js') }}" defer></script>
     <script src="{{ mix('/js/manifest.js') }}" defer></script>
 
-    @if (!isset($segment[1]) || ($segment[1] != 'pumk' && $segment[1] != 'tjsl'))
+    @if (!isset($segment[1]) || ($segment[1] != 'pumk' && $segment[1] != 'tjsl') || (isset($segment[2]) && $segment[2] == 'lpb-portal'))
 
         <link href="{{ mix('/css/app.css') }}" rel="stylesheet" />
     @endif
@@ -41,7 +41,7 @@ if (empty($path)) {
             <link rel="stylesheet" href="{{ asset('pumk_resource/assets/css/style-pumk.css') }}">
         @endif
 
-        @if ($segment[1] == 'tjsl')
+        @if ($segment[1] == 'tjsl' && (!isset($segment[2]) || $segment[2] != 'lpb-portal'))
             <link rel="stylesheet" href="{{ asset('pumk_resource/assets/css/style-tjsl.css') }}">
         @endif
 

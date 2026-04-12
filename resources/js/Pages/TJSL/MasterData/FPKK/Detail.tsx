@@ -65,7 +65,7 @@ const Detail = () => {
                                     currentPic={details.pic_pt_smi}
                                 />
                                 {PermissionCheck([
-                                    PermissionTJSL.keputusanFpkk.toString(),
+                                    PermissionTJSL.tjslFpkkApprove.toString(),
                                 ]) && (
                                     <DecisionButton
                                         addClass="ml-2"

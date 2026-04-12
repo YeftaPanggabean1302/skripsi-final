@@ -38,7 +38,7 @@ interface ISuratPernyataanDetails {
     dokument?: string[];
     wording?: string;
     status?: string;
-    [key: string]: string | number | string[] | undefined;
+    [key: string]: string | number | string[] | undefined | null;
 }
 
 interface IPageProps {
