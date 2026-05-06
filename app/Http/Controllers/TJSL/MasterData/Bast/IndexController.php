@@ -210,6 +210,18 @@ class IndexController extends Controller
                 'status_id' => $status_id,
             ]);
 
+            // Jika BAST langsung di-submit sebagai Selesai, update juga status proposal
+            if ($status === 'Selesai' && !empty($forms['proposal_id'])) {
+                $selesaiStatus = DB::table('status_tjsl')->where('status', 'Selesai')->first();
+                if ($selesaiStatus) {
+                    DB::table('proposal_tjsl')->where('id', $forms['proposal_id'])->update([
+                        'status_proposal_id' => $selesaiStatus->id,
+                        'updated_by'         => Auth::user()->id,
+                        'updated_at'         => now(),
+                    ]);
+                }
+            }
+
             DB::commit();
             $this->saveLog('bast_tjsl', $bastTjsl->id, "create new record status : " . ($status ?? ''), Auth::user()->id);
 
@@ -384,6 +396,18 @@ class IndexController extends Controller
                 'updated_by' => Auth::user()->id,
                 'status_id' => $status_id,
             ]);
+
+            // Jika BAST diupdate menjadi Selesai, update juga status proposal
+            if ($status === 'Selesai' && !empty($forms['proposal_id'])) {
+                $selesaiStatus = DB::table('status_tjsl')->where('status', 'Selesai')->first();
+                if ($selesaiStatus) {
+                    DB::table('proposal_tjsl')->where('id', $forms['proposal_id'])->update([
+                        'status_proposal_id' => $selesaiStatus->id,
+                        'updated_by'         => Auth::user()->id,
+                        'updated_at'         => now(),
+                    ]);
+                }
+            }
 
             $this->saveLog('bast_tjsl', $id, "update record : ", Auth::user()->id);
 
@@ -609,22 +633,27 @@ class IndexController extends Controller
         $bast = BastTjsl::findOrFail($id);
         $isApprove = $request->input('is_approve');
 
+        $selesaiStatus = DB::table('status_tjsl')->where('status', 'Selesai')->first();
+        $draftStatus   = DB::table('status_tjsl')->where('status', 'Draft')->first();
+        $selesaiId     = $selesaiStatus ? $selesaiStatus->id : 4;
+        $draftId       = $draftStatus   ? $draftStatus->id   : 2;
+
         DB::beginTransaction();
         try {
             if ($isApprove) {
-                $bast->status_id = 4; // Selesai
+                $bast->status_id = $selesaiId;
                 $action = "approved";
 
-                // Update Proposal status to Selesai (4)
+                // Update Proposal status to Selesai
                 if ($bast->proposal) {
                     $bast->proposal->update([
-                        'status_proposal_id' => 4,
+                        'status_proposal_id' => $selesaiId,
                         'updated_by' => Auth::user()->id,
                         'updated_at' => now(),
                     ]);
                 }
             } else {
-                $bast->status_id = 2; // Draft/Feedback
+                $bast->status_id = $draftId;
                 $action = "feedback";
             }
 

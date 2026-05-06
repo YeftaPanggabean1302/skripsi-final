@@ -85,12 +85,31 @@ const SidebarCustomTJSL = () => {
                 </div>
                 <nav>
                     <ul className="menu">
-                        <MenuItem
-                            icon="ti ti-pie-chart"
-                            text="Dashboard"
-                            link="/tjsl"
-                            isActive={currentRoutes == undefined}
-                        />
+                        {!PermissionCheck([PermissionTJSL.lpbPortalView.toString()]) && (
+                            <MenuItem
+                                icon="ti ti-pie-chart"
+                                text="Dashboard"
+                                link="/tjsl"
+                                isActive={currentRoutes == undefined}
+                            />
+                        )}
+
+                        {PermissionCheck([PermissionTJSL.lpbPortalView.toString()]) && (
+                            <>
+                                <MenuItem
+                                    icon="ti ti-pie-chart"
+                                    text="Dashboard"
+                                    link="/tjsl/lpb-portal"
+                                    isActive={currentRoutes === 'lpb-portal' && currentRoutesTwo == undefined}
+                                />
+                                <MenuItem
+                                    icon="ti ti-files"
+                                    text="Proposal"
+                                    link="/tjsl/lpb-portal/proposals"
+                                    isActive={currentRoutes === 'lpb-portal' && (currentRoutesTwo === 'proposals' || currentRoutesTwo === 'proposal')}
+                                />
+                            </>
+                        )}
 
                         {PermissionCheck([
                             PermissionTJSL.tjslRekapPenyaluranStakeholderView.toString(),

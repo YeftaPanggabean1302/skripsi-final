@@ -26,6 +26,9 @@ export enum PermissionTJSL {
     tjslProposalSignature = 'tjsl-proposal-signature',
     tjslProposalChangePic = 'tjsl-proposal-change-pic',
 
+    // LPB Portal
+    lpbPortalView = 'lpb-portal-view',
+
     // Lembaga Penerima Bantuan
     tjslLembagaPenerimaBantuanViewOnly = 'tjsl-lembaga-penerima-bantuan-view-only',
     tjslLembagaPenerimaBantuanView = 'tjsl-lembaga-penerima-bantuan-view',
